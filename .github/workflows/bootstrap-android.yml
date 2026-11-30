@@ -1,0 +1,46 @@
+name: Bootstrap Android project
+
+on:
+  push:
+    paths:
+      - .github/workflows/bootstrap-android.yml
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    if: github.ref == 'refs/heads/arena/e881e3f4-qmath'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Generate missing Android files
+        run: |
+          if [ ! -f android/app/build.gradle.kts ]; then
+            flutter create \
+              --no-pub \
+              --project-name=qmath \
+              --org=com.celsoabreu \
+              --platforms=android \
+              --project-type=app \
+              .
+          fi
+
+      - name: Commit generated Android project
+        run: |
+          if [ -n "$(git status --short android)" ]; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add android
+            git commit -m 'Add Flutter Android platform project'
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
