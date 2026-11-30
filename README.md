@@ -26,26 +26,35 @@ Arena de desafios matemáticos com uma interface inspirada nas **Apple Human Int
 
 Requisitos: Flutter 3.47 ou superior (canal stable recomendado). O projeto usa o pacote oficial `material_ui`, sucessor dos componentes Material anteriormente incluídos no SDK.
 
-Este pacote contém o código Dart compartilhado. Se os diretórios de plataforma ainda não existirem, gere-os uma vez na raiz:
+A estrutura Android já está incluída. Abra um emulador ou conecte um aparelho e execute:
 
 ```bash
-flutter create --project-name=qmath --platforms=android,ios,web .
 flutter pub get
 flutter run
 ```
 
-Para Android, abra um emulador ou conecte um aparelho e execute:
+Para gerar as plataformas iOS e web, que não são necessárias para o APK:
 
 ```bash
-flutter run
+flutter create --project-name=qmath --platforms=ios,web .
 ```
 
 Para validar o projeto:
 
 ```bash
-flutter analyze
+dart analyze
 flutter test
 ```
+
+## Gerar APK
+
+Para validar, compilar e gerar o checksum com um único comando:
+
+```bash
+./tool/build_apk.sh
+```
+
+O APK universal fica em `build/distribution`. A CI também gera um artefato para teste nos PRs e publica o APK no GitHub Releases quando uma tag `v*` é criada. Consulte [Build e distribuição Android](docs/android.md) para configurar assinatura, secrets e releases.
 
 O progresso é salvo localmente com `shared_preferences`.
 
