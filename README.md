@@ -34,10 +34,10 @@ flutter pub get
 flutter run
 ```
 
-Para Android:
+Para Android, abra um emulador ou conecte um aparelho e execute:
 
 ```bash
-flutter run -d android
+flutter run
 ```
 
 Para validar o projeto:
