@@ -69,9 +69,9 @@ class PlayerProgress {
       bestStreak: _asInt(json['bestStreak']),
       bestCorrect: _intMap(rawCorrect),
       bestScore: _intMap(rawScore),
-      history: rawHistory is List
+      history: rawHistory is List<Object?>
           ? rawHistory
-                .whereType<Map>()
+                .whereType<Map<Object?, Object?>>()
                 .map(
                   (item) =>
                       GameRecord.fromJson(Map<String, dynamic>.from(item)),
@@ -101,9 +101,10 @@ class ProgressStore {
 
     try {
       final decoded = jsonDecode(raw);
-      if (decoded is Map<String, dynamic>)
+      if (decoded is Map<String, dynamic>) {
         return PlayerProgress.fromJson(decoded);
-      if (decoded is Map) {
+      }
+      if (decoded is Map<Object?, Object?>) {
         return PlayerProgress.fromJson(Map<String, dynamic>.from(decoded));
       }
     } catch (_) {

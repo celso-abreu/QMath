@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qmath/models/game_mode.dart';
 import 'package:qmath/screens/home_screen.dart';
@@ -53,7 +53,7 @@ void main() {
         home: HomeScreen(
           progress: const PlayerProgress(),
           onOpenProfile: () {},
-          onStart: (_, _) {},
+          onStart: (mode, practice) {},
         ),
       ),
     );

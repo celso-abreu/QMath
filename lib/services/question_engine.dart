@@ -361,14 +361,16 @@ class QuestionEngine {
       final candidate = answer.toDouble() + distance * direction;
       if (candidate < 0) continue;
       final value = decimal ? _roundOne(candidate) : candidate.roundToDouble();
-      if (!values.any((existing) => (existing - value).abs() < 0.0001))
+      if (!values.any((existing) => (existing - value).abs() < 0.0001)) {
         values.add(value);
+      }
     }
     var fallback = 1;
     while (values.length < 4) {
       final candidate = answer.toDouble() + fallback++ * (decimal ? 0.1 : 1.0);
-      if (!values.any((existing) => (existing - candidate).abs() < 0.0001))
+      if (!values.any((existing) => (existing - candidate).abs() < 0.0001)) {
         values.add(candidate);
+      }
     }
     final result =
         values

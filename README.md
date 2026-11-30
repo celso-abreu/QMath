@@ -24,7 +24,7 @@ Arena de desafios matemáticos com uma interface inspirada nas **Apple Human Int
 
 ## Executar
 
-Requisitos: Flutter stable com Dart 3.6 ou superior.
+Requisitos: Flutter 3.47 ou superior (canal stable recomendado). O projeto usa o pacote oficial `material_ui`, sucessor dos componentes Material anteriormente incluídos no SDK.
 
 Este pacote contém o código Dart compartilhado. Se os diretórios de plataforma ainda não existirem, gere-os uma vez na raiz:
 

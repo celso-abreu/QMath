@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qmath/screens/main_shell.dart';
 import 'package:qmath/services/progress_store.dart';
@@ -11,7 +11,7 @@ void main() {
         theme: AppTheme.light,
         home: MainShell(
           progress: const PlayerProgress(),
-          onStart: (_, _) {},
+          onStart: (mode, practice) {},
         ),
       ),
     );
