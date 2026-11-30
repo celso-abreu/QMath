@@ -101,12 +101,17 @@ jobs:
           name: qmath-apk-${{ github.sha }}
           path: build/distribution
 
-      - name: Create GitHub release
+      - name: Create or update GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           mapfile -t FILES < <(find build/distribution -maxdepth 1 -type f \( -name '*.apk' -o -name '*.sha256' \) | sort)
-          gh release create "$GITHUB_REF_NAME" "${FILES[@]}" \
-            --verify-tag \
-            --title "QMath ${GITHUB_REF_NAME#v}" \
-            --generate-notes
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "${FILES[@]}" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "${FILES[@]}" \
+              --verify-tag \
+              --title "QMath ${GITHUB_REF_NAME#v}" \
+              --generate-notes
+          fi
