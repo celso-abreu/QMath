@@ -31,7 +31,7 @@ jobs:
               --project-name=qmath \
               --org=com.celsoabreu \
               --platforms=android \
-              --project-type=app \
+              --template=app \
               .
           fi
 
