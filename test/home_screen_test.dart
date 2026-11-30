@@ -28,11 +28,17 @@ void main() {
     expect(find.text('QMath'), findsOneWidget);
     expect(find.text('Modo Brutal'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Adição'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Adição'));
     await tester.pumpAndSettle();
     expect(find.text('Desafio cronometrado'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Treino livre'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Treino livre'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Começar treino'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Começar treino'));
     await tester.pumpAndSettle();

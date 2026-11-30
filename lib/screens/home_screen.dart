@@ -145,10 +145,12 @@ class HomeScreen extends StatelessWidget {
                         child: AppSectionHeader(
                           title: 'Explore as arenas',
                           subtitle: 'Treino livre ou desafio contra o tempo.',
-                          trailing: TextButton(
-                            onPressed: onOpenProfile,
-                            child: const Text('Ver progresso'),
-                          ),
+                          trailing: width >= 420
+                              ? TextButton(
+                                  onPressed: onOpenProfile,
+                                  child: const Text('Ver progresso'),
+                                )
+                              : null,
                         ),
                       ),
                       const SizedBox(height: 16),
