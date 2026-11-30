@@ -1,0 +1,387 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../theme/app_theme.dart';
+import 'glass_container.dart';
+
+enum AppButtonVariant { primary, secondary, glass }
+
+class AppButton extends StatelessWidget {
+  const AppButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.icon,
+    this.variant = AppButtonVariant.primary,
+    this.expand = true,
+    this.semanticLabel,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+  final IconData? icon;
+  final AppButtonVariant variant;
+  final bool expand;
+  final String? semanticLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = onPressed != null;
+    final isPrimary = variant == AppButtonVariant.primary;
+    final isGlass = variant == AppButtonVariant.glass;
+    final foreground = !enabled
+        ? context.textSecondary
+        : isPrimary || isGlass
+        ? Colors.white
+        : context.textPrimary;
+
+    final decoration = BoxDecoration(
+      gradient: enabled && isPrimary
+          ? const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFF1691FF), AppTheme.primaryDark],
+            )
+          : null,
+      color: isPrimary
+          ? enabled
+                ? AppTheme.primary
+                : Theme.of(context).colorScheme.surfaceContainerHighest
+          : isGlass
+          ? Colors.white.withAlpha(enabled ? 36 : 18)
+          : context.cardSurface.withAlpha(context.isDarkTheme ? 150 : 220),
+      borderRadius: BorderRadius.circular(18),
+      border: Border.all(
+        color: isGlass
+            ? Colors.white.withAlpha(65)
+            : isPrimary
+            ? Colors.transparent
+            : context.hairline,
+      ),
+      boxShadow: enabled && isPrimary
+          ? const [
+              BoxShadow(
+                color: Color(0x33007AFF),
+                blurRadius: 20,
+                offset: Offset(0, 8),
+              ),
+            ]
+          : null,
+    );
+
+    final button = Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        onTap: enabled
+            ? () {
+                HapticFeedback.selectionClick();
+                onPressed!();
+              }
+            : null,
+        borderRadius: BorderRadius.circular(18),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+          child: Row(
+            mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (icon != null) ...[
+                Icon(icon, size: 20, color: foreground),
+                const SizedBox(width: 9),
+              ],
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: foreground,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.15,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    return Semantics(
+      label: semanticLabel,
+      button: true,
+      enabled: enabled,
+      child: Container(
+        width: expand ? double.infinity : null,
+        constraints: const BoxConstraints(minHeight: 56),
+        decoration: decoration,
+        child: button,
+      ),
+    );
+  }
+}
+
+class AppIconButton extends StatelessWidget {
+  const AppIconButton({
+    super.key,
+    required this.icon,
+    required this.tooltip,
+    required this.onPressed,
+    this.foregroundColor,
+    this.size = 48,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onPressed;
+  final Color? foregroundColor;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+    message: tooltip,
+    child: GlassContainer(
+      width: size,
+      height: size,
+      borderRadius: size * 0.34,
+      blur: 12,
+      opacity: context.isDarkTheme ? 0.58 : 0.64,
+      semanticLabel: tooltip,
+      onTap: () {
+        HapticFeedback.selectionClick();
+        onPressed();
+      },
+      shadows: const [],
+      child: Icon(
+        icon,
+        size: 22,
+        color: foregroundColor ?? context.textPrimary,
+      ),
+    ),
+  );
+}
+
+class AppLogo extends StatelessWidget {
+  const AppLogo({super.key, this.size = 44, this.showWordmark = true});
+
+  final double size;
+  final bool showWordmark;
+
+  @override
+  Widget build(BuildContext context) {
+    final mark = Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF39A0FF), AppTheme.primary, AppTheme.purple],
+        ),
+        borderRadius: BorderRadius.circular(size * 0.32),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x33007AFF),
+            blurRadius: 16,
+            offset: Offset(0, 6),
+          ),
+        ],
+      ),
+      alignment: Alignment.center,
+      child: Text(
+        'Q',
+        style: TextStyle(
+          color: Colors.white,
+          fontSize: size * 0.52,
+          height: 1,
+          fontWeight: FontWeight.w800,
+          letterSpacing: -1,
+        ),
+      ),
+    );
+
+    if (!showWordmark) {
+      return Semantics(label: 'QMath', image: true, child: mark);
+    }
+
+    return Semantics(
+      label: 'QMath, sua arena matemática',
+      excludeSemantics: true,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          mark,
+          const SizedBox(width: 12),
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'QMath',
+                style: TextStyle(
+                  color: context.textPrimary,
+                  fontSize: 21,
+                  height: 1.1,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.6,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                'SUA ARENA MATEMÁTICA',
+                style: TextStyle(
+                  color: context.textSecondary,
+                  fontSize: 9,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 1.05,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class AppSectionHeader extends StatelessWidget {
+  const AppSectionHeader({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.trailing,
+  });
+
+  final String title;
+  final String? subtitle;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.end,
+    children: [
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: Theme.of(context).textTheme.titleLarge),
+            if (subtitle != null) ...[
+              const SizedBox(height: 5),
+              Text(
+                subtitle!,
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: context.textSecondary),
+              ),
+            ],
+          ],
+        ),
+      ),
+      if (trailing != null) ...[const SizedBox(width: 12), trailing!],
+    ],
+  );
+}
+
+class AppPill extends StatelessWidget {
+  const AppPill({
+    super.key,
+    required this.label,
+    this.icon,
+    this.color = AppTheme.primary,
+    this.onDark = false,
+  });
+
+  final String label;
+  final IconData? icon;
+  final Color color;
+  final bool onDark;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+    decoration: BoxDecoration(
+      color: onDark ? Colors.white.withAlpha(28) : color.withAlpha(20),
+      borderRadius: BorderRadius.circular(100),
+      border: Border.all(
+        color: onDark ? Colors.white.withAlpha(38) : color.withAlpha(28),
+      ),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (icon != null) ...[
+          Icon(icon, size: 13, color: onDark ? Colors.white : color),
+          const SizedBox(width: 5),
+        ],
+        Flexible(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: onDark ? Colors.white : color,
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.1,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+class AppReveal extends StatelessWidget {
+  const AppReveal({super.key, required this.child, this.delay = 0});
+
+  final Widget child;
+  final int delay;
+
+  @override
+  Widget build(BuildContext context) {
+    if (context.reduceMotion) return child;
+    final totalDuration = 430 + delay;
+    final intervalStart = totalDuration == 0 ? 0.0 : delay / totalDuration;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: Duration(milliseconds: totalDuration),
+      curve: Interval(intervalStart, 1, curve: Curves.easeOutCubic),
+      builder: (context, value, child) => Opacity(
+        opacity: value,
+        child: Transform.translate(
+          offset: Offset(0, 18 * (1 - value)),
+          child: child,
+        ),
+      ),
+      child: child,
+    );
+  }
+}
+
+class AppPageRoute<T> extends PageRouteBuilder<T> {
+  AppPageRoute({required Widget page, super.settings})
+    : super(
+        pageBuilder: (context, animation, secondaryAnimation) => page,
+        transitionDuration: const Duration(milliseconds: 360),
+        reverseTransitionDuration: const Duration(milliseconds: 260),
+        transitionsBuilder: (context, animation, secondaryAnimation, child) {
+          if (context.reduceMotion) return child;
+          final curved = CurvedAnimation(
+            parent: animation,
+            curve: Curves.easeOutCubic,
+            reverseCurve: Curves.easeInCubic,
+          );
+          return FadeTransition(
+            opacity: curved,
+            child: SlideTransition(
+              position: Tween<Offset>(
+                begin: const Offset(0, 0.025),
+                end: Offset.zero,
+              ).animate(curved),
+              child: child,
+            ),
+          );
+        },
+      );
+}
