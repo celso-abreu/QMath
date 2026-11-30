@@ -30,7 +30,7 @@ jobs:
         continue-on-error: true
         run: |
           set -o pipefail
-          flutter analyze --machine 2>&1 | tee analyzer.log
+          dart analyze --format=machine 2>&1 | tee analyzer.log
 
       - name: Publish analyzer diagnostics
         if: steps.analyze.outcome == 'failure'
