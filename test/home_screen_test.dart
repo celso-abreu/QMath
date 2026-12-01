@@ -15,7 +15,6 @@ void main() {
         theme: AppTheme.light,
         home: HomeScreen(
           progress: const PlayerProgress(),
-          onOpenProfile: () {},
           onStart: (mode, practice) {
             startedMode = mode;
             startedPractice = practice;
@@ -58,7 +57,6 @@ void main() {
         theme: AppTheme.dark,
         home: HomeScreen(
           progress: const PlayerProgress(),
-          onOpenProfile: () {},
           onStart: (mode, practice) {},
         ),
       ),

@@ -18,32 +18,36 @@ class AppTabBar extends StatelessWidget {
   Widget build(BuildContext context) => SafeArea(
     top: false,
     minimum: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-    child: GlassContainer(
-      borderRadius: 26,
-      blur: 24,
-      opacity: context.isDarkTheme ? 0.80 : 0.82,
-      padding: const EdgeInsets.all(6),
-      child: SizedBox(
-        height: 58,
-        child: Row(
-          children: [
-            Expanded(
-              child: _TabItem(
-                label: 'Início',
-                icon: Icons.home_rounded,
-                selected: currentIndex == 0,
-                onTap: () => onChanged(0),
+    child: Center(
+      heightFactor: 1,
+      child: GlassContainer(
+        width: 252,
+        borderRadius: 28,
+        blur: 24,
+        opacity: context.isDarkTheme ? 0.86 : 0.88,
+        padding: const EdgeInsets.all(5),
+        child: SizedBox(
+          height: 54,
+          child: Row(
+            children: [
+              Expanded(
+                child: _TabItem(
+                  label: 'Início',
+                  icon: Icons.home_rounded,
+                  selected: currentIndex == 0,
+                  onTap: () => onChanged(0),
+                ),
               ),
-            ),
-            Expanded(
-              child: _TabItem(
-                label: 'Progresso',
-                icon: Icons.insights_rounded,
-                selected: currentIndex == 1,
-                onTap: () => onChanged(1),
+              Expanded(
+                child: _TabItem(
+                  label: 'Progresso',
+                  icon: Icons.insights_rounded,
+                  selected: currentIndex == 1,
+                  onTap: () => onChanged(1),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     ),
@@ -64,52 +68,63 @@ class _TabItem extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    selected: selected,
-    label: label,
-    child: Material(
-      type: MaterialType.transparency,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: () {
-          HapticFeedback.selectionClick();
-          onTap();
-        },
-        child: AnimatedContainer(
-          duration: context.reduceMotion
-              ? Duration.zero
-              : const Duration(milliseconds: 240),
-          curve: Curves.easeOutCubic,
-          decoration: BoxDecoration(
-            color: selected ? AppTheme.primary.withAlpha(24) : Colors.transparent,
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                icon,
-                size: 21,
-                color: selected ? AppTheme.primary : context.textSecondary,
+  Widget build(BuildContext context) {
+    final foreground = selected
+        ? (context.isDarkTheme ? AppTheme.cyan : AppTheme.primaryDark)
+        : context.textSecondary;
+
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      child: Tooltip(
+        message: label,
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(22),
+            onTap: () {
+              HapticFeedback.selectionClick();
+              onTap();
+            },
+            child: AnimatedContainer(
+              duration: context.reduceMotion
+                  ? Duration.zero
+                  : const Duration(milliseconds: 220),
+              curve: Curves.easeOutCubic,
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+              decoration: BoxDecoration(
+                color: selected
+                    ? AppTheme.primary.withAlpha(context.isDarkTheme ? 38 : 24)
+                    : Colors.transparent,
+                borderRadius: BorderRadius.circular(22),
               ),
-              const SizedBox(width: 8),
-              Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: selected ? AppTheme.primary : context.textSecondary,
-                    fontSize: 14,
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(icon, size: 21, color: foreground),
+                  const SizedBox(height: 2),
+                  Flexible(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: foreground,
+                        fontSize: 11,
+                        height: 1.1,
+                        fontWeight: selected
+                            ? FontWeight.w700
+                            : FontWeight.w600,
+                      ),
+                    ),
                   ),
-                ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }

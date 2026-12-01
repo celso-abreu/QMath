@@ -35,11 +35,7 @@ class _MainShellState extends State<MainShell> {
     body: IndexedStack(
       index: _currentIndex,
       children: [
-        HomeScreen(
-          progress: widget.progress,
-          onStart: widget.onStart,
-          onOpenProfile: () => _selectTab(1),
-        ),
+        HomeScreen(progress: widget.progress, onStart: widget.onStart),
         ProfileScreen(progress: widget.progress),
       ],
     ),

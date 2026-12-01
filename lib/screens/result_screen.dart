@@ -25,17 +25,6 @@ class ResultScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final headline = result.isPractice
-        ? 'Treino concluído!'
-        : result.correct >= 60
-        ? 'Você é uma lenda!'
-        : result.correct >= 30
-        ? 'Que evolução incrível!'
-        : result.correct >= 10
-        ? 'Você está evoluindo!'
-        : result.correct > 0
-        ? 'Bom começo!'
-        : 'A próxima é sua!';
     final totalAnswers = result.correct + result.mistakes;
     final accuracy = totalAnswers == 0 ? 0.0 : result.correct / totalAnswers;
     final successColor = context.isDarkTheme
@@ -90,7 +79,7 @@ class ResultScreen extends StatelessWidget {
                                     label: result.isPractice
                                         ? 'TREINO LIVRE'
                                         : isNewRecord
-                                        ? 'NOVO RECORDE PESSOAL'
+                                        ? 'NOVO RECORDE'
                                         : 'SESSÃO CONCLUÍDA',
                                     icon: isNewRecord
                                         ? Icons.workspace_premium_rounded
@@ -99,13 +88,7 @@ class ResultScreen extends StatelessWidget {
                                         ? AppTheme.orange
                                         : AppTheme.primary,
                                   ),
-                                  const SizedBox(height: 16),
-                                  Text(
-                                    headline,
-                                    textAlign: TextAlign.center,
-                                    style: Theme.of(context).textTheme.headlineMedium,
-                                  ),
-                                  const SizedBox(height: 8),
+                                  const SizedBox(height: 14),
                                   Text(
                                     '${result.mode.title} · nível ${result.level}',
                                     textAlign: TextAlign.center,
@@ -115,7 +98,7 @@ class ResultScreen extends StatelessWidget {
                                   const SizedBox(height: 24),
                                   Container(
                                     width: double.infinity,
-                                    padding: const EdgeInsets.symmetric(vertical: 22),
+                                    padding: const EdgeInsets.symmetric(vertical: 18),
                                     decoration: BoxDecoration(
                                       gradient: LinearGradient(
                                         begin: Alignment.topLeft,
@@ -156,16 +139,6 @@ class ResultScreen extends StatelessWidget {
                                             height: 1,
                                             fontWeight: FontWeight.w700,
                                             letterSpacing: -1.4,
-                                          ),
-                                        ),
-                                        const SizedBox(height: 7),
-                                        Text(
-                                          result.isPractice
-                                              ? 'treino sem recorde'
-                                              : 'pontos nesta partida',
-                                          style: TextStyle(
-                                            color: context.textSecondary,
-                                            fontSize: 12,
                                           ),
                                         ),
                                       ],
@@ -271,16 +244,14 @@ class ResultScreen extends StatelessWidget {
                             const SizedBox(height: 14),
                             const _ResultNotice(
                               icon: Icons.self_improvement_rounded,
-                              text:
-                                  'Este treino não altera seus recordes. Pratique no seu ritmo e volte quando quiser.',
+                              text: 'Treino livre não altera recordes.',
                               color: AppTheme.primary,
                             ),
                           ] else if (result.mode.isBrutal && result.correct >= 15) ...[
                             const SizedBox(height: 14),
                             const _ResultNotice(
                               icon: Icons.shield_rounded,
-                              text:
-                                  'Marco alcançado: 15 acertos no modo Brutal. A conquista Sobrevivente é sua!',
+                              text: 'Conquista desbloqueada: Sobrevivente.',
                               color: AppTheme.green,
                             ),
                           ],

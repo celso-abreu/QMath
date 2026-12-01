@@ -330,7 +330,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       context: context,
       icon: Icons.pause_rounded,
       title: 'Desafio pausado',
-      message: 'Respire. Seu tempo está pausado e sua sequência continua salva.',
+      message: 'O cronômetro está pausado.',
       primaryLabel: 'Continuar',
       primaryValue: 'resume',
       secondaryLabel: 'Finalizar partida',
@@ -477,17 +477,6 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                                     text: _feedback!,
                                     isCorrect: _lastAnswerWasCorrect ?? false,
                                   ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            widget.mode.isBrutal
-                                ? 'Uma vida · sem pausa · dificuldade progressiva'
-                                : widget.isPractice
-                                ? 'Treino livre · erros não encerram a partida'
-                                : 'A cada 5 acertos, você avança de nível',
-                            textAlign: TextAlign.center,
-                            style: Theme.of(context).textTheme.bodySmall
-                                ?.copyWith(color: context.textSecondary),
                           ),
                         ],
                       ),
@@ -807,16 +796,16 @@ class _QuestionCard extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 10),
-          Text(
-            question.isEquation
-                ? 'Qual é o valor de x?'
-                : 'Resolva e toque na resposta',
-            textAlign: TextAlign.center,
-            style: Theme.of(
-              context,
-            ).textTheme.bodySmall?.copyWith(color: context.textSecondary),
-          ),
+          if (question.isEquation) ...[
+            const SizedBox(height: 10),
+            Text(
+              'Qual é o valor de x?',
+              textAlign: TextAlign.center,
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: context.textSecondary),
+            ),
+          ],
           const SizedBox(height: 22),
           Semantics(
             label: isPractice

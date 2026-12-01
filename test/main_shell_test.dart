@@ -17,7 +17,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Explore as arenas'), findsOneWidget);
+    expect(find.text('Arenas'), findsOneWidget);
+    expect(find.byTooltip('Abrir meu progresso'), findsNothing);
+    expect(find.text('Ver progresso'), findsNothing);
     await tester.tap(find.text('Progresso').last);
     await tester.pumpAndSettle();
 

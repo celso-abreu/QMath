@@ -3,23 +3,19 @@ import 'package:material_ui/material_ui.dart';
 import '../models/game_mode.dart';
 import '../services/progress_store.dart';
 import '../theme/app_theme.dart';
-import '../utils/formatters.dart';
 import '../widgets/app_background.dart';
 import '../widgets/app_controls.dart';
 import '../widgets/glass_container.dart';
-import '../widgets/stat_card.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({
     super.key,
     required this.progress,
     required this.onStart,
-    required this.onOpenProfile,
   });
 
   final PlayerProgress progress;
   final void Function(GameMode mode, bool practice) onStart;
-  final VoidCallback onOpenProfile;
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -61,41 +57,16 @@ class HomeScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      AppReveal(
-                        child: Row(
-                          children: [
-                            const Expanded(child: AppLogo()),
-                            AppIconButton(
-                              icon: Icons.person_rounded,
-                              tooltip: 'Abrir meu progresso',
-                              onPressed: onOpenProfile,
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 34),
+                      const AppReveal(child: AppLogo()),
+                      const SizedBox(height: 26),
                       AppReveal(
                         delay: 40,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Pequenos desafios.\nGrandes evoluções.',
-                              style: Theme.of(context).textTheme.headlineLarge,
-                            ),
-                            const SizedBox(height: 12),
-                            ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 520),
-                              child: Text(
-                                'Escolha uma arena, encontre seu ritmo e supere seu recorde um cálculo por vez.',
-                                style: Theme.of(context).textTheme.bodyLarge
-                                    ?.copyWith(color: context.textSecondary),
-                              ),
-                            ),
-                          ],
+                        child: Text(
+                          'Escolha seu desafio',
+                          style: Theme.of(context).textTheme.headlineLarge,
                         ),
                       ),
-                      const SizedBox(height: 26),
+                      const SizedBox(height: 22),
                       AppReveal(
                         delay: 80,
                         child: _HeroChallenge(
@@ -105,53 +76,10 @@ class HomeScreen extends StatelessWidget {
                               _showModeSheet(context, GameMode.brutal),
                         ),
                       ),
-                      const SizedBox(height: 16),
-                      AppReveal(
+                      const SizedBox(height: 28),
+                      const AppReveal(
                         delay: 120,
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(
-                              child: StatCard(
-                                value: formatNumber(progress.sessions),
-                                label: 'Partidas',
-                                icon: Icons.sports_esports_rounded,
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: StatCard(
-                                value: formatNumber(progress.totalCorrect),
-                                label: 'Acertos',
-                                icon: Icons.check_rounded,
-                                color: AppTheme.green,
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: StatCard(
-                                value: formatNumber(progress.bestStreak),
-                                label: 'Sequência',
-                                icon: Icons.local_fire_department_rounded,
-                                color: AppTheme.orange,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 36),
-                      AppReveal(
-                        delay: 150,
-                        child: AppSectionHeader(
-                          title: 'Explore as arenas',
-                          subtitle: 'Treino livre ou desafio contra o tempo.',
-                          trailing: width >= 420
-                              ? TextButton(
-                                  onPressed: onOpenProfile,
-                                  child: const Text('Ver progresso'),
-                                )
-                              : null,
-                        ),
+                        child: AppSectionHeader(title: 'Arenas'),
                       ),
                       const SizedBox(height: 16),
                       GridView.builder(
@@ -174,16 +102,6 @@ class HomeScreen extends StatelessWidget {
                               context,
                               regularModes[index],
                             ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 28),
-                      Center(
-                        child: Text(
-                          'Seu progresso fica salvo com privacidade neste aparelho.',
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: context.textSecondary,
                           ),
                         ),
                       ),
@@ -246,26 +164,11 @@ class HomeScreen extends StatelessWidget {
                             _ModeIcon(mode: mode, size: 54),
                             const SizedBox(width: 14),
                             Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    mode.title,
-                                    style: Theme.of(
-                                      context,
-                                    ).textTheme.headlineSmall,
-                                  ),
-                                  const SizedBox(height: 3),
-                                  Text(
-                                    mode.isBrutal
-                                        ? 'O desafio definitivo'
-                                        : 'Arena de ${mode.title.toLowerCase()}',
-                                    style: TextStyle(
-                                      color: context.textSecondary,
-                                      fontSize: 13,
-                                    ),
-                                  ),
-                                ],
+                              child: Text(
+                                mode.title,
+                                style: Theme.of(
+                                  context,
+                                ).textTheme.headlineSmall,
                               ),
                             ),
                             IconButton(
@@ -275,13 +178,6 @@ class HomeScreen extends StatelessWidget {
                               icon: const Icon(Icons.close_rounded),
                             ),
                           ],
-                        ),
-                        const SizedBox(height: 22),
-                        Text(
-                          mode.subtitle,
-                          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                            color: context.textSecondary,
-                          ),
                         ),
                         const SizedBox(height: 20),
                         Wrap(
@@ -316,7 +212,7 @@ class HomeScreen extends StatelessWidget {
                           const _BrutalRules()
                         else ...[
                           Text(
-                            'Como você quer jogar?',
+                            'Modo de jogo',
                             style: Theme.of(context).textTheme.titleMedium,
                           ),
                           const SizedBox(height: 12),
@@ -324,7 +220,7 @@ class HomeScreen extends StatelessWidget {
                             selected: !practice,
                             icon: Icons.timer_rounded,
                             title: 'Desafio cronometrado',
-                            detail: '15 segundos por questão · salva seu recorde',
+                            detail: '15 s por questão · salva recorde',
                             accent: mode.accent,
                             onTap: () =>
                                 setSheetState(() => practice = false),
@@ -334,7 +230,7 @@ class HomeScreen extends StatelessWidget {
                             selected: practice,
                             icon: Icons.self_improvement_rounded,
                             title: 'Treino livre',
-                            detail: 'Sem pressa, sem vidas e sem alterar recordes',
+                            detail: 'Sem cronômetro · não salva recorde',
                             accent: mode.accent,
                             onTap: () => setSheetState(() => practice = true),
                           ),
@@ -342,7 +238,7 @@ class HomeScreen extends StatelessWidget {
                         const SizedBox(height: 22),
                         AppButton(
                           label: mode.isBrutal
-                              ? 'Entrar no modo Brutal'
+                              ? 'Jogar Brutal'
                               : practice
                               ? 'Começar treino'
                               : 'Começar desafio',
@@ -351,14 +247,6 @@ class HomeScreen extends StatelessWidget {
                             Navigator.of(sheetContext).pop();
                             onStart(mode, practice);
                           },
-                        ),
-                        const SizedBox(height: 8),
-                        Center(
-                          child: Text(
-                            'Você pode encerrar a partida quando quiser.',
-                            style: Theme.of(context).textTheme.bodySmall
-                                ?.copyWith(color: context.textSecondary),
-                          ),
                         ),
                       ],
                     ),
@@ -443,12 +331,6 @@ class _HeroChallenge extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const AppPill(
-                label: 'DESAFIO EM DESTAQUE',
-                icon: Icons.bolt_rounded,
-                onDark: true,
-              ),
-              const SizedBox(height: 20),
               const Text(
                 'Modo Brutal',
                 style: TextStyle(
@@ -463,7 +345,7 @@ class _HeroChallenge extends StatelessWidget {
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 420),
                 child: Text(
-                  'Uma vida. Quinze segundos por resposta. Até onde você consegue chegar?',
+                  '1 vida · 15 s por resposta',
                   style: TextStyle(
                     color: Colors.white.withAlpha(205),
                     fontSize: 14,
@@ -482,9 +364,7 @@ class _HeroChallenge extends StatelessWidget {
                   const SizedBox(width: 7),
                   Expanded(
                     child: Text(
-                      best > 0
-                          ? 'Seu recorde: $best acertos'
-                          : 'Seu primeiro recorde começa aqui',
+                      best > 0 ? 'Recorde: $best acertos' : 'Sem recorde ainda',
                       style: TextStyle(
                         color: Colors.white.withAlpha(205),
                         fontSize: 12,
@@ -565,7 +445,7 @@ class _ModeCard extends StatelessWidget {
         ),
         const SizedBox(height: 5),
         Text(
-          best > 0 ? '$best acertos · recorde pessoal' : mode.subtitle,
+          best > 0 ? 'Recorde: $best acertos' : mode.subtitle,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(

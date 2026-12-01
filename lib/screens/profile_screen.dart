@@ -84,20 +84,9 @@ class ProfileScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       AppReveal(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Seu progresso',
-                              style: Theme.of(context).textTheme.headlineLarge,
-                            ),
-                            const SizedBox(height: 9),
-                            Text(
-                              'Cada resposta conta. Veja até onde você já chegou.',
-                              style: Theme.of(context).textTheme.bodyMedium
-                                  ?.copyWith(color: context.textSecondary),
-                            ),
-                          ],
+                        child: Text(
+                          'Seu progresso',
+                          style: Theme.of(context).textTheme.headlineLarge,
                         ),
                       ),
                       const SizedBox(height: 24),
@@ -105,8 +94,6 @@ class ProfileScreen extends StatelessWidget {
                         delay: 40,
                         child: _JourneyCard(
                           totalCorrect: progress.totalCorrect,
-                          unlocked: unlockedCount,
-                          totalAchievements: achievements.length,
                         ),
                       ),
                       const SizedBox(height: 14),
@@ -144,10 +131,7 @@ class ProfileScreen extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 34),
-                      const AppSectionHeader(
-                        title: 'Recordes por arena',
-                        subtitle: 'Seu melhor desempenho em cada modalidade.',
-                      ),
+                      const AppSectionHeader(title: 'Recordes por arena'),
                       const SizedBox(height: 15),
                       GridView.builder(
                         itemCount: GameMode.values.length,
@@ -170,20 +154,13 @@ class ProfileScreen extends StatelessWidget {
                         },
                       ),
                       const SizedBox(height: 34),
-                      AppSectionHeader(
-                        title: 'Conquistas',
-                        subtitle:
-                            '$unlockedCount de ${achievements.length} desbloqueadas. Continue evoluindo.',
-                      ),
+                      const AppSectionHeader(title: 'Conquistas'),
                       const SizedBox(height: 15),
                       ...achievements.map(
                         (achievement) => _AchievementCard(data: achievement),
                       ),
                       const SizedBox(height: 24),
-                      const AppSectionHeader(
-                        title: 'Partidas recentes',
-                        subtitle: 'As últimas sessões salvas neste aparelho.',
-                      ),
+                      const AppSectionHeader(title: 'Partidas recentes'),
                       const SizedBox(height: 15),
                       if (progress.history.isEmpty)
                         const _EmptyHistory()
@@ -206,15 +183,9 @@ class ProfileScreen extends StatelessWidget {
 }
 
 class _JourneyCard extends StatelessWidget {
-  const _JourneyCard({
-    required this.totalCorrect,
-    required this.unlocked,
-    required this.totalAchievements,
-  });
+  const _JourneyCard({required this.totalCorrect});
 
   final int totalCorrect;
-  final int unlocked;
-  final int totalAchievements;
 
   @override
   Widget build(BuildContext context) {
@@ -255,23 +226,6 @@ class _JourneyCard extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  const AppPill(
-                    label: 'SUA JORNADA',
-                    icon: Icons.auto_awesome_rounded,
-                    onDark: true,
-                  ),
-                  AppPill(
-                    label: '$unlocked/$totalAchievements conquistas',
-                    icon: Icons.emoji_events_rounded,
-                    onDark: true,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 24),
               Text(
                 formatNumber(totalCorrect),
                 style: const TextStyle(
@@ -284,7 +238,7 @@ class _JourneyCard extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                'acertos em partidas valendo recorde',
+                'acertos valendo recorde',
                 style: TextStyle(
                   color: Colors.white.withAlpha(200),
                   fontSize: 13,
@@ -635,7 +589,7 @@ class _PrivacyNote extends StatelessWidget {
         const SizedBox(width: 11),
         Expanded(
           child: Text(
-            'Privacidade por padrão: seus dados ficam somente neste aparelho. A aparência clara ou escura acompanha a configuração do sistema.',
+            'Dados salvos somente neste aparelho.',
             style: TextStyle(
               color: context.textSecondary,
               fontSize: 11,

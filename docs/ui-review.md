@@ -26,6 +26,10 @@ O nome do arquivo identifica cada estado para facilitar comentários no Pull Req
 
 ## Ajustes feitos nesta revisão
 
+- a navegação inferior ficou compacta e centralizada, com ícones sobre os dois rótulos essenciais;
+- o botão de perfil do topo e o atalho “Ver progresso” foram removidos: Progresso agora é acessado somente pela barra inferior;
+- a Início ficou focada nos desafios, sem repetir as estatísticas da tela Progresso;
+- chamadas, instruções, seleção de modo, partida e resultados tiveram textos redundantes removidos ou encurtados;
 - os rótulos da navegação inferior passaram a se adaptar ao espaço disponível, com reticências em vez de overflow durante mudanças de largura;
 - as ações do resultado agora ficam em um rodapé sempre visível, enquanto o resumo e os detalhes permanecem roláveis;
 - um teste em 320 × 700 dp verifica a visibilidade e o funcionamento das ações do resultado;
