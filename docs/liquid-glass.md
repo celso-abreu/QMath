@@ -17,7 +17,9 @@ A biblioteca foi escolhida porque reúne componentes de navegação prontos, sha
 - `main()` executa `LiquidGlassWidgets.initialize()` antes do `runApp` para pré-carregar os shaders.
 - `LiquidGlassWidgets.wrap()` usa `Theme.maybeBrightnessOf` para seguir corretamente os temas claro e escuro do `MaterialApp`.
 - `MainShell` usa `GlassScaffold`, mantendo a navegação acima do conteúdo.
-- `AppTabBar` usa `GlassTabBar.bottom`, com duas abas, largura total de 252 dp, lente de seleção, interação física e backdrop compartilhado.
+- `AppTabBar` usa `GlassTabBar.inline` dentro da área inferior do `GlassScaffold`, com duas abas e largura total de 252 dp. Na versão 1.23.0, esse construtor compartilha o `TabBarBottomLayout` do `bottom` e expõe a mola usada pelo QMath.
+- O track mantém refração, rim e blur em repouso; a seleção conserva blur residual quando a lente transitória da biblioteca desvanece.
+- A mola é amortecida em 280 ms, sem overshoot, com jelly reduzido e sem a passagem extra de warp da lente nativa.
 - Arenas, estatísticas, histórico, Modo Brutal e jornada continuam na camada de conteúdo, sem refração premium aninhada.
 
 ## Qualidade e desempenho
@@ -28,7 +30,7 @@ A biblioteca foi escolhida porque reúne componentes de navegação prontos, sha
 | Skia/Web | Fallback standard da biblioteca; não representa toda a refração premium |
 | Redução de movimento/transparência | Delegada à infraestrutura de acessibilidade da biblioteca e ao `MediaQuery` |
 
-A refração fica restrita à navegação flutuante. Não há lentes premium dentro de cards ou em cada item de lista. `groupBackdrop` e `enableBlend` permanecem ativos na barra para compartilhar a leitura do fundo entre seus elementos.
+A refração fica restrita à navegação flutuante. Não há lentes premium dentro de cards ou em cada item de lista. `groupBackdrop` e `enableBlend` permanecem ativos na barra para compartilhar a leitura do fundo entre seus elementos. A revisão completa de movimento e fluxos está em [Revisão de interações](interaction-review.md).
 
 ## Limites da validação
 

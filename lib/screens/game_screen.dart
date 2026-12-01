@@ -1080,7 +1080,7 @@ class _FeedbackBanner extends StatelessWidget {
                 foregroundColor: tint,
                 minimumSize: const Size(52, 44),
                 padding: const EdgeInsets.symmetric(horizontal: 8),
-                textStyle: const TextStyle(
+                textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
                 ),

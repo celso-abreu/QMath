@@ -2,7 +2,7 @@
 
 São **21 capturas reais da interface Flutter**, renderizadas por golden tests em um viewport Android de referência com **390 × 844 dp, densidade 2×**. O projeto também registra uma tela estreita de 320 × 700 dp e um tablet de 1024 × 768 dp. Não são mockups; são imagens dos próprios widgets do app, sem substituir uma futura revisão em aparelho físico.
 
-Os dados de progresso são fictícios e servem apenas para avaliar os componentes preenchidos. Nenhum dado do jogador é utilizado.
+Os dados de progresso são fictícios e servem apenas para avaliar os componentes preenchidos. Nenhum dado do jogador é utilizado. As mudanças de comportamento e movimento estão descritas em [Revisão de interações, UX e movimento](interaction-review.md).
 
 As capturas carregam **Roboto** (a fonte usada pelo app no Android) e a fonte de ícones incluída no próprio SDK do Flutter, compatível com todas as variantes arredondadas e outline. Sem essa preparação, o Flutter usaria a fonte de teste Ahem e substituiria letras e ícones por blocos, impedindo uma avaliação visual válida. As fontes são preparadas apenas para os testes e não alteram os recursos do APK.
 

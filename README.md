@@ -56,7 +56,7 @@ Para validar, compilar e gerar o checksum com um único comando:
 
 O APK universal fica em `build/distribution`. A CI também gera um artefato para teste nos PRs e publica o APK no GitHub Releases quando uma tag `v*` é criada. Consulte [Build e distribuição Android](docs/android.md) para configurar assinatura, secrets e releases.
 
-A escolha da biblioteca, os limites entre plataformas e as decisões de desempenho estão documentados em [Liquid Glass no QMath](docs/liquid-glass.md).
+A escolha da biblioteca, os limites entre plataformas e as decisões de desempenho estão documentados em [Liquid Glass no QMath](docs/liquid-glass.md). Os fluxos de navegação, partida, feedback, pausa, resultado e conquistas estão detalhados na [revisão de interações](docs/interaction-review.md).
 
 O progresso é salvo localmente com `shared_preferences`.
 
