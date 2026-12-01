@@ -54,10 +54,30 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          text = Path('screenshot-test.log').read_text(errors='replace')[-12000:]
+          raw = Path('screenshot-test.log').read_text(errors='replace')
+          lines = raw.splitlines()
+          keywords = (
+              'RenderFlex', 'overflowed', 'EXCEPTION', 'TestFailure',
+              'Expected:', 'Actual:', 'email authentication',
+          )
+          matches = [i for i, line in enumerate(lines) if any(k in line for k in keywords)]
+          selected = set()
+          for index in matches[:12]:
+              selected.update(range(max(0, index - 12), min(len(lines), index + 8)))
+          detail = '\n'.join(lines[i] for i in sorted(selected))
+          text = (detail + '\n--- LOG TAIL ---\n' + raw[-4000:])[:18000]
           text = text.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
           print(f'::error::{text or "Screenshot capture failed."}')
           PY
+
+      - name: Upload capture failure log
+        if: steps.capture.outcome == 'failure'
+        uses: actions/upload-artifact@v7
+        with:
+          name: qmath-capture-failure-${{ github.sha }}
+          path: screenshot-test.log
+          if-no-files-found: error
+          retention-days: 3
 
       - name: Validate capture
         if: steps.capture.outcome == 'failure'
