@@ -4,6 +4,8 @@ Capturas reais geradas pelo Flutter em um Android de referência com **390 × 84
 
 Os dados de progresso são fictícios e servem apenas para avaliar os componentes preenchidos. Nenhum dado do jogador é utilizado.
 
+As capturas carregam **Roboto** (a fonte usada pelo app no Android) e os ícones Material reais. Sem essa preparação, o Flutter usaria a fonte de teste Ahem e substituiria letras e ícones por blocos, impedindo uma avaliação visual válida. As fontes são baixadas apenas para os testes e não alteram os recursos do APK.
+
 ## Visão geral
 
 ![Visão geral das telas do QMath](screenshots/00-contact-sheet.png)
@@ -73,6 +75,7 @@ Com o Flutter 3.47+ instalado:
 
 ```bash
 flutter pub get
+./tool/screenshots/prepare_fonts.sh
 flutter test --update-goldens tool/screenshots/capture_test.dart
 mkdir -p docs/screenshots
 cp tool/screenshots/goldens/*.png docs/screenshots/

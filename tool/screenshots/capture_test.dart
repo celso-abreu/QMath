@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:math' as math;
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:qmath/models/game_mode.dart';
@@ -15,7 +16,13 @@ import 'package:qmath/utils/formatters.dart';
 
 const _captureKey = ValueKey<String>('visual-capture-root');
 
-void main() {
+Future<void> main() async {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  await _loadReviewFont('Roboto', 'tool/screenshots/fonts/Roboto.ttf');
+  await _loadReviewFont(
+    'MaterialIcons',
+    'tool/screenshots/fonts/MaterialIcons-Regular.ttf',
+  );
   Directory('tool/screenshots/goldens').createSync(recursive: true);
 
   group('QMath visual review', () {
@@ -162,6 +169,17 @@ void main() {
 }
 
 void _noop(GameMode mode, bool practice) {}
+
+Future<void> _loadReviewFont(String family, String path) async {
+  final file = File(path);
+  if (!file.existsSync()) {
+    throw StateError(
+      'Missing $family review font. Run tool/screenshots/prepare_fonts.sh first.',
+    );
+  }
+  final loader = FontLoader(family)..addFont(file.readAsBytes());
+  await loader.load();
+}
 
 void _setSurface(
   WidgetTester tester, {

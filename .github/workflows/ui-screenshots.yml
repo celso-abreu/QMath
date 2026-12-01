@@ -39,6 +39,9 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      - name: Prepare real review fonts
+        run: ./tool/screenshots/prepare_fonts.sh
+
       - name: Capture Flutter screens
         id: capture
         continue-on-error: true

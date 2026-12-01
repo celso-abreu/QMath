@@ -24,6 +24,7 @@ ios/Flutter/flutter_export_environment.sh
 google_drive/
 coverage/
 tool/screenshots/goldens/
+tool/screenshots/fonts/
 *.zip
 
 __pycache__/
