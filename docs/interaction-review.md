@@ -24,6 +24,9 @@ Esta revisão trata o app como um fluxo contínuo, e não como telas independent
 | Iniciar partida pelo modal | Pop e push podiam competir; toques duplos não eram protegidos | Início protegido contra duplicação e push somente após o fechamento do modal |
 | Ler feedback de acerto | Avanço fixo em 900 ms | Avanço em 1,1 s, com opção “Próxima” |
 | Ler correção ou timeout | 900 ms era pouco para ler a resposta | Permanece por 1,8 s, com avanço manual |
+| Gestos verticais na partida | `AlwaysScrollableScrollPhysics` permitia bounce mesmo sem necessidade de rolagem, com resposta irregular conforme a altura | Tela fixa, sem `Scrollable`; toolbar fora da área adaptável e conteúdo reduzido somente quando a altura exige |
+| Posição de X e pause | Os controles acompanhavam o overscroll | X permanece à esquerda e pause à direita, fixos no topo |
+| Responder às questões | Rolagem e toque podiam competir | Quatro alternativas grandes por toque, sem gesto vertical; teclado não é exigido |
 | Avançar questões | Pergunta e alternativas mudavam abruptamente | Transição curta e sincronizada; desativada com redução de movimento |
 | Pausar durante feedback | O botão parecia disponível, mas a ação era ignorada | Estado visual desabilitado enquanto a resposta está bloqueada |
 | Sair do app durante feedback | O timer de avanço podia criar questão e cronômetro em segundo plano | Desafios comuns pausam feedback e cronômetro; retomada usa uma única rotina |
@@ -54,6 +57,8 @@ O movimento comunica causa e estado. Não foram adicionados loops decorativos, p
 - Fechamento do seletor de modo pelo novo controle de vidro e reabertura sem alterar o fluxo.
 - Preservação da rolagem do Início após alternar abas.
 - Abertura do modal, seleção de Treino livre e início somente após o fechamento.
+- Partida sem `Scrollable`, com X/pause imóveis após arrastar para cima e para baixo.
+- Alternativas visíveis em 320 × 700 dp, inclusive com texto a 140%.
 - Correção legível em viewport de 320 × 700 dp e avanço manual.
 - Saída e retorno do app durante o feedback, sem questão bloqueada.
 - Cálculo de conquistas inéditas e ausência de anúncios repetidos.

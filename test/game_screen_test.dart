@@ -59,6 +59,83 @@ Future<void> main() async {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
+  testWidgets('partida é fixa e mantém X e pause no topo ao arrastar', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 2;
+    tester.view.physicalSize = const Size(640, 1400);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(
+      _app(
+        GameScreen(
+          mode: GameMode.multiplication,
+          isPractice: false,
+          questionEngine: QuestionEngine(random: math.Random(7)),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 80));
+
+    expect(
+      find.descendant(
+        of: find.byType(GameScreen),
+        matching: find.byType(Scrollable),
+      ),
+      findsNothing,
+    );
+    final close = find.byIcon(Icons.close_rounded);
+    final pause = find.byIcon(Icons.pause_rounded);
+    final closeBefore = tester.getTopLeft(close);
+    final pauseBefore = tester.getTopLeft(pause);
+
+    await tester.dragFrom(const Offset(160, 280), const Offset(0, 180));
+    await tester.pump();
+    expect(tester.getTopLeft(close), closeBefore);
+    expect(tester.getTopLeft(pause), pauseBefore);
+
+    await tester.dragFrom(const Offset(160, 280), const Offset(0, -180));
+    await tester.pump();
+    expect(tester.getTopLeft(close), closeBefore);
+    expect(tester.getTopLeft(pause), pauseBefore);
+    expect(tester.takeException(), isNull);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('tela fixa acomoda texto ampliado sem esconder alternativas', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 2;
+    tester.view.physicalSize = const Size(640, 1400);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+
+    final engine = QuestionEngine(random: math.Random(7));
+    final question = engine.create(GameMode.equations, correct: 0);
+    await tester.pumpWidget(
+      _app(
+        GameScreen(
+          mode: GameMode.equations,
+          isPractice: true,
+          questionEngine: QuestionEngine(random: math.Random(7)),
+        ),
+        textScale: 1.4,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    for (final value in question.options) {
+      final answer = find.text(
+        formatAnswer(value, forceDecimal: question.hasDecimal),
+      );
+      expect(answer, findsOneWidget);
+      expect(tester.getRect(answer).bottom, lessThanOrEqualTo(700));
+    }
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('retoma após sair do app durante o feedback', (tester) async {
     final engine = QuestionEngine(random: math.Random(7));
     final question = engine.create(GameMode.multiplication, correct: 0);
@@ -100,7 +177,16 @@ Future<void> main() async {
   });
 }
 
-Widget _app(Widget home) => LiquidGlassWidgets.wrap(
+Widget _app(Widget home, {double textScale = 1}) => LiquidGlassWidgets.wrap(
   brightnessResolver: Theme.maybeBrightnessOf,
-  child: MaterialApp(theme: AppTheme.light, home: home),
+  child: MaterialApp(
+    theme: AppTheme.light,
+    home: home,
+    builder: (context, child) => MediaQuery(
+      data: MediaQuery.of(
+        context,
+      ).copyWith(textScaler: TextScaler.linear(textScale)),
+      child: child ?? const SizedBox.shrink(),
+    ),
+  ),
 );

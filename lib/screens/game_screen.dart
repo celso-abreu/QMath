@@ -387,13 +387,9 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                     final answerExtent =
                         88.0 +
                         ((textScale - 1).clamp(0.0, 1.0) * 50).toDouble();
-                    return SingleChildScrollView(
-                      physics: const BouncingScrollPhysics(
-                        parent: AlwaysScrollableScrollPhysics(),
-                      ),
-                      padding: const EdgeInsets.fromLTRB(20, 10, 20, 28),
+                    return Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           _GameToolbar(
                             mode: widget.mode,
@@ -404,6 +400,17 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                             onPause: _locked || _paused ? null : _pause,
                           ),
                           const SizedBox(height: 16),
+                          Expanded(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.topCenter,
+                              child: SizedBox(
+                                width: constraints.maxWidth - 40,
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
                           _GameHud(
                             score: _score,
                             level: _level,
@@ -462,30 +469,14 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                             ),
                             switchInCurve: Curves.easeOutCubic,
                             switchOutCurve: Curves.easeInCubic,
-                            child: GridView.builder(
+                            child: _AnswerGrid(
                               key: ValueKey('answers-$_questions'),
-                              itemCount: question.options.length,
-                            shrinkWrap: true,
-                            primary: false,
-                            physics: const NeverScrollableScrollPhysics(),
-                            gridDelegate:
-                                SliverGridDelegateWithFixedCrossAxisCount(
-                                  crossAxisCount: constraints.maxWidth >= 650
-                                      ? 4
-                                      : 2,
-                                  crossAxisSpacing: 12,
-                                  mainAxisSpacing: 12,
-                                  mainAxisExtent: answerExtent,
-                                ),
-                            itemBuilder: (context, index) => _AnswerCard(
-                              value: question.options[index],
-                              index: index,
                               question: question,
+                              columns: constraints.maxWidth >= 650 ? 4 : 2,
+                              answerExtent: answerExtent,
                               locked: _locked,
-                              selected: _selectedIndex == index,
-                              onTap: () =>
-                                  _answer(question.options[index], index),
-                            ),
+                              selectedIndex: _selectedIndex,
+                              onAnswer: _answer,
                             ),
                           ),
                           const SizedBox(height: 14),
@@ -510,6 +501,11 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                                         : 'Próxima',
                                     onContinue: _advanceAfterFeedback,
                                   ),
+                          ),
+                                  ],
+                                ),
+                              ),
+                            ),
                           ),
                         ],
                       ),
@@ -892,6 +888,67 @@ class _QuestionCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _AnswerGrid extends StatelessWidget {
+  const _AnswerGrid({
+    super.key,
+    required this.question,
+    required this.columns,
+    required this.answerExtent,
+    required this.locked,
+    required this.selectedIndex,
+    required this.onAnswer,
+  });
+
+  final MathQuestion question;
+  final int columns;
+  final double answerExtent;
+  final bool locked;
+  final int? selectedIndex;
+  final void Function(num value, int index) onAnswer;
+
+  @override
+  Widget build(BuildContext context) {
+    final rowCount = (question.options.length / columns).ceil();
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var row = 0; row < rowCount; row += 1) ...[
+          if (row > 0) const SizedBox(height: 12),
+          Row(
+            children: [
+              for (var column = 0; column < columns; column += 1) ...[
+                if (column > 0) const SizedBox(width: 12),
+                Expanded(
+                  child: Builder(
+                    builder: (context) {
+                      final index = row * columns + column;
+                      if (index >= question.options.length) {
+                        return const SizedBox.shrink();
+                      }
+                      return SizedBox(
+                        height: answerExtent,
+                        child: _AnswerCard(
+                          value: question.options[index],
+                          index: index,
+                          question: question,
+                          locked: locked,
+                          selected: selectedIndex == index,
+                          onTap: () =>
+                              onAnswer(question.options[index], index),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ],
+      ],
     );
   }
 }

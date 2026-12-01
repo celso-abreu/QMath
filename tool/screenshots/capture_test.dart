@@ -232,6 +232,20 @@ Future<void> main() async {
       await tester.tap(find.text('Ranking').last);
       await tester.pumpAndSettle();
       await _capture(tester, '26-ranking-narrow-dark');
+      await _disposeTree(tester);
+
+      await tester.pumpWidget(
+        _app(
+          GameScreen(
+            mode: GameMode.multiplication,
+            isPractice: false,
+            questionEngine: QuestionEngine(random: math.Random(7)),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 80));
+      await _capture(tester, '27-game-narrow-light', settle: false);
+      await _disposeTree(tester);
 
       await tester.pumpWidget(_app(_resultScreen()));
       await _capture(tester, '20-result-narrow-light');

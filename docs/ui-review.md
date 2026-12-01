@@ -1,6 +1,6 @@
 # Revisão visual do QMath
 
-São **26 capturas reais da interface Flutter**, renderizadas por golden tests em um viewport Android de referência com **390 × 844 dp, densidade 2×**. O projeto também registra uma tela estreita de 320 × 700 dp e um tablet de 1024 × 768 dp. Não são mockups; são imagens dos próprios widgets do app, sem substituir uma futura revisão em aparelho físico.
+São **27 capturas reais da interface Flutter**, renderizadas por golden tests em um viewport Android de referência com **390 × 844 dp, densidade 2×**. O projeto também registra uma tela estreita de 320 × 700 dp e um tablet de 1024 × 768 dp. Não são mockups; são imagens dos próprios widgets do app, sem substituir uma futura revisão em aparelho físico.
 
 Os dados de progresso são fictícios e servem apenas para avaliar os componentes preenchidos. Nenhum dado do jogador é utilizado. As mudanças de comportamento e movimento estão descritas em [Revisão de interações, UX e movimento](interaction-review.md).
 
@@ -44,6 +44,8 @@ O nome do arquivo identifica cada estado para facilitar comentários no Pull Req
 - a Início ficou focada nos desafios, sem repetir as estatísticas da tela Progresso;
 - chamadas, instruções, seleção de modo, partida e resultados tiveram textos redundantes removidos ou encurtados;
 - os rótulos da navegação inferior passaram a se adaptar ao espaço disponível, com reticências em vez de overflow durante mudanças de largura;
+- a partida não possui mais rolagem ou overscroll vertical; X e pause ficam fixos no topo e o conteúdo se adapta à altura disponível;
+- as quatro alternativas continuam grandes e acionáveis por toque, sem exigir teclado;
 - as ações do resultado agora ficam em um rodapé sempre visível, enquanto o resumo e os detalhes permanecem roláveis;
 - telas com menos de 740 dp de altura reduzem o emblema e os espaçamentos para exibir a precisão sem sugerir sobreposição pelas ações;
 - um teste em 320 × 700 dp verifica a visibilidade e o funcionamento das ações do resultado;
@@ -71,6 +73,7 @@ O nome do arquivo identifica cada estado para facilitar comentários no Pull Req
 | Resposta incorreta | [19-game-incorrect-light.png](screenshots/19-game-incorrect-light.png) |
 | Diálogo de pausa | [07-game-dialog-light.png](screenshots/07-game-dialog-light.png) |
 | Partida escura | [14-game-dark.png](screenshots/14-game-dark.png) |
+| Partida fixa em celular estreito | [27-game-narrow-light.png](screenshots/27-game-narrow-light.png) |
 
 ### Resultado
 
