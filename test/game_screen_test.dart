@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:qmath/models/game_mode.dart';
 import 'package:qmath/screens/game_screen.dart';
@@ -8,7 +9,9 @@ import 'package:qmath/services/question_engine.dart';
 import 'package:qmath/theme/app_theme.dart';
 import 'package:qmath/utils/formatters.dart';
 
-void main() {
+Future<void> main() async {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  await LiquidGlassWidgets.initialize(enablePerformanceMonitor: false);
   testWidgets('correção permanece legível e permite avançar manualmente', (
     tester,
   ) async {
@@ -24,9 +27,8 @@ void main() {
     );
 
     await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light,
-        home: GameScreen(
+      _app(
+        GameScreen(
           mode: GameMode.multiplication,
           isPractice: true,
           questionEngine: QuestionEngine(random: math.Random(7)),
@@ -62,9 +64,8 @@ void main() {
     final question = engine.create(GameMode.multiplication, correct: 0);
 
     await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light,
-        home: GameScreen(
+      _app(
+        GameScreen(
           mode: GameMode.multiplication,
           isPractice: false,
           questionEngine: QuestionEngine(random: math.Random(7)),
@@ -98,3 +99,8 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 }
+
+Widget _app(Widget home) => LiquidGlassWidgets.wrap(
+  brightnessResolver: Theme.maybeBrightnessOf,
+  child: MaterialApp(theme: AppTheme.light, home: home),
+);

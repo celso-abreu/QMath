@@ -1,11 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:qmath/models/game_mode.dart';
 import 'package:qmath/models/game_result.dart';
 import 'package:qmath/screens/result_screen.dart';
 import 'package:qmath/theme/app_theme.dart';
 
-void main() {
+Future<void> main() async {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  await LiquidGlassWidgets.initialize(enablePerformanceMonitor: false);
   testWidgets('result actions stay visible and work on a narrow phone', (
     tester,
   ) async {
@@ -17,7 +20,9 @@ void main() {
     var retries = 0;
     var homeVisits = 0;
     await tester.pumpWidget(
-      MaterialApp(
+      LiquidGlassWidgets.wrap(
+        brightnessResolver: Theme.maybeBrightnessOf,
+        child: MaterialApp(
         theme: AppTheme.light,
         home: ResultScreen(
           result: GameResult(
@@ -33,6 +38,7 @@ void main() {
           isNewRecord: false,
           onRetry: () => retries += 1,
           onHome: () => homeVisits += 1,
+        ),
         ),
       ),
     );

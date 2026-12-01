@@ -1,9 +1,9 @@
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../theme/app_theme.dart';
 import 'app_pressable.dart';
-import 'glass_container.dart';
 
 enum AppButtonVariant { primary, secondary, glass }
 
@@ -145,29 +145,49 @@ class AppIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final enabled = onPressed != null;
+    final isDark = context.isDarkTheme;
+    final glass = isDark
+        ? LiquidGlassSettings.ios27Dark
+        : LiquidGlassSettings.ios27Light;
     return Tooltip(
       message: tooltip,
-      child: GlassContainer(
-        width: size,
-        height: size,
-        borderRadius: size * 0.34,
-        blur: 16,
-        opacity: context.isDarkTheme ? 0.48 : 0.56,
-        semanticLabel: tooltip,
+      child: GlassButton(
+        icon: Icon(icon),
+        label: tooltip,
         onTap: enabled
             ? () {
                 HapticFeedback.selectionClick();
                 onPressed!();
               }
-            : null,
-        shadows: const [],
-        child: Icon(
-          icon,
-          size: 22,
-          color: enabled
-              ? foregroundColor ?? context.textPrimary
-              : context.textSecondary.withAlpha(100),
+            : () {},
+        enabled: enabled,
+        width: size,
+        height: size,
+        iconSize: 22,
+        iconColor: enabled
+            ? foregroundColor ?? context.textPrimary
+            : context.textSecondary.withAlpha(100),
+        shape: LiquidRoundedRectangle(borderRadius: size * 0.34),
+        useOwnLayer: true,
+        settings: glass.copyWith(
+          glassColor: Color(isDark ? 0x14FFFFFF : 0x30FFFFFF),
+          sizeAdaptive: false,
+          thickness: 26,
+          blur: 3,
+          frost: 2,
+          frostOpacity: 0.25,
+          refractiveIndex: 1.25,
+          lightIntensity: isDark ? 0.22 : 0.3,
+          ambientStrength: 0.1,
+          fresnelStrength: 0.5,
+          rimLight: isDark ? 0.5 : 0.9,
+          rimShade: 0.35,
+          standardOpacityMultiplier: 0.85,
         ),
+        interactionScale: 1.04,
+        stretch: 0.12,
+        glowColor: Colors.transparent,
+        glowRadius: 0,
       ),
     );
   }

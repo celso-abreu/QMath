@@ -41,10 +41,18 @@ Future<void> main() async {
       expect(bar.groupBackdrop, isTrue);
       expect(bar.maskingQuality, MaskingQuality.high);
       expect(bar.settings?.blur, 4);
-      expect(bar.innerBlur, 5);
+      expect(bar.innerBlur, 0);
       expect(bar.indicatorLens?.enabled, isFalse);
       expect(bar.indicatorJelly?.trailingBounce, 0);
       expect(bar.springDescription, isNotNull);
+      expect(
+        tester
+            .widget<AnimatedGlassIndicator>(
+              find.byKey(const ValueKey('persistent-selection-lens')),
+            )
+            .thickness,
+        1,
+      );
 
       await tester.tap(find.text('Progresso').last);
       await tester.pump(const Duration(milliseconds: 400));
@@ -53,6 +61,30 @@ Future<void> main() async {
         find.descendant(of: navigation, matching: find.byType(GlassTabBar)),
       );
       expect(updatedBar.selectedIndex, 1);
+
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.text('Início').last),
+      );
+      await tester.pump();
+      expect(
+        tester
+            .widget<AnimatedGlassIndicator>(
+              find.byKey(const ValueKey('persistent-selection-lens')),
+            )
+            .thickness,
+        0,
+      );
+      await gesture.up();
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(milliseconds: 250));
+      expect(
+        tester
+            .widget<AnimatedGlassIndicator>(
+              find.byKey(const ValueKey('persistent-selection-lens')),
+            )
+            .thickness,
+        1,
+      );
     }
   });
 }

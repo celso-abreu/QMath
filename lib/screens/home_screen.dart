@@ -153,11 +153,12 @@ class HomeScreen extends StatelessWidget {
                                 ).textTheme.headlineSmall,
                               ),
                             ),
-                            IconButton(
+                            AppIconButton(
                               tooltip: 'Fechar',
+                              size: 44,
                               onPressed: () =>
                                   Navigator.of(sheetContext).pop(),
-                              icon: const Icon(Icons.close_rounded),
+                              icon: Icons.close_rounded,
                             ),
                           ],
                         ),

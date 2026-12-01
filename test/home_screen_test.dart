@@ -1,19 +1,21 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:qmath/models/game_mode.dart';
 import 'package:qmath/screens/home_screen.dart';
 import 'package:qmath/services/progress_store.dart';
 import 'package:qmath/theme/app_theme.dart';
 
-void main() {
+Future<void> main() async {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  await LiquidGlassWidgets.initialize(enablePerformanceMonitor: false);
   testWidgets('abre uma arena e permite escolher treino livre', (tester) async {
     GameMode? startedMode;
     bool? startedPractice;
 
     await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light,
-        home: HomeScreen(
+      _app(
+        HomeScreen(
           progress: const PlayerProgress(),
           onStart: (mode, practice) {
             startedMode = mode;
@@ -32,7 +34,18 @@ void main() {
     await tester.tap(find.text('Adição'));
     await tester.pumpAndSettle();
     expect(find.text('Desafio'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is GlassButton && widget.label == 'Fechar',
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.byTooltip('Fechar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Desafio'), findsNothing);
 
+    await tester.tap(find.text('Adição'));
+    await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Treino livre'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Treino livre'));
@@ -56,12 +69,12 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.dark,
-        home: HomeScreen(
+      _app(
+        HomeScreen(
           progress: const PlayerProgress(),
           onStart: (mode, practice) {},
         ),
+        dark: true,
       ),
     );
     await tester.pumpAndSettle();
@@ -70,3 +83,13 @@ void main() {
     expect(find.byType(HomeScreen), findsOneWidget);
   });
 }
+
+Widget _app(Widget home, {bool dark = false}) => LiquidGlassWidgets.wrap(
+  brightnessResolver: Theme.maybeBrightnessOf,
+  child: MaterialApp(
+    theme: AppTheme.light,
+    darkTheme: AppTheme.dark,
+    themeMode: dark ? ThemeMode.dark : ThemeMode.light,
+    home: home,
+  ),
+);
