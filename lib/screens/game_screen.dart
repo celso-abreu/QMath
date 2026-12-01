@@ -14,10 +14,18 @@ import '../widgets/app_dialog.dart';
 import '../widgets/glass_container.dart';
 
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key, required this.mode, required this.isPractice});
+  const GameScreen({
+    super.key,
+    required this.mode,
+    required this.isPractice,
+    this.questionEngine,
+  });
 
   final GameMode mode;
   final bool isPractice;
+
+  /// Optional deterministic engine for widget tests and visual captures.
+  final QuestionEngine? questionEngine;
 
   @override
   State<GameScreen> createState() => _GameScreenState();
@@ -54,7 +62,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _engine = QuestionEngine();
+    _engine = widget.questionEngine ?? QuestionEngine();
     _lives = widget.isPractice ? 0 : (widget.mode.isBrutal ? 1 : 2);
     _question = _engine.create(widget.mode, correct: _correct);
     _questions = 1;

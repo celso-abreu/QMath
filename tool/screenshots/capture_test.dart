@@ -1,0 +1,291 @@
+import 'dart:io';
+import 'dart:math' as math;
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:qmath/models/game_mode.dart';
+import 'package:qmath/models/game_result.dart';
+import 'package:qmath/screens/game_screen.dart';
+import 'package:qmath/screens/main_shell.dart';
+import 'package:qmath/screens/result_screen.dart';
+import 'package:qmath/services/progress_store.dart';
+import 'package:qmath/services/question_engine.dart';
+import 'package:qmath/theme/app_theme.dart';
+import 'package:qmath/utils/formatters.dart';
+
+const _captureKey = ValueKey<String>('visual-capture-root');
+
+void main() {
+  Directory('tool/screenshots/goldens').createSync(recursive: true);
+
+  group('QMath visual review', () {
+    testWidgets('home and mode selection in light theme', (tester) async {
+      _setSurface(tester);
+      await tester.pumpWidget(_app(MainShell(progress: _progress, onStart: _noop)));
+      await _capture(tester, '01-home-light');
+
+      await tester.ensureVisible(find.text('Equações'));
+      await tester.pumpAndSettle();
+      await _capture(tester, '02-home-arenas-light');
+
+      await tester.ensureVisible(find.text('Adição'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Adição'));
+      await tester.pumpAndSettle();
+      await _capture(tester, '03-mode-sheet-light');
+
+      await tester.ensureVisible(find.text('Treino livre'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Treino livre'));
+      await tester.pumpAndSettle();
+      await _capture(tester, '04-mode-sheet-practice-light');
+    });
+
+    testWidgets('game, answer feedback and pause dialog', (tester) async {
+      _setSurface(tester);
+      final question = QuestionEngine(
+        random: math.Random(7),
+      ).create(GameMode.multiplication, correct: 0);
+      await tester.pumpWidget(
+        _app(
+          GameScreen(
+            mode: GameMode.multiplication,
+            isPractice: false,
+            questionEngine: QuestionEngine(random: math.Random(7)),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 80));
+      await _capture(tester, '05-game-light', settle: false);
+
+      final answer = find.text(
+        formatAnswer(question.answer, forceDecimal: question.hasDecimal),
+      );
+      await tester.ensureVisible(answer.last);
+      await tester.pump(const Duration(milliseconds: 60));
+      await tester.tap(answer.last);
+      await tester.pump(const Duration(milliseconds: 140));
+      await _capture(tester, '06-game-correct-light', settle: false);
+      await _disposeTree(tester);
+
+      await tester.pumpWidget(
+        _app(
+          const GameScreen(mode: GameMode.addition, isPractice: false),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 80));
+      await tester.tap(find.byTooltip('Pausar desafio'));
+      await tester.pumpAndSettle();
+      await _capture(tester, '07-game-dialog-light');
+      await _disposeTree(tester);
+    });
+
+    testWidgets('result variants', (tester) async {
+      _setSurface(tester);
+      await tester.pumpWidget(_app(_resultScreen(isNewRecord: true)));
+      await _capture(tester, '08-result-record-light');
+
+      final practiceResult = GameResult(
+        mode: GameMode.fractions,
+        score: 0,
+        level: 3,
+        correct: 14,
+        mistakes: 3,
+        bestStreak: 8,
+        isPractice: true,
+        finishedAt: DateTime(2026, 11, 30, 12),
+      );
+      await tester.pumpWidget(
+        _app(_resultScreen(result: practiceResult)),
+      );
+      await _capture(tester, '09-result-practice-light');
+    });
+
+    testWidgets('profile sections', (tester) async {
+      _setSurface(tester);
+      await tester.pumpWidget(_app(MainShell(progress: _progress, onStart: _noop)));
+      await tester.tap(find.text('Progresso').last);
+      await tester.pumpAndSettle();
+      await _capture(tester, '10-profile-light');
+
+      await tester.ensureVisible(find.text('Sobrevivente'));
+      await tester.pumpAndSettle();
+      await _capture(tester, '11-profile-achievements-light');
+
+      await tester.ensureVisible(find.textContaining('28/11/2026'));
+      await tester.pumpAndSettle();
+      await _capture(tester, '12-profile-history-light');
+    });
+
+    testWidgets('main screens in dark theme', (tester) async {
+      _setSurface(tester);
+      await tester.pumpWidget(
+        _app(MainShell(progress: _progress, onStart: _noop), dark: true),
+      );
+      await _capture(tester, '13-home-dark');
+
+      await tester.pumpWidget(
+        _app(
+          const GameScreen(mode: GameMode.brutal, isPractice: false),
+          dark: true,
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 80));
+      await _capture(tester, '14-game-dark', settle: false);
+      await _disposeTree(tester);
+
+      await tester.pumpWidget(
+        _app(_resultScreen(isNewRecord: true), dark: true),
+      );
+      await _capture(tester, '15-result-dark');
+
+      await tester.pumpWidget(
+        _app(MainShell(progress: _progress, onStart: _noop), dark: true),
+      );
+      await tester.tap(find.text('Progresso').last);
+      await tester.pumpAndSettle();
+      await _capture(tester, '16-profile-dark');
+    });
+
+    testWidgets('narrow phone and tablet layouts', (tester) async {
+      _setSurface(tester, width: 320, height: 700);
+      await tester.pumpWidget(
+        _app(MainShell(progress: _progress, onStart: _noop), dark: true),
+      );
+      await _capture(tester, '17-home-narrow-dark');
+
+      _setSurface(tester, width: 1024, height: 768, density: 1);
+      await tester.pumpWidget(_app(MainShell(progress: _progress, onStart: _noop)));
+      await _capture(tester, '18-home-tablet-light');
+    });
+  });
+}
+
+void _noop(GameMode mode, bool practice) {}
+
+void _setSurface(
+  WidgetTester tester, {
+  double width = 390,
+  double height = 844,
+  double density = 2,
+}) {
+  tester.view.devicePixelRatio = density;
+  tester.view.physicalSize = Size(width * density, height * density);
+  tester.view.padding = FakeViewPadding(
+    top: 24 * density,
+    bottom: 24 * density,
+  );
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+  addTearDown(tester.view.resetPadding);
+}
+
+Widget _app(Widget home, {bool dark = false}) => MaterialApp(
+  debugShowCheckedModeBanner: false,
+  theme: AppTheme.light,
+  darkTheme: AppTheme.dark,
+  themeMode: dark ? ThemeMode.dark : ThemeMode.light,
+  home: home,
+  builder: (context, child) => MediaQuery(
+    data: MediaQuery.of(context).copyWith(disableAnimations: true),
+    child: RepaintBoundary(key: _captureKey, child: child),
+  ),
+);
+
+Future<void> _capture(
+  WidgetTester tester,
+  String filename, {
+  bool settle = true,
+}) async {
+  if (settle) {
+    await tester.pumpAndSettle();
+  } else {
+    await tester.pump(const Duration(milliseconds: 40));
+  }
+  await expectLater(
+    find.byKey(_captureKey),
+    matchesGoldenFile('goldens/$filename.png'),
+  );
+}
+
+Future<void> _disposeTree(WidgetTester tester) async {
+  await tester.pumpWidget(const SizedBox.shrink());
+  await tester.pump(const Duration(milliseconds: 20));
+}
+
+final _progress = PlayerProgress(
+  sessions: 24,
+  totalCorrect: 286,
+  bestStreak: 18,
+  bestCorrect: const {
+    'mix': 27,
+    'add': 22,
+    'sub': 18,
+    'mul': 25,
+    'div': 16,
+    'percent': 19,
+    'power': 14,
+    'root': 17,
+    'fraction': 12,
+    'expression': 15,
+    'equation': 13,
+  },
+  bestScore: const {
+    'mix': 18420,
+    'add': 9280,
+    'sub': 7640,
+    'mul': 11250,
+    'div': 6890,
+    'percent': 8340,
+    'power': 5980,
+    'root': 7260,
+    'fraction': 5180,
+    'expression': 6470,
+    'equation': 5720,
+  },
+  history: [
+    GameRecord(
+      modeKey: 'mix',
+      score: 18420,
+      correct: 27,
+      level: 6,
+      streak: 14,
+      finishedAt: DateTime(2026, 11, 30, 18, 42),
+    ),
+    GameRecord(
+      modeKey: 'mul',
+      score: 11250,
+      correct: 25,
+      level: 6,
+      streak: 12,
+      finishedAt: DateTime(2026, 11, 28, 9, 15),
+    ),
+    GameRecord(
+      modeKey: 'add',
+      score: 9280,
+      correct: 22,
+      level: 5,
+      streak: 10,
+      finishedAt: DateTime(2026, 11, 25, 20, 5),
+    ),
+  ],
+);
+
+ResultScreen _resultScreen({GameResult? result, bool isNewRecord = false}) =>
+    ResultScreen(
+      result:
+          result ??
+          GameResult(
+            mode: GameMode.brutal,
+            score: 18420,
+            level: 6,
+            correct: 27,
+            mistakes: 1,
+            bestStreak: 14,
+            isPractice: false,
+            finishedAt: DateTime(2026, 11, 30, 18, 42),
+          ),
+      isNewRecord: isNewRecord,
+      onRetry: () {},
+      onHome: () {},
+    );

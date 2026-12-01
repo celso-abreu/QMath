@@ -1,0 +1,83 @@
+# Revisão visual do QMath
+
+Capturas reais geradas pelo Flutter em um Android de referência com **390 × 844 dp, densidade 2×**. O projeto também registra uma tela estreita de 320 × 700 dp e um tablet de 1024 × 768 dp.
+
+Os dados de progresso são fictícios e servem apenas para avaliar os componentes preenchidos. Nenhum dado do jogador é utilizado.
+
+## Visão geral
+
+![Visão geral das telas do QMath](screenshots/00-contact-sheet.png)
+
+## Como avaliar
+
+Ao revisar, observe principalmente:
+
+- hierarquia e legibilidade dos textos;
+- contraste nos temas claro e escuro;
+- equilíbrio do efeito vidro, sem prejudicar a leitura;
+- espaçamento e área de toque dos botões;
+- estados de acerto, seleção de treino e diálogos;
+- consistência entre início, partida, resultado e progresso;
+- comportamento em tela estreita e tablet.
+
+O nome do arquivo identifica cada estado para facilitar comentários no Pull Request.
+
+## Capturas individuais
+
+### Início e seleção de modo
+
+| Tela | Arquivo |
+| --- | --- |
+| Início claro | [01-home-light.png](screenshots/01-home-light.png) |
+| Arenas claras | [02-home-arenas-light.png](screenshots/02-home-arenas-light.png) |
+| Seleção de modo | [03-mode-sheet-light.png](screenshots/03-mode-sheet-light.png) |
+| Treino livre selecionado | [04-mode-sheet-practice-light.png](screenshots/04-mode-sheet-practice-light.png) |
+| Início escuro | [13-home-dark.png](screenshots/13-home-dark.png) |
+
+### Partida e diálogos
+
+| Tela | Arquivo |
+| --- | --- |
+| Partida clara | [05-game-light.png](screenshots/05-game-light.png) |
+| Resposta correta | [06-game-correct-light.png](screenshots/06-game-correct-light.png) |
+| Diálogo de pausa | [07-game-dialog-light.png](screenshots/07-game-dialog-light.png) |
+| Partida escura | [14-game-dark.png](screenshots/14-game-dark.png) |
+
+### Resultado
+
+| Tela | Arquivo |
+| --- | --- |
+| Novo recorde | [08-result-record-light.png](screenshots/08-result-record-light.png) |
+| Treino concluído | [09-result-practice-light.png](screenshots/09-result-practice-light.png) |
+| Resultado escuro | [15-result-dark.png](screenshots/15-result-dark.png) |
+
+### Progresso
+
+| Tela | Arquivo |
+| --- | --- |
+| Resumo claro | [10-profile-light.png](screenshots/10-profile-light.png) |
+| Conquistas | [11-profile-achievements-light.png](screenshots/11-profile-achievements-light.png) |
+| Histórico | [12-profile-history-light.png](screenshots/12-profile-history-light.png) |
+| Resumo escuro | [16-profile-dark.png](screenshots/16-profile-dark.png) |
+
+### Responsividade
+
+| Tela | Arquivo |
+| --- | --- |
+| Celular estreito em tema escuro | [17-home-narrow-dark.png](screenshots/17-home-narrow-dark.png) |
+| Tablet em tema claro | [18-home-tablet-light.png](screenshots/18-home-tablet-light.png) |
+
+## Atualizar as capturas
+
+Com o Flutter 3.47+ instalado:
+
+```bash
+flutter pub get
+flutter test --update-goldens tool/screenshots/capture_test.dart
+mkdir -p docs/screenshots
+cp tool/screenshots/goldens/*.png docs/screenshots/
+python3 -m pip install Pillow
+python3 tool/create_contact_sheet.py
+```
+
+Também é possível usar **Actions → QMath UI Screenshots → Run workflow**. O workflow publica um artefato ZIP e, quando a opção de atualização estiver marcada, salva as imagens neste diretório.

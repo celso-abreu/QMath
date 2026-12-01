@@ -23,4 +23,8 @@ ios/Flutter/flutter_export_environment.sh
 # Connector downloads and local artifacts
 google_drive/
 coverage/
+tool/screenshots/goldens/
 *.zip
+
+__pycache__/
+*.pyc
