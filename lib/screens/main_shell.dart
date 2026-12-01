@@ -1,8 +1,10 @@
+import 'package:flutter/services.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/game_mode.dart';
 import '../services/progress_store.dart';
+import '../theme/app_theme.dart';
 import '../widgets/app_tab_bar.dart';
 import 'home_screen.dart';
 import 'profile_screen.dart';
@@ -26,24 +28,39 @@ class _MainShellState extends State<MainShell> {
 
   void _selectTab(int index) {
     if (_currentIndex == index) return;
+    HapticFeedback.selectionClick();
     setState(() => _currentIndex = index);
   }
 
   @override
-  Widget build(BuildContext context) => GlassScaffold(
-    backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-    statusBarStyle: GlassStatusBarStyle.none,
-    extendBody: true,
-    body: IndexedStack(
-      index: _currentIndex,
-      children: [
-        HomeScreen(progress: widget.progress, onStart: widget.onStart),
-        ProfileScreen(progress: widget.progress),
-      ],
-    ),
-    bottomBar: AppTabBar(
-      currentIndex: _currentIndex,
-      onChanged: _selectTab,
-    ),
-  );
+  Widget build(BuildContext context) {
+    final pages = [
+      HomeScreen(progress: widget.progress, onStart: widget.onStart),
+      ProfileScreen(progress: widget.progress),
+    ];
+
+    return GlassScaffold(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      statusBarStyle: GlassStatusBarStyle.none,
+      extendBody: true,
+      body: AnimatedSwitcher(
+        duration: context.motion(const Duration(milliseconds: 220)),
+        reverseDuration: context.motion(const Duration(milliseconds: 140)),
+        switchInCurve: Curves.easeOutCubic,
+        switchOutCurve: Curves.easeInCubic,
+        transitionBuilder: (child, animation) => FadeTransition(
+          opacity: animation,
+          child: child,
+        ),
+        child: KeyedSubtree(
+          key: ValueKey('shell-page-$_currentIndex'),
+          child: pages[_currentIndex],
+        ),
+      ),
+      bottomBar: AppTabBar(
+        currentIndex: _currentIndex,
+        onChanged: _selectTab,
+      ),
+    );
+  }
 }

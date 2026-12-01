@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/achievement.dart';
 import '../models/game_mode.dart';
 import '../models/game_result.dart';
 import '../theme/app_theme.dart';
@@ -15,12 +16,14 @@ class ResultScreen extends StatelessWidget {
     required this.isNewRecord,
     required this.onRetry,
     required this.onHome,
+    this.newAchievements = const [],
   });
 
   final GameResult result;
   final bool isNewRecord;
   final VoidCallback onRetry;
   final VoidCallback onHome;
+  final List<GameAchievement> newAchievements;
 
   @override
   Widget build(BuildContext context) {
@@ -222,12 +225,14 @@ class ResultScreen extends StatelessWidget {
                               text: 'Treino livre não altera recordes.',
                               color: AppTheme.primary,
                             ),
-                          ] else if (result.mode.isBrutal && result.correct >= 15) ...[
+                          ],
+                          for (final achievement in newAchievements) ...[
                             const SizedBox(height: 14),
-                            const _ResultNotice(
-                              icon: Icons.shield_rounded,
-                              text: 'Conquista desbloqueada: Sobrevivente.',
-                              color: AppTheme.green,
+                            _ResultNotice(
+                              icon: achievement.icon,
+                              text:
+                                  'Conquista desbloqueada: ${achievement.title}.',
+                              color: AppTheme.orange,
                             ),
                           ],
                         ],
@@ -236,25 +241,22 @@ class ResultScreen extends StatelessWidget {
                   ),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
-                    child: AppReveal(
-                      delay: 160,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          AppButton(
-                            label: 'Jogar novamente',
-                            icon: Icons.replay_rounded,
-                            onPressed: onRetry,
-                          ),
-                          const SizedBox(height: 10),
-                          AppButton(
-                            label: 'Escolher outro desafio',
-                            icon: Icons.grid_view_rounded,
-                            variant: AppButtonVariant.secondary,
-                            onPressed: onHome,
-                          ),
-                        ],
-                      ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        AppButton(
+                          label: 'Jogar novamente',
+                          icon: Icons.replay_rounded,
+                          onPressed: onRetry,
+                        ),
+                        const SizedBox(height: 10),
+                        AppButton(
+                          label: 'Escolher outro desafio',
+                          icon: Icons.grid_view_rounded,
+                          variant: AppButtonVariant.secondary,
+                          onPressed: onHome,
+                        ),
+                      ],
                     ),
                   ),
                 ],

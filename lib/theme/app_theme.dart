@@ -222,4 +222,5 @@ extension QMathThemeContext on BuildContext {
   Color get hairline => isDarkTheme ? AppTheme.darkLine : AppTheme.line;
   Color get cardSurface => isDarkTheme ? AppTheme.darkSurface : Colors.white;
   bool get reduceMotion => MediaQuery.maybeOf(this)?.disableAnimations ?? false;
+  Duration motion(Duration duration) => reduceMotion ? Duration.zero : duration;
 }

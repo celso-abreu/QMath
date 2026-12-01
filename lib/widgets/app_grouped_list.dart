@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'app_pressable.dart';
 import 'glass_container.dart';
 
 /// A single surface for related rows, with hairlines instead of nested cards.
@@ -93,9 +94,12 @@ class AppListRow extends StatelessWidget {
       excludeSemantics: semanticLabel != null,
       button: onTap != null,
       enabled: onTap != null,
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
+      child: AppPressable(
+        enabled: onTap != null,
+        pressedScale: 0.992,
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
           onTap: onTap,
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 60),
@@ -154,6 +158,7 @@ class AppListRow extends StatelessWidget {
             ),
           ),
         ),
+      ),
       ),
     );
   }

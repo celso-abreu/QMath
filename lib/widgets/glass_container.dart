@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'app_pressable.dart';
 
 /// A performant, adaptive frosted-glass surface.
 ///
@@ -107,23 +108,27 @@ class GlassContainer extends StatelessWidget {
       label: semanticLabel,
       button: onTap != null,
       enabled: onTap != null,
-      child: Container(
-        width: width,
-        height: height,
-        margin: margin,
-        decoration: BoxDecoration(
-          borderRadius: radius,
-          boxShadow:
-              shadows ??
-              const [
-                BoxShadow(
-                  color: Color(0x0A000000),
-                  blurRadius: 24,
-                  offset: Offset(0, 10),
-                ),
-              ],
+      child: AppPressable(
+        enabled: onTap != null,
+        pressedScale: 0.985,
+        child: Container(
+          width: width,
+          height: height,
+          margin: margin,
+          decoration: BoxDecoration(
+            borderRadius: radius,
+            boxShadow:
+                shadows ??
+                const [
+                  BoxShadow(
+                    color: Color(0x0A000000),
+                    blurRadius: 24,
+                    offset: Offset(0, 10),
+                  ),
+                ],
+          ),
+          child: surface,
         ),
-        child: surface,
       ),
     );
   }

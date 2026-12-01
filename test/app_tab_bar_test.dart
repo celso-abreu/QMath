@@ -40,6 +40,11 @@ Future<void> main() async {
       expect(bar.enableBlend, isTrue);
       expect(bar.groupBackdrop, isTrue);
       expect(bar.maskingQuality, MaskingQuality.high);
+      expect(bar.settings?.blur, 4);
+      expect(bar.innerBlur, 5);
+      expect(bar.indicatorLens?.enabled, isFalse);
+      expect(bar.indicatorJelly?.trailingBounce, 0);
+      expect(bar.springDescription, isNotNull);
 
       await tester.tap(find.text('Progresso').last);
       await tester.pump(const Duration(milliseconds: 400));

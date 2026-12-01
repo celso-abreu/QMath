@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/game_mode.dart';
@@ -6,6 +7,7 @@ import '../theme/app_theme.dart';
 import '../widgets/app_background.dart';
 import '../widgets/app_controls.dart';
 import '../widgets/app_grouped_list.dart';
+import '../widgets/app_pressable.dart';
 import '../widgets/glass_container.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -49,54 +51,40 @@ class HomeScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const AppReveal(child: AppLogo()),
+                      const AppLogo(),
                       const SizedBox(height: 26),
-                      AppReveal(
-                        delay: 40,
-                        child: Text(
-                          'Escolha seu desafio',
-                          style: Theme.of(context).textTheme.headlineLarge,
-                        ),
+                      Text(
+                        'Escolha seu desafio',
+                        style: Theme.of(context).textTheme.headlineLarge,
                       ),
                       const SizedBox(height: 22),
-                      AppReveal(
-                        delay: 80,
-                        child: _HeroChallenge(
-                          best:
-                              progress.bestCorrect[GameMode.brutal.key] ?? 0,
-                          onPlay: () =>
-                              _showModeSheet(context, GameMode.brutal),
-                        ),
+                      _HeroChallenge(
+                        best: progress.bestCorrect[GameMode.brutal.key] ?? 0,
+                        onPlay: () => _showModeSheet(context, GameMode.brutal),
                       ),
                       const SizedBox(height: 28),
-                      const AppReveal(
-                        delay: 120,
-                        child: AppSectionHeader(title: 'Arenas'),
-                      ),
+                      const AppSectionHeader(title: 'Arenas'),
                       const SizedBox(height: 16),
-                      AppReveal(
-                        delay: 160,
-                        child: AppGroupedList(
-                          children: regularModes.map((mode) {
-                            final best = progress.bestCorrect[mode.key] ?? 0;
-                            return AppListRow(
-                              icon: mode.icon,
-                              iconColor: mode.accent,
-                              title: mode.title,
-                              subtitle: best > 0
-                                  ? 'Recorde: $best acertos'
-                                  : mode.subtitle,
-                              semanticLabel: best > 0
-                                  ? '${mode.title}. Recorde de $best acertos. Toque para jogar.'
-                                  : '${mode.title}. Toque para jogar.',
-                              trailing: Icon(
-                                Icons.chevron_right_rounded,
-                                color: context.textSecondary,
-                              ),
-                              onTap: () => _showModeSheet(context, mode),
-                            );
-                          }).toList(growable: false),
-                        ),
+                      AppGroupedList(
+                        children: regularModes.map((mode) {
+                          final best = progress.bestCorrect[mode.key] ?? 0;
+                          return AppListRow(
+                            icon: mode.icon,
+                            iconColor: mode.accent,
+                            title: mode.title,
+                            subtitle: best > 0
+                                ? 'Recorde: $best acertos'
+                                : mode.subtitle,
+                            semanticLabel: best > 0
+                                ? '${mode.title}. Recorde de $best acertos. Configurar partida.'
+                                : '${mode.title}. Configurar partida.',
+                            trailing: Icon(
+                              Icons.chevron_right_rounded,
+                              color: context.textSecondary,
+                            ),
+                            onTap: () => _showModeSheet(context, mode),
+                          );
+                        }).toList(growable: false),
                       ),
                     ],
                   ),
@@ -109,9 +97,10 @@ class HomeScreen extends StatelessWidget {
     ),
   );
 
-  void _showModeSheet(BuildContext context, GameMode mode) {
+  Future<void> _showModeSheet(BuildContext context, GameMode mode) async {
     var practice = false;
-    showModalBottomSheet<void>(
+    var startRequested = false;
+    final shouldStart = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -186,8 +175,11 @@ class HomeScreen extends StatelessWidget {
                           _TrainingSelector(
                             practice: practice,
                             accent: mode.accent,
-                            onChanged: (value) =>
-                                setSheetState(() => practice = value),
+                            onChanged: (value) {
+                              if (value == practice) return;
+                              HapticFeedback.selectionClick();
+                              setSheetState(() => practice = value);
+                            },
                           ),
                         ],
                         const SizedBox(height: 22),
@@ -199,8 +191,9 @@ class HomeScreen extends StatelessWidget {
                               : 'Começar desafio',
                           icon: Icons.play_arrow_rounded,
                           onPressed: () {
-                            Navigator.of(sheetContext).pop();
-                            onStart(mode, practice);
+                            if (startRequested) return;
+                            startRequested = true;
+                            Navigator.of(sheetContext).pop(true);
                           },
                         ),
                       ],
@@ -213,6 +206,11 @@ class HomeScreen extends StatelessWidget {
         ),
       ),
     );
+    if (shouldStart == true) {
+      // Let the sheet finish its reverse transition before pushing the game.
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+      if (context.mounted) onStart(mode, practice);
+    }
   }
 }
 
@@ -556,8 +554,10 @@ class _TrainingOption extends StatelessWidget {
     selected: selected,
     label: label,
     excludeSemantics: true,
-    child: Material(
-      type: MaterialType.transparency,
+    child: AppPressable(
+      pressedScale: 0.985,
+      child: Material(
+        type: MaterialType.transparency,
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
         onTap: onTap,
@@ -595,6 +595,7 @@ class _TrainingOption extends StatelessWidget {
             ],
           ),
         ),
+      ),
       ),
     ),
   );

@@ -40,6 +40,9 @@ void main() {
     await tester.ensureVisible(find.text('Começar treino'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Começar treino'));
+    await tester.pump();
+    expect(startedMode, isNull);
+    await tester.pump(const Duration(milliseconds: 250));
     await tester.pumpAndSettle();
 
     expect(startedMode, GameMode.addition);

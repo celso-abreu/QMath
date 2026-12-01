@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
@@ -14,6 +15,7 @@ Future<T?> showAppDialog<T>({
   String? secondaryLabel,
   T? secondaryValue,
   Color accent = AppTheme.primary,
+  Color? secondaryColor,
   bool barrierDismissible = false,
 }) => showDialog<T>(
   context: context,
@@ -69,11 +71,15 @@ Future<T?> showAppDialog<T>({
             if (secondaryLabel != null) ...[
               const SizedBox(height: 6),
               TextButton(
-                onPressed: () =>
-                    Navigator.of(dialogContext).pop(secondaryValue),
+                onPressed: () {
+                  HapticFeedback.selectionClick();
+                  Navigator.of(dialogContext).pop(secondaryValue);
+                },
                 child: Text(
                   secondaryLabel,
-                  style: TextStyle(color: dialogContext.textSecondary),
+                  style: TextStyle(
+                    color: secondaryColor ?? dialogContext.textSecondary,
+                  ),
                 ),
               ),
             ],

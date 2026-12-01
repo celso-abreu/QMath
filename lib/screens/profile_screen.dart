@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/achievement.dart';
 import '../models/game_mode.dart';
 import '../services/progress_store.dart';
 import '../theme/app_theme.dart';
@@ -17,48 +18,8 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final brutalBest = progress.bestCorrect[GameMode.brutal.key] ?? 0;
-    final percentageBest = progress.bestCorrect[GameMode.percentage.key] ?? 0;
-    final achievements = <_AchievementData>[
-      _AchievementData(
-        'Primeiro acerto',
-        'Acerte sua primeira questão.',
-        Icons.track_changes_rounded,
-        progress.totalCorrect >= 1,
-      ),
-      _AchievementData(
-        'Em ritmo',
-        'Alcance 10 acertos seguidos.',
-        Icons.local_fire_department_rounded,
-        progress.bestStreak >= 10,
-      ),
-      _AchievementData(
-        'Mente afiada',
-        'Some 50 acertos em partidas.',
-        Icons.psychology_alt_rounded,
-        progress.totalCorrect >= 50,
-      ),
-      _AchievementData(
-        'Sobrevivente',
-        'Acerte 15 questões no Brutal.',
-        Icons.shield_rounded,
-        brutalBest >= 15,
-      ),
-      _AchievementData(
-        'Mestre dos %',
-        'Acerte 15 questões em Porcentagem.',
-        Icons.percent_rounded,
-        percentageBest >= 15,
-      ),
-      _AchievementData(
-        'Genius',
-        'Acerte 60 questões numa partida Brutal.',
-        Icons.workspace_premium_rounded,
-        brutalBest >= 60,
-      ),
-    ];
-    final unlockedCount = achievements
-        .where((achievement) => achievement.unlocked)
+    final unlockedCount = gameAchievements
+        .where((achievement) => achievement.isUnlocked(progress))
         .length;
 
     return Scaffold(
@@ -84,52 +45,42 @@ class ProfileScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      AppReveal(
-                        child: Text(
-                          'Seu progresso',
-                          style: Theme.of(context).textTheme.headlineLarge,
-                        ),
+                      Text(
+                        'Seu progresso',
+                        style: Theme.of(context).textTheme.headlineLarge,
                       ),
                       const SizedBox(height: 24),
-                      AppReveal(
-                        delay: 40,
-                        child: _JourneyCard(
-                          totalCorrect: progress.totalCorrect,
-                        ),
-                      ),
+                      _JourneyCard(totalCorrect: progress.totalCorrect),
                       const SizedBox(height: 14),
-                      AppReveal(
-                        delay: 80,
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(
-                              child: StatCard(
-                                value: formatNumber(progress.sessions),
-                                label: 'Partidas',
-                                icon: Icons.sports_esports_rounded,
-                              ),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: StatCard(
+                              value: formatNumber(progress.sessions),
+                              label: 'Partidas',
+                              icon: Icons.sports_esports_rounded,
                             ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: StatCard(
-                                value: formatNumber(progress.bestStreak),
-                                label: 'Sequência',
-                                icon: Icons.local_fire_department_rounded,
-                                color: AppTheme.orange,
-                              ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: StatCard(
+                              value: formatNumber(progress.bestStreak),
+                              label: 'Sequência',
+                              icon: Icons.local_fire_department_rounded,
+                              color: AppTheme.orange,
                             ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: StatCard(
-                                value: '$unlockedCount/${achievements.length}',
-                                label: 'Conquistas',
-                                icon: Icons.emoji_events_rounded,
-                                color: AppTheme.purple,
-                              ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: StatCard(
+                              value: '$unlockedCount/${gameAchievements.length}',
+                              label: 'Conquistas',
+                              icon: Icons.emoji_events_rounded,
+                              color: AppTheme.purple,
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
                       const SizedBox(height: 34),
                       const AppSectionHeader(title: 'Recordes por arena'),
@@ -147,10 +98,12 @@ class ProfileScreen extends StatelessWidget {
                       const AppSectionHeader(title: 'Conquistas'),
                       const SizedBox(height: 15),
                       AppGroupedList(
-                        children: achievements
+                        children: gameAchievements
                             .map(
-                              (achievement) =>
-                                  _AchievementRow(data: achievement),
+                              (achievement) => _AchievementRow(
+                                data: achievement,
+                                unlocked: achievement.isUnlocked(progress),
+                              ),
                             )
                             .toList(growable: false),
                       ),
@@ -309,39 +262,28 @@ class _RecordRow extends StatelessWidget {
   );
 }
 
-class _AchievementData {
-  const _AchievementData(
-    this.title,
-    this.description,
-    this.icon,
-    this.unlocked,
-  );
-
-  final String title;
-  final String description;
-  final IconData icon;
-  final bool unlocked;
-}
-
 class _AchievementRow extends StatelessWidget {
-  const _AchievementRow({required this.data});
+  const _AchievementRow({required this.data, required this.unlocked});
 
-  final _AchievementData data;
+  final GameAchievement data;
+  final bool unlocked;
 
   @override
-  Widget build(BuildContext context) => AppListRow(
-    icon: data.unlocked ? data.icon : Icons.lock_outline_rounded,
-    title: data.title,
-    subtitle: data.description,
-    muted: !data.unlocked,
-    trailing: data.unlocked
-        ? const Icon(
-            Icons.check_circle_rounded,
-            color: AppTheme.green,
-            size: 21,
-          )
-        : null,
-  );
+  Widget build(BuildContext context) {
+    return AppListRow(
+      icon: unlocked ? data.icon : Icons.lock_outline_rounded,
+      title: data.title,
+      subtitle: data.description,
+      muted: !unlocked,
+      trailing: unlocked
+          ? const Icon(
+              Icons.check_circle_rounded,
+              color: AppTheme.green,
+              size: 21,
+            )
+          : null,
+    );
+  }
 }
 
 class _EmptyHistory extends StatelessWidget {

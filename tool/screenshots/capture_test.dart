@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:qmath/models/achievement.dart';
 import 'package:qmath/models/game_mode.dart';
 import 'package:qmath/models/game_result.dart';
 import 'package:qmath/screens/game_screen.dart';
@@ -120,7 +121,11 @@ Future<void> main() async {
 
     testWidgets('result variants', (tester) async {
       _setSurface(tester);
-      await tester.pumpWidget(_app(_resultScreen(isNewRecord: true)));
+      await tester.pumpWidget(
+        _app(
+          _resultScreen(isNewRecord: true, showNewAchievement: true),
+        ),
+      );
       await _capture(tester, '08-result-record-light');
       await _disposeTree(tester);
 
@@ -346,8 +351,11 @@ final _progress = PlayerProgress(
   ],
 );
 
-ResultScreen _resultScreen({GameResult? result, bool isNewRecord = false}) =>
-    ResultScreen(
+ResultScreen _resultScreen({
+  GameResult? result,
+  bool isNewRecord = false,
+  bool showNewAchievement = false,
+}) => ResultScreen(
       result:
           result ??
           GameResult(
@@ -361,6 +369,13 @@ ResultScreen _resultScreen({GameResult? result, bool isNewRecord = false}) =>
             finishedAt: DateTime(2026, 11, 30, 18, 42),
           ),
       isNewRecord: isNewRecord,
+      newAchievements: showNewAchievement
+          ? [
+              gameAchievements.firstWhere(
+                (achievement) => achievement.id == AchievementId.brutalFifteen,
+              ),
+            ]
+          : const [],
       onRetry: () {},
       onHome: () {},
     );

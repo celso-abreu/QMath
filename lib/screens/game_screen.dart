@@ -84,14 +84,13 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         state == AppLifecycleState.inactive ||
         state == AppLifecycleState.paused ||
         state == AppLifecycleState.hidden;
+    final canPause = !widget.isPractice && !widget.mode.isBrutal;
 
-    if (leftApp &&
-        !widget.isPractice &&
-        !widget.mode.isBrutal &&
-        !_finished &&
-        !_paused &&
-        !_locked) {
+    if (leftApp && canPause && !_finished && !_paused) {
+      // Pause during answer feedback too. Otherwise the advance timer can
+      // create a new question and restart the countdown in the background.
       _freezeTimer();
+      _transitionTimer?.cancel();
       setState(() {
         _paused = true;
         _needsResumePrompt = true;
@@ -148,13 +147,23 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       primaryValue: 'resume',
       secondaryLabel: 'Finalizar partida',
       secondaryValue: 'end',
+      secondaryColor: context.isDarkTheme ? AppTheme.redBright : AppTheme.red,
     );
 
     if (!mounted || _finished) return;
     if (action == 'end') {
       _finish();
     } else {
-      setState(() => _paused = false);
+      _resumeActivePlay();
+    }
+  }
+
+  void _resumeActivePlay() {
+    if (!mounted || _finished) return;
+    setState(() => _paused = false);
+    if (_locked) {
+      _queueAdvance();
+    } else {
       _startTimer();
     }
   }
@@ -190,8 +199,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
             : 100 + _level * 20 + (_remainingMs ~/ 1000) * 8 + streakBonus * 10;
         _score += earned;
         _feedback = widget.isPractice
-            ? 'Resposta certa! Continue no seu ritmo.'
-            : '+$earned pontos · sequência de $_streak';
+            ? 'Resposta certa'
+            : '+$earned pontos · sequência $_streak';
 
         if (_progressInLevel >= 5) {
           _level += 1;
@@ -202,7 +211,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         _streak = 0;
         if (!widget.isPractice) _lives -= 1;
         _feedback =
-            'Resposta: ${formatAnswer(_question!.answer, forceDecimal: _question!.hasDecimal)}';
+            'Correta: ${formatAnswer(_question!.answer, forceDecimal: _question!.hasDecimal)}';
       }
     });
 
@@ -223,7 +232,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       _streak = 0;
       if (!widget.isPractice) _lives -= 1;
       _feedback =
-          'Tempo esgotado · resposta: ${formatAnswer(_question!.answer, forceDecimal: _question!.hasDecimal)}';
+          'Tempo esgotado · correta: ${formatAnswer(_question!.answer, forceDecimal: _question!.hasDecimal)}';
     });
 
     _queueAdvance();
@@ -231,14 +240,21 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
 
   void _queueAdvance() {
     _transitionTimer?.cancel();
-    _transitionTimer = Timer(const Duration(milliseconds: 900), () {
-      if (!mounted || _finished) return;
-      if (!widget.isPractice && _lives <= 0) {
-        _finish();
-      } else {
-        _nextQuestion();
-      }
-    });
+    // Correct answers keep the pace; incorrect answers stay long enough to
+    // read the correction. The player can explicitly advance sooner.
+    final delay = _lastAnswerWasCorrect ?? false
+        ? const Duration(milliseconds: 1100)
+        : const Duration(milliseconds: 1800);
+    _transitionTimer = Timer(delay, _advanceAfterFeedback);
+  }
+
+  void _advanceAfterFeedback() {
+    if (!mounted || _finished || _paused || !_locked) return;
+    if (!widget.isPractice && _lives <= 0) {
+      _finish();
+    } else {
+      _nextQuestion();
+    }
   }
 
   void _nextQuestion() {
@@ -292,26 +308,23 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     final shouldEnd = await showAppDialog<bool>(
       context: context,
       icon: Icons.flag_rounded,
-      title: 'Encerrar desafio?',
-      message:
-          'Você verá seu resultado parcial. Se preferir, continue de onde parou sem perder tempo.',
-      primaryLabel: 'Continuar jogando',
+      title: widget.isPractice ? 'Encerrar treino?' : 'Encerrar desafio?',
+      message: widget.isPractice
+          ? 'Você verá o resumo deste treino. Se preferir, continue sem limite de tempo.'
+          : 'Você verá seu resultado parcial. Se preferir, continue de onde parou sem perder tempo.',
+      primaryLabel: widget.isPractice ? 'Continuar treino' : 'Continuar jogando',
       primaryValue: false,
       secondaryLabel: 'Encerrar partida',
       secondaryValue: true,
       accent: AppTheme.orange,
+      secondaryColor: context.isDarkTheme ? AppTheme.redBright : AppTheme.red,
     );
 
     if (!mounted || _finished) return;
     if (shouldEnd == true) {
       _finish();
     } else {
-      setState(() => _paused = false);
-      if (_locked) {
-        _queueAdvance();
-      } else {
-        _startTimer();
-      }
+      _resumeActivePlay();
     }
   }
 
@@ -335,14 +348,14 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       primaryValue: 'resume',
       secondaryLabel: 'Finalizar partida',
       secondaryValue: 'end',
+      secondaryColor: context.isDarkTheme ? AppTheme.redBright : AppTheme.red,
     );
 
     if (!mounted || _finished) return;
     if (action == 'end') {
       _finish();
     } else {
-      setState(() => _paused = false);
-      _startTimer();
+      _resumeActivePlay();
     }
   }
 
@@ -388,7 +401,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                             canPause:
                                 !widget.mode.isBrutal && !widget.isPractice,
                             onExit: _confirmEnd,
-                            onPause: _pause,
+                            onPause: _locked || _paused ? null : _pause,
                           ),
                           const SizedBox(height: 16),
                           _GameHud(
@@ -417,13 +430,20 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                               final timerLabel = widget.isPractice
                                   ? 'Sem limite'
                                   : '${(remaining / 1000).toStringAsFixed(1).replaceAll('.', ',')} s';
-                              return _QuestionCard(
-                                key: ValueKey('question-$_questions'),
-                                question: question,
-                                timerProgress: timerProgress,
-                                timerLabel: timerLabel,
-                                timerColor: timerColor,
-                                isPractice: widget.isPractice,
+                              return AnimatedSwitcher(
+                                duration: context.motion(
+                                  const Duration(milliseconds: 180),
+                                ),
+                                switchInCurve: Curves.easeOutCubic,
+                                switchOutCurve: Curves.easeInCubic,
+                                child: _QuestionCard(
+                                  key: ValueKey('question-$_questions'),
+                                  question: question,
+                                  timerProgress: timerProgress,
+                                  timerLabel: timerLabel,
+                                  timerColor: timerColor,
+                                  isPractice: widget.isPractice,
+                                ),
                               );
                             },
                           ),
@@ -436,8 +456,15 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                             ),
                           ),
                           const SizedBox(height: 12),
-                          GridView.builder(
-                            itemCount: question.options.length,
+                          AnimatedSwitcher(
+                            duration: context.motion(
+                              const Duration(milliseconds: 180),
+                            ),
+                            switchInCurve: Curves.easeOutCubic,
+                            switchOutCurve: Curves.easeInCubic,
+                            child: GridView.builder(
+                              key: ValueKey('answers-$_questions'),
+                              itemCount: question.options.length,
                             shrinkWrap: true,
                             primary: false,
                             physics: const NeverScrollableScrollPhysics(),
@@ -459,15 +486,16 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                               onTap: () =>
                                   _answer(question.options[index], index),
                             ),
+                            ),
                           ),
                           const SizedBox(height: 14),
                           AnimatedSwitcher(
-                            duration: context.reduceMotion
-                                ? Duration.zero
-                                : const Duration(milliseconds: 220),
+                            duration: context.motion(
+                              const Duration(milliseconds: 200),
+                            ),
                             child: _feedback == null
                                 ? const SizedBox(
-                                    height: 54,
+                                    height: 64,
                                     key: ValueKey('empty-feedback'),
                                   )
                                 : _FeedbackBanner(
@@ -476,6 +504,11 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                                     ),
                                     text: _feedback!,
                                     isCorrect: _lastAnswerWasCorrect ?? false,
+                                    continueLabel:
+                                        !widget.isPractice && _lives <= 0
+                                        ? 'Ver resultado'
+                                        : 'Próxima',
+                                    onContinue: _advanceAfterFeedback,
                                   ),
                           ),
                         ],
@@ -505,7 +538,7 @@ class _GameToolbar extends StatelessWidget {
   final int questionNumber;
   final bool canPause;
   final VoidCallback onExit;
-  final VoidCallback onPause;
+  final VoidCallback? onPause;
 
   @override
   Widget build(BuildContext context) => Row(
@@ -997,10 +1030,14 @@ class _FeedbackBanner extends StatelessWidget {
     super.key,
     required this.text,
     required this.isCorrect,
+    required this.continueLabel,
+    required this.onContinue,
   });
 
   final String text;
   final bool isCorrect;
+  final String continueLabel;
+  final VoidCallback onContinue;
 
   @override
   Widget build(BuildContext context) {
@@ -1010,15 +1047,14 @@ class _FeedbackBanner extends StatelessWidget {
     return Semantics(
       liveRegion: true,
       child: Container(
-        constraints: const BoxConstraints(minHeight: 54),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+        constraints: const BoxConstraints(minHeight: 64),
+        padding: const EdgeInsets.only(left: 14, right: 5, top: 7, bottom: 7),
         decoration: BoxDecoration(
           color: tint.withAlpha(context.isDarkTheme ? 24 : 15),
           borderRadius: BorderRadius.circular(17),
           border: Border.all(color: tint.withAlpha(38)),
         ),
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(
               isCorrect ? Icons.check_circle_rounded : Icons.info_rounded,
@@ -1026,10 +1062,9 @@ class _FeedbackBanner extends StatelessWidget {
               size: 19,
             ),
             const SizedBox(width: 8),
-            Flexible(
+            Expanded(
               child: Text(
                 text,
-                textAlign: TextAlign.center,
                 style: TextStyle(
                   color: tint,
                   fontSize: 12,
@@ -1037,6 +1072,20 @@ class _FeedbackBanner extends StatelessWidget {
                   fontWeight: FontWeight.w700,
                 ),
               ),
+            ),
+            const SizedBox(width: 4),
+            TextButton(
+              onPressed: onContinue,
+              style: TextButton.styleFrom(
+                foregroundColor: tint,
+                minimumSize: const Size(52, 44),
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                textStyle: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              child: Text(continueLabel),
             ),
           ],
         ),

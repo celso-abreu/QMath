@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../theme/app_theme.dart';
+import 'app_pressable.dart';
 import 'glass_container.dart';
 
 enum AppButtonVariant { primary, secondary, glass }
@@ -112,11 +113,14 @@ class AppButton extends StatelessWidget {
       label: semanticLabel,
       button: true,
       enabled: enabled,
-      child: Container(
-        width: expand ? double.infinity : null,
-        constraints: const BoxConstraints(minHeight: 56),
-        decoration: decoration,
-        child: button,
+      child: AppPressable(
+        enabled: enabled,
+        child: Container(
+          width: expand ? double.infinity : null,
+          constraints: const BoxConstraints(minHeight: 56),
+          decoration: decoration,
+          child: button,
+        ),
       ),
     );
   }
@@ -134,32 +138,39 @@ class AppIconButton extends StatelessWidget {
 
   final IconData icon;
   final String tooltip;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
   final Color? foregroundColor;
   final double size;
 
   @override
-  Widget build(BuildContext context) => Tooltip(
-    message: tooltip,
-    child: GlassContainer(
-      width: size,
-      height: size,
-      borderRadius: size * 0.34,
-      blur: 16,
-      opacity: context.isDarkTheme ? 0.48 : 0.56,
-      semanticLabel: tooltip,
-      onTap: () {
-        HapticFeedback.selectionClick();
-        onPressed();
-      },
-      shadows: const [],
-      child: Icon(
-        icon,
-        size: 22,
-        color: foregroundColor ?? context.textPrimary,
+  Widget build(BuildContext context) {
+    final enabled = onPressed != null;
+    return Tooltip(
+      message: tooltip,
+      child: GlassContainer(
+        width: size,
+        height: size,
+        borderRadius: size * 0.34,
+        blur: 16,
+        opacity: context.isDarkTheme ? 0.48 : 0.56,
+        semanticLabel: tooltip,
+        onTap: enabled
+            ? () {
+                HapticFeedback.selectionClick();
+                onPressed!();
+              }
+            : null,
+        shadows: const [],
+        child: Icon(
+          icon,
+          size: 22,
+          color: enabled
+              ? foregroundColor ?? context.textPrimary
+              : context.textSecondary.withAlpha(100),
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class AppLogo extends StatelessWidget {
@@ -366,11 +377,13 @@ class AppReveal extends StatelessWidget {
 }
 
 class AppPageRoute<T> extends PageRouteBuilder<T> {
+  static const reverseDuration = Duration(milliseconds: 220);
+
   AppPageRoute({required Widget page, super.settings})
     : super(
         pageBuilder: (context, animation, secondaryAnimation) => page,
-        transitionDuration: const Duration(milliseconds: 360),
-        reverseTransitionDuration: const Duration(milliseconds: 260),
+        transitionDuration: const Duration(milliseconds: 300),
+        reverseTransitionDuration: reverseDuration,
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
           if (context.reduceMotion) return child;
           final curved = CurvedAnimation(
