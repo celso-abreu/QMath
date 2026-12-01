@@ -53,7 +53,10 @@ class HomeScreen extends StatelessWidget {
                         onPlay: () => _showModeSheet(context, GameMode.brutal),
                       ),
                       const SizedBox(height: 28),
-                      const AppSectionHeader(title: 'Arenas'),
+                      const AppSectionHeader(
+                        title: 'Arenas',
+                        subtitle: 'Escolha uma operação e supere seu recorde.',
+                      ),
                       const SizedBox(height: 16),
                       AppGroupedList(
                         children: regularModes.map((mode) {
@@ -61,6 +64,11 @@ class HomeScreen extends StatelessWidget {
                           return AppListRow(
                             icon: mode.icon,
                             iconColor: mode.accent,
+                            leading: AppIconBadge(
+                              label: mode.symbol,
+                              color: mode.accent,
+                              size: 44,
+                            ),
                             title: mode.title,
                             subtitle: best > 0
                                 ? 'Recorde: $best acertos'
@@ -68,9 +76,18 @@ class HomeScreen extends StatelessWidget {
                             semanticLabel: best > 0
                                 ? '${mode.title}. Recorde de $best acertos. Configurar partida.'
                                 : '${mode.title}. Configurar partida.',
-                            trailing: Icon(
-                              Icons.chevron_right_rounded,
-                              color: context.textSecondary,
+                            trailing: Container(
+                              width: 30,
+                              height: 30,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: mode.accent.withAlpha(14),
+                              ),
+                              child: Icon(
+                                Icons.arrow_forward_ios_rounded,
+                                size: 15,
+                                color: mode.accent,
+                              ),
                             ),
                             onTap: () => _showModeSheet(context, mode),
                           );
@@ -135,11 +152,24 @@ class HomeScreen extends StatelessWidget {
                             _ModeIcon(mode: mode, size: 54),
                             const SizedBox(width: 14),
                             Expanded(
-                              child: Text(
-                                mode.title,
-                                style: Theme.of(
-                                  context,
-                                ).textTheme.headlineSmall,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    mode.title,
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.headlineSmall,
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    mode.subtitle,
+                                    style: Theme.of(context).textTheme.bodySmall
+                                        ?.copyWith(
+                                          color: context.textSecondary,
+                                        ),
+                                  ),
+                                ],
                               ),
                             ),
                             AppIconButton(
@@ -274,6 +304,24 @@ class _HeroChallenge extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Row(
+                children: [
+                  const AppPill(
+                    label: 'DESAFIO PRINCIPAL',
+                    icon: Icons.bolt_rounded,
+                    color: AppTheme.cyan,
+                    onDark: true,
+                  ),
+                  const Spacer(),
+                  const AppIconBadge(
+                    icon: Icons.bolt_rounded,
+                    color: AppTheme.cyan,
+                    size: 42,
+                    onDark: true,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
               const Text(
                 'Modo Brutal',
                 style: TextStyle(
@@ -430,8 +478,8 @@ class _ModeFacts extends StatelessWidget {
         color: AppTheme.red,
       ),
       const _Fact(
-        icon: Icons.grid_view_rounded,
-        label: '4 alternativas',
+        icon: Icons.keyboard_alt_outlined,
+        label: 'Alternativas ou teclado',
         color: AppTheme.purple,
       ),
     ],

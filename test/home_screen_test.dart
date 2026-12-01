@@ -5,6 +5,7 @@ import 'package:qmath/models/game_mode.dart';
 import 'package:qmath/screens/home_screen.dart';
 import 'package:qmath/services/progress_store.dart';
 import 'package:qmath/theme/app_theme.dart';
+import 'package:qmath/widgets/app_controls.dart';
 
 Future<void> main() async {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -83,6 +84,10 @@ Future<void> main() async {
 
     expect(tester.takeException(), isNull);
     expect(find.byType(HomeScreen), findsOneWidget);
+    expect(find.byType(AppIconBadge), findsNWidgets(11));
+    expect(find.text('+'), findsOneWidget);
+    expect(find.text('x²'), findsOneWidget);
+    expect(find.text('√'), findsOneWidget);
   });
 
   testWidgets('limites da lista não deixam deslocamento residual', (

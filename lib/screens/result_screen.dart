@@ -7,6 +7,7 @@ import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
 import '../widgets/app_background.dart';
 import '../widgets/app_controls.dart';
+import '../widgets/glass_container.dart';
 import '../widgets/stat_card.dart';
 
 class ResultScreen extends StatelessWidget {
@@ -66,9 +67,28 @@ class ResultScreen extends StatelessWidget {
                           ),
                           SizedBox(height: isCompact ? 8 : 18),
                           AppReveal(
-                            child: Padding(
+                            child: Container(
                               padding: EdgeInsets.symmetric(
-                                vertical: isCompact ? 2 : 8,
+                                horizontal: 12,
+                                vertical: isCompact ? 14 : 22,
+                              ),
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                  colors: [
+                                    AppTheme.primary.withAlpha(
+                                      context.isDarkTheme ? 24 : 12,
+                                    ),
+                                    AppTheme.purple.withAlpha(
+                                      context.isDarkTheme ? 20 : 8,
+                                    ),
+                                  ],
+                                ),
+                                borderRadius: BorderRadius.circular(32),
+                                border: Border.all(
+                                  color: AppTheme.primary.withAlpha(18),
+                                ),
                               ),
                               child: Column(
                                 children: [
@@ -127,36 +147,27 @@ class ResultScreen extends StatelessWidget {
                           SizedBox(height: isCompact ? 8 : 14),
                           AppReveal(
                             delay: 80,
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                            child: StatCardGroup(
                               children: [
-                                Expanded(
-                                  child: StatCard(
-                                    value: '${result.correct}',
-                                    label: 'Acertos',
-                                    icon: Icons.check_rounded,
-                                    color: successColor,
-                                  ),
+                                StatCard(
+                                  value: '${result.correct}',
+                                  label: 'Acertos',
+                                  icon: Icons.check_rounded,
+                                  color: successColor,
                                 ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: StatCard(
-                                    value: '${result.mistakes}',
-                                    label: 'Erros',
-                                    icon: Icons.close_rounded,
-                                    color: context.isDarkTheme
-                                        ? AppTheme.redBright
-                                        : AppTheme.red,
-                                  ),
+                                StatCard(
+                                  value: '${result.mistakes}',
+                                  label: 'Erros',
+                                  icon: Icons.close_rounded,
+                                  color: context.isDarkTheme
+                                      ? AppTheme.redBright
+                                      : AppTheme.red,
                                 ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: StatCard(
-                                    value: '${result.bestStreak}',
-                                    label: 'Sequência',
-                                    icon: Icons.local_fire_department_rounded,
-                                    color: AppTheme.orange,
-                                  ),
+                                StatCard(
+                                  value: '${result.bestStreak}',
+                                  label: 'Sequência',
+                                  icon: Icons.local_fire_department_rounded,
+                                  color: AppTheme.orange,
                                 ),
                               ],
                             ),
@@ -164,21 +175,22 @@ class ResultScreen extends StatelessWidget {
                           SizedBox(height: isCompact ? 8 : 14),
                           AppReveal(
                             delay: 120,
-                            child: Padding(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: isCompact ? 0 : 6,
-                              ),
+                            child: GlassContainer(
+                              blur: 0,
+                              opacity: context.isDarkTheme ? 0.44 : 0.58,
+                              borderRadius: 20,
+                              shadows: const [],
+                              padding: const EdgeInsets.all(14),
                               child: Column(
                                 children: [
                                   Row(
                                     children: [
-                                      Icon(
-                                        Icons.track_changes_rounded,
+                                      AppIconBadge(
+                                        icon: Icons.track_changes_rounded,
                                         color: successColor,
-                                        size: 21,
+                                        size: 32,
                                       ),
-                                      const SizedBox(width: 9),
+                                      const SizedBox(width: 10),
                                       Expanded(
                                         child: Text(
                                           'Precisão nesta partida',
@@ -277,28 +289,39 @@ class _ResultEmblem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final accent = isNewRecord ? AppTheme.orange : AppTheme.primary;
     final emblem = Container(
       width: isCompact ? 72 : 88,
       height: isCompact ? 72 : 88,
       padding: EdgeInsets.all(isCompact ? 6 : 7),
       decoration: BoxDecoration(
-        color: AppTheme.primary.withAlpha(18),
+        color: accent.withAlpha(18),
         shape: BoxShape.circle,
-        border: Border.all(color: AppTheme.primary.withAlpha(28)),
+        border: Border.all(color: accent.withAlpha(28)),
       ),
       child: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFF39A0FF), AppTheme.primary, AppTheme.purple],
+            colors: isNewRecord
+                ? const [
+                    Color(0xFFFFC65C),
+                    AppTheme.orange,
+                    Color(0xFFD96B00),
+                  ]
+                : const [
+                    Color(0xFF39A0FF),
+                    AppTheme.primary,
+                    AppTheme.purple,
+                  ],
           ),
           shape: BoxShape.circle,
           boxShadow: [
             BoxShadow(
-              color: Color(0x40007AFF),
+              color: accent.withAlpha(64),
               blurRadius: 22,
-              offset: Offset(0, 8),
+              offset: const Offset(0, 8),
             ),
           ],
         ),
@@ -336,13 +359,18 @@ class _ResultNotice extends StatelessWidget {
   final Color color;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(12),
+    decoration: BoxDecoration(
+      color: color.withAlpha(context.isDarkTheme ? 20 : 10),
+      borderRadius: BorderRadius.circular(18),
+      border: Border.all(color: color.withAlpha(20)),
+    ),
     child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Icon(icon, color: color, size: 21),
-        const SizedBox(width: 10),
+        AppIconBadge(icon: icon, color: color, size: 34),
+        const SizedBox(width: 11),
         Expanded(
           child: Text(
             text,
@@ -350,6 +378,7 @@ class _ResultNotice extends StatelessWidget {
               color: context.textPrimary,
               fontSize: 12,
               height: 1.45,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ),

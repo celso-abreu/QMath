@@ -11,7 +11,7 @@ Arena de desafios matemáticos com uma interface inspirada nas **Apple Human Int
 - **Ranking local:** pódio e classificação calculados com desafios concluídos, filtro por arena e estados vazios orientados à ação. Não simula competidores ou um serviço online.
 - **Carregamento por skeleton:** estrutura equivalente ao Início enquanto o progresso salvo é lido, com movimento desativado quando o sistema solicita redução de animações.
 - **Microinterações:** transições suaves, resposta tátil e estados animados, respeitando a configuração de redução de movimento.
-- **UI responsiva:** layouts que se adaptam ao tamanho da janela e alvos de toque confortáveis. A partida é fixa, sem overscroll vertical, com X/pause no topo e escolha entre alternativas grandes ou teclado numérico.
+- **UI responsiva e refinada:** badges por operação, grupos de métricas, pódio com acertos e destaques de jornada/recorde, com layouts adaptáveis e alvos de toque confortáveis. A partida é fixa, sem overscroll vertical, com X/pause no topo e escolha entre alternativas grandes ou teclado numérico.
 - **Acessibilidade:** labels semânticos, feedback que não depende apenas de cor e suporte a escala de texto.
 - **Performance:** fundo estático isolado com `RepaintBoundary`, desfoque apenas em superfícies-chave e cronômetro com atualização restrita à sua própria árvore de widgets.
 

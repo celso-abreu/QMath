@@ -320,6 +320,69 @@ class AppSectionHeader extends StatelessWidget {
   );
 }
 
+class AppIconBadge extends StatelessWidget {
+  const AppIconBadge({
+    super.key,
+    this.icon,
+    this.label,
+    this.color = AppTheme.primary,
+    this.size = 42,
+    this.muted = false,
+    this.onDark = false,
+  }) : assert(icon != null || label != null);
+
+  final IconData? icon;
+  final String? label;
+  final Color color;
+  final double size;
+  final bool muted;
+  final bool onDark;
+
+  @override
+  Widget build(BuildContext context) {
+    final foreground = muted
+        ? context.textSecondary
+        : onDark
+        ? Colors.white
+        : color;
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: onDark
+              ? [Colors.white.withAlpha(42), Colors.white.withAlpha(16)]
+              : [
+                  color.withAlpha(muted ? 10 : 28),
+                  color.withAlpha(muted ? 5 : 12),
+                ],
+        ),
+        borderRadius: BorderRadius.circular(size * 0.31),
+        border: Border.all(
+          color: onDark
+              ? Colors.white.withAlpha(42)
+              : color.withAlpha(muted ? 12 : 28),
+        ),
+      ),
+      child: label != null
+          ? Text(
+              label!,
+              maxLines: 1,
+              style: TextStyle(
+                color: foreground,
+                fontSize: size * 0.42,
+                height: 1,
+                fontWeight: FontWeight.w700,
+              ),
+            )
+          : Icon(icon, color: foreground, size: size * 0.48),
+    );
+  }
+}
+
 class AppPill extends StatelessWidget {
   const AppPill({
     super.key,

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'app_controls.dart';
 import 'app_pressable.dart';
 import 'glass_container.dart';
 
@@ -53,7 +54,7 @@ class _ListGroup extends StatelessWidget {
             Divider(
               height: 1,
               thickness: 1,
-              indent: 56,
+              indent: 72,
               endIndent: 16,
               color: context.hairline,
             ),
@@ -74,6 +75,7 @@ class AppListRow extends StatelessWidget {
     this.onTap,
     this.semanticLabel,
     this.iconColor,
+    this.leading,
     this.muted = false,
   });
 
@@ -84,6 +86,7 @@ class AppListRow extends StatelessWidget {
   final VoidCallback? onTap;
   final String? semanticLabel;
   final Color? iconColor;
+  final Widget? leading;
   final bool muted;
 
   @override
@@ -102,21 +105,17 @@ class AppListRow extends StatelessWidget {
           child: InkWell(
           onTap: onTap,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 64),
+            constraints: const BoxConstraints(minHeight: 76),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               child: Row(
                 children: [
-                  SizedBox(
-                    width: 28,
-                    child: Icon(
-                      icon,
-                      size: 22,
-                      color: muted
-                          ? context.textSecondary
-                          : iconColor ?? AppTheme.primary,
-                    ),
-                  ),
+                  leading ??
+                      AppIconBadge(
+                        icon: icon,
+                        color: iconColor ?? AppTheme.primary,
+                        muted: muted,
+                      ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(

@@ -46,41 +46,42 @@ class ProfileScreen extends StatelessWidget {
                         'Seu progresso',
                         style: Theme.of(context).textTheme.headlineLarge,
                       ),
+                      const SizedBox(height: 6),
+                      Text(
+                        'Sua evolução, recordes e conquistas em um só lugar.',
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: context.textSecondary,
+                        ),
+                      ),
                       const SizedBox(height: 24),
                       _JourneyCard(totalCorrect: progress.totalCorrect),
                       const SizedBox(height: 14),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                      StatCardGroup(
                         children: [
-                          Expanded(
-                            child: StatCard(
-                              value: formatNumber(progress.sessions),
-                              label: 'Partidas',
-                              icon: Icons.sports_esports_rounded,
-                            ),
+                          StatCard(
+                            value: formatNumber(progress.sessions),
+                            label: 'Partidas',
+                            icon: Icons.sports_esports_rounded,
                           ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: StatCard(
-                              value: formatNumber(progress.bestStreak),
-                              label: 'Sequência',
-                              icon: Icons.local_fire_department_rounded,
-                              color: AppTheme.orange,
-                            ),
+                          StatCard(
+                            value: formatNumber(progress.bestStreak),
+                            label: 'Sequência',
+                            icon: Icons.local_fire_department_rounded,
+                            color: AppTheme.orange,
                           ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: StatCard(
-                              value: '$unlockedCount/${gameAchievements.length}',
-                              label: 'Conquistas',
-                              icon: Icons.emoji_events_rounded,
-                              color: AppTheme.purple,
-                            ),
+                          StatCard(
+                            value: '$unlockedCount/${gameAchievements.length}',
+                            label: 'Conquistas',
+                            icon: Icons.emoji_events_rounded,
+                            color: AppTheme.purple,
                           ),
                         ],
                       ),
                       const SizedBox(height: 34),
-                      const AppSectionHeader(title: 'Recordes por arena'),
+                      const AppSectionHeader(
+                        title: 'Recordes por arena',
+                        subtitle: 'Seus melhores desafios cronometrados.',
+                      ),
                       const SizedBox(height: 15),
                       AppGroupedList(
                         children: GameMode.values.map((mode) {
@@ -92,7 +93,14 @@ class ProfileScreen extends StatelessWidget {
                         }).toList(growable: false),
                       ),
                       const SizedBox(height: 34),
-                      const AppSectionHeader(title: 'Conquistas'),
+                      AppSectionHeader(
+                        title: 'Conquistas',
+                        trailing: AppPill(
+                          label: '$unlockedCount/${gameAchievements.length}',
+                          icon: Icons.emoji_events_rounded,
+                          color: AppTheme.orange,
+                        ),
+                      ),
                       const SizedBox(height: 15),
                       AppGroupedList(
                         children: gameAchievements
@@ -174,6 +182,22 @@ class _JourneyCard extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Row(
+                children: [
+                  const AppPill(
+                    label: 'SUA JORNADA',
+                    icon: Icons.auto_awesome_rounded,
+                    onDark: true,
+                  ),
+                  const Spacer(),
+                  AppPill(
+                    label: 'META $nextMilestone',
+                    icon: Icons.flag_rounded,
+                    onDark: true,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 18),
               Text(
                 formatNumber(totalCorrect),
                 style: const TextStyle(
@@ -271,6 +295,7 @@ class _AchievementRow extends StatelessWidget {
       icon: unlocked ? data.icon : Icons.lock_outline_rounded,
       title: data.title,
       subtitle: data.description,
+      iconColor: unlocked ? AppTheme.orange : context.textSecondary,
       muted: !unlocked,
       trailing: unlocked
           ? const Icon(
@@ -287,16 +312,20 @@ class _EmptyHistory extends StatelessWidget {
   const _EmptyHistory();
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 20),
+  Widget build(BuildContext context) => GlassContainer(
+    blur: 0,
+    opacity: context.isDarkTheme ? 0.46 : 0.62,
+    borderRadius: 22,
+    shadows: const [],
+    padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 26),
     child: Column(
       children: [
-        const Icon(
-          Icons.history_rounded,
+        const AppIconBadge(
+          icon: Icons.history_rounded,
           color: AppTheme.primary,
-          size: 30,
+          size: 58,
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 16),
         Text(
           'Sua história começa aqui',
           style: Theme.of(context).textTheme.titleMedium,

@@ -40,6 +40,11 @@ O nome do arquivo identifica cada estado para facilitar comentários no Pull Req
 - o ranking local apresenta pódio, classificação, filtro por arena e estados vazios sem inventar competidores;
 - o carregamento inicial usa skeleton com a geometria do conteúdo e respeita redução de movimento;
 - linhas e métricas compartilhadas aumentaram a legibilidade sem criar novos cards aninhados;
+- `AppIconBadge` padroniza badges com gradiente, rim e símbolos matemáticos próprios para cada arena, substituindo ícones pequenos e soltos nas listas;
+- `StatCardGroup` reúne métricas relacionadas em uma única superfície com divisores, badges e valores de maior hierarquia;
+- Modo Brutal e jornada identificam desafio/meta com pills legíveis sobre seus gradientes;
+- Ranking ganhou selo local, filtro identificado, bases no pódio e acertos por colocação; continua usando apenas resultados salvos no aparelho;
+- Resultado concentra emblema e pontuação em um destaque suave, usa emblema dourado para novo recorde e agrupa precisão e conquistas com mais clareza;
 - o botão de perfil do topo e o atalho “Ver progresso” foram removidos: Progresso agora é acessado somente pela barra inferior;
 - a Início ficou focada nos desafios, sem repetir as estatísticas da tela Progresso;
 - chamadas, instruções, seleção de modo, partida e resultados tiveram textos redundantes removidos ou encurtados;

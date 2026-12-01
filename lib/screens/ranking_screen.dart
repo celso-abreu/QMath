@@ -53,16 +53,38 @@ class _RankingScreenState extends State<RankingScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        'Ranking',
-                        style: Theme.of(context).textTheme.headlineLarge,
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        'Seus melhores resultados neste aparelho',
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: context.textSecondary,
-                        ),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Ranking',
+                                  style: Theme.of(
+                                    context,
+                                  ).textTheme.headlineLarge,
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  'Seus melhores resultados neste aparelho',
+                                  style: Theme.of(context).textTheme.bodyMedium
+                                      ?.copyWith(color: context.textSecondary),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          const Padding(
+                            padding: EdgeInsets.only(top: 5),
+                            child: AppPill(
+                              label: 'LOCAL',
+                              icon: Icons.lock_outline_rounded,
+                              color: AppTheme.green,
+                            ),
+                          ),
+                        ],
                       ),
                       const SizedBox(height: 22),
                       _ArenaFilter(
@@ -128,34 +150,48 @@ class _ArenaFilter extends StatelessWidget {
       borderRadius: BorderRadius.circular(16),
       border: Border.all(color: context.hairline),
     ),
-    child: DropdownButtonHideUnderline(
-      child: DropdownButton<GameMode?>(
-        value: value,
-        isExpanded: true,
-        padding: const EdgeInsets.symmetric(horizontal: 14),
-        borderRadius: BorderRadius.circular(18),
-        dropdownColor: context.cardSurface,
-        icon: Icon(
-          Icons.keyboard_arrow_down_rounded,
-          color: context.textSecondary,
-        ),
-        style: Theme.of(context).textTheme.titleSmall,
-        items: [
-          const DropdownMenuItem<GameMode?>(
-            value: null,
-            child: Text('Todas as arenas'),
+    child: Row(
+      children: [
+        const Padding(
+          padding: EdgeInsets.only(left: 10),
+          child: AppIconBadge(
+            icon: Icons.filter_list_rounded,
+            color: AppTheme.primary,
+            size: 34,
           ),
-          ...GameMode.values.map(
-            (mode) => DropdownMenuItem<GameMode?>(
-              value: mode,
-              child: Text(mode.title),
+        ),
+        Expanded(
+          child: DropdownButtonHideUnderline(
+            child: DropdownButton<GameMode?>(
+              value: value,
+              isExpanded: true,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              borderRadius: BorderRadius.circular(18),
+              dropdownColor: context.cardSurface,
+              icon: Icon(
+                Icons.keyboard_arrow_down_rounded,
+                color: context.textSecondary,
+              ),
+              style: Theme.of(context).textTheme.titleSmall,
+              items: [
+                const DropdownMenuItem<GameMode?>(
+                  value: null,
+                  child: Text('Todas as arenas'),
+                ),
+                ...GameMode.values.map(
+                  (mode) => DropdownMenuItem<GameMode?>(
+                    value: mode,
+                    child: Text(mode.title),
+                  ),
+                ),
+              ],
+              onChanged: (mode) {
+                if (mode != value) onChanged(mode);
+              },
             ),
           ),
-        ],
-        onChanged: (mode) {
-          if (mode != value) onChanged(mode);
-        },
-      ),
+        ),
+      ],
     ),
   );
 }
@@ -268,6 +304,31 @@ class _PodiumPlace extends StatelessWidget {
             'pontos',
             style: TextStyle(color: context.textSecondary, fontSize: 10),
           ),
+          const SizedBox(height: 7),
+          Text(
+            '${entry.record.correct} acertos',
+            style: TextStyle(
+              color: color,
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Container(
+            width: featured ? 84 : 70,
+            height: featured ? 34 : 24,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [color.withAlpha(38), color.withAlpha(12)],
+              ),
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(12),
+              ),
+              border: Border.all(color: color.withAlpha(28)),
+            ),
+          ),
         ],
       ),
     );
@@ -330,10 +391,12 @@ class _EmptyRanking extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 54),
     child: Column(
       children: [
-        Icon(
-          filtered ? Icons.filter_alt_off_rounded : Icons.leaderboard_rounded,
-          color: AppTheme.primary,
-          size: 42,
+        AppIconBadge(
+          icon: filtered
+              ? Icons.filter_alt_off_rounded
+              : Icons.leaderboard_rounded,
+          color: filtered ? AppTheme.purple : AppTheme.primary,
+          size: 82,
         ),
         const SizedBox(height: 18),
         Text(
