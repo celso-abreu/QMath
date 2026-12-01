@@ -1,17 +1,24 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:qmath/screens/main_shell.dart';
 import 'package:qmath/services/progress_store.dart';
 import 'package:qmath/theme/app_theme.dart';
 
-void main() {
+Future<void> main() async {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  await LiquidGlassWidgets.initialize(enablePerformanceMonitor: false);
+
   testWidgets('navega entre início e progresso pelas abas', (tester) async {
     await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light,
-        home: MainShell(
-          progress: const PlayerProgress(),
-          onStart: (mode, practice) {},
+      LiquidGlassWidgets.wrap(
+        brightnessResolver: Theme.maybeBrightnessOf,
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: MainShell(
+            progress: const PlayerProgress(),
+            onStart: (mode, practice) {},
+          ),
         ),
       ),
     );

@@ -31,9 +31,9 @@ O nome do arquivo identifica cada estado para facilitar comentários no Pull Req
 - o resultado removeu o card externo e o cartão interno de pontuação; a hierarquia agora vem de escala, peso e espaçamento;
 - a seleção de treino virou um controle segmentado único, e o HUD da partida perdeu o painel decorativo;
 - Modo Brutal, jornada, navegação e elementos interativos mantêm superfícies porque elas comunicam destaque, agrupamento ou ação;
-- a navegação usa uma aproximação de Liquid Glass com ampliação e desfoque do fundo, reflexão especular, resposta ao toque e seleção que desliza entre as abas;
+- a navegação usa `liquid_glass_widgets` 1.23.0, com refração, lente de seleção, física de toque e backdrop compartilhado; o `GlassScaffold` gerencia a composição da camada funcional e seus efeitos de borda;
 - Modo Brutal e jornada permanecem na camada de conteúdo, com gradientes sólidos; o material óptico fica reservado aos controles, seguindo a [referência da Apple](https://developer.apple.com/br/documentation/technologyoverviews/adopting-liquid-glass);
-- uma borda de rolagem progressiva suaviza o conteúdo sob a navegação para preservar a legibilidade;
+- os shaders são pré-carregados na inicialização; Impeller usa a qualidade premium e Skia/Web usa o fallback standard da biblioteca, portanto as capturas golden não demonstram toda a refração de um dispositivo compatível;
 - a navegação inferior ficou compacta e centralizada, com ícones sobre os dois rótulos essenciais;
 - o botão de perfil do topo e o atalho “Ver progresso” foram removidos: Progresso agora é acessado somente pela barra inferior;
 - a Início ficou focada nos desafios, sem repetir as estatísticas da tela Progresso;

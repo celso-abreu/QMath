@@ -1,50 +1,53 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:qmath/theme/app_theme.dart';
 import 'package:qmath/widgets/app_tab_bar.dart';
-import 'package:qmath/widgets/liquid_glass.dart';
 
-void main() {
-  testWidgets('navegação usa óptica líquida e seleção fluida', (tester) async {
+Future<void> main() async {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  await LiquidGlassWidgets.initialize(enablePerformanceMonitor: false);
+
+  testWidgets('navegação usa Liquid Glass e seleção fluida da biblioteca', (
+    tester,
+  ) async {
     for (final theme in [AppTheme.light, AppTheme.dark]) {
       var currentIndex = 0;
       await tester.pumpWidget(
-        MaterialApp(
-          theme: theme,
-          home: StatefulBuilder(
-            builder: (context, setState) => Scaffold(
-              bottomNavigationBar: AppTabBar(
-                currentIndex: currentIndex,
-                onChanged: (index) => setState(() => currentIndex = index),
+        LiquidGlassWidgets.wrap(
+          brightnessResolver: Theme.maybeBrightnessOf,
+          child: MaterialApp(
+            theme: theme,
+            home: StatefulBuilder(
+              builder: (context, setState) => Scaffold(
+                bottomNavigationBar: AppTabBar(
+                  currentIndex: currentIndex,
+                  onChanged: (index) => setState(() => currentIndex = index),
+                ),
               ),
             ),
           ),
         ),
       );
+      await tester.pump();
 
       final navigation = find.byType(AppTabBar);
-      final glass = tester.widget<LiquidGlass>(
-        find.descendant(of: navigation, matching: find.byType(LiquidGlass)),
+      final bar = tester.widget<GlassTabBar>(
+        find.descendant(of: navigation, matching: find.byType(GlassTabBar)),
       );
 
-      expect(
-        find.descendant(of: navigation, matching: find.byType(BackdropFilter)),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(of: navigation, matching: find.byType(AnimatedAlign)),
-        findsOneWidget,
-      );
-      expect(glass.blur, 20);
-      expect(glass.magnification, greaterThan(1));
+      expect(bar.tabs, hasLength(2));
+      expect(bar.enableBlend, isTrue);
+      expect(bar.groupBackdrop, isTrue);
+      expect(bar.maskingQuality, MaskingQuality.high);
 
       await tester.tap(find.text('Progresso'));
-      await tester.pump();
-      final selection = tester.widget<AnimatedAlign>(
-        find.descendant(of: navigation, matching: find.byType(AnimatedAlign)),
+      await tester.pump(const Duration(milliseconds: 400));
+
+      final updatedBar = tester.widget<GlassTabBar>(
+        find.descendant(of: navigation, matching: find.byType(GlassTabBar)),
       );
-      expect(selection.alignment, Alignment.centerRight);
-      await tester.pump(const Duration(milliseconds: 300));
+      expect(updatedBar.selectedIndex, 1);
     }
   });
 }

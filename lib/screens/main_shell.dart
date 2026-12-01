@@ -1,3 +1,4 @@
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/game_mode.dart';
@@ -29,26 +30,18 @@ class _MainShellState extends State<MainShell> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    extendBody: true,
+  Widget build(BuildContext context) => GlassScaffold(
     backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-    body: ShaderMask(
-      blendMode: BlendMode.dstIn,
-      shaderCallback: (bounds) => LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [Colors.white, Colors.white, Colors.white.withAlpha(0)],
-        stops: const [0, 0.88, 1],
-      ).createShader(bounds),
-      child: IndexedStack(
-        index: _currentIndex,
-        children: [
-          HomeScreen(progress: widget.progress, onStart: widget.onStart),
-          ProfileScreen(progress: widget.progress),
-        ],
-      ),
+    statusBarStyle: GlassStatusBarStyle.none,
+    extendBody: true,
+    body: IndexedStack(
+      index: _currentIndex,
+      children: [
+        HomeScreen(progress: widget.progress, onStart: widget.onStart),
+        ProfileScreen(progress: widget.progress),
+      ],
     ),
-    bottomNavigationBar: AppTabBar(
+    bottomBar: AppTabBar(
       currentIndex: _currentIndex,
       onChanged: _selectTab,
     ),

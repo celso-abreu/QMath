@@ -4,7 +4,7 @@ Arena de desafios matemáticos com uma interface inspirada nas **Apple Human Int
 
 ## Destaques do redesign
 
-- **Glass em Flutter:** superfícies translúcidas com `BackdropFilter` e uma aproximação de Liquid Glass na navegação, com ampliação do fundo, reflexo especular e seleção fluida. Não equivale ao material nativo do sistema Apple e não usa Expo nem dependências JavaScript.
+- **Liquid Glass com shaders:** `liquid_glass_widgets` 1.23.0 no `GlassScaffold` e `GlassTabBar`, com refração, lente de seleção e física de toque no Impeller, além de fallback standard no Skia/Web. Não equivale ao material nativo do sistema Apple e não usa Expo nem dependências JavaScript.
 - **Tema claro e escuro:** acompanha automaticamente a aparência do sistema, com contraste e cores adaptados.
 - **Design system reutilizável:** tokens visuais, cards de vidro, botões, diálogos, navegação, fundos e indicadores compartilhados.
 - **Navegação por abas:** Início e Progresso em uma barra inferior flutuante.
@@ -55,6 +55,8 @@ Para validar, compilar e gerar o checksum com um único comando:
 ```
 
 O APK universal fica em `build/distribution`. A CI também gera um artefato para teste nos PRs e publica o APK no GitHub Releases quando uma tag `v*` é criada. Consulte [Build e distribuição Android](docs/android.md) para configurar assinatura, secrets e releases.
+
+A escolha da biblioteca, os limites entre plataformas e as decisões de desempenho estão documentados em [Liquid Glass no QMath](docs/liquid-glass.md).
 
 O progresso é salvo localmente com `shared_preferences`.
 

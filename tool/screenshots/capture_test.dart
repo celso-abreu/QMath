@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:qmath/models/game_mode.dart';
 import 'package:qmath/models/game_result.dart';
@@ -18,6 +19,7 @@ const _captureKey = ValueKey<String>('visual-capture-root');
 
 Future<void> main() async {
   TestWidgetsFlutterBinding.ensureInitialized();
+  await LiquidGlassWidgets.initialize(enablePerformanceMonitor: false);
   await _loadReviewFont('Roboto', 'tool/screenshots/fonts/Roboto.ttf');
   await _loadReviewFont(
     'MaterialIcons',
@@ -233,16 +235,19 @@ void _setSurface(
   addTearDown(tester.view.resetPadding);
 }
 
-Widget _app(Widget home, {bool dark = false}) => MaterialApp(
-  debugShowCheckedModeBanner: false,
-  // Explicitly replace the Ahem test fallback in button-specific styles too.
-  theme: _reviewTheme(AppTheme.light),
-  darkTheme: _reviewTheme(AppTheme.dark),
-  themeMode: dark ? ThemeMode.dark : ThemeMode.light,
-  home: home,
-  builder: (context, child) => MediaQuery(
-    data: MediaQuery.of(context).copyWith(disableAnimations: true),
-    child: RepaintBoundary(key: _captureKey, child: child),
+Widget _app(Widget home, {bool dark = false}) => LiquidGlassWidgets.wrap(
+  brightnessResolver: Theme.maybeBrightnessOf,
+  child: MaterialApp(
+    debugShowCheckedModeBanner: false,
+    // Explicitly replace the Ahem test fallback in button-specific styles too.
+    theme: _reviewTheme(AppTheme.light),
+    darkTheme: _reviewTheme(AppTheme.dark),
+    themeMode: dark ? ThemeMode.dark : ThemeMode.light,
+    home: home,
+    builder: (context, child) => MediaQuery(
+      data: MediaQuery.of(context).copyWith(disableAnimations: true),
+      child: RepaintBoundary(key: _captureKey, child: child),
+    ),
   ),
 );
 

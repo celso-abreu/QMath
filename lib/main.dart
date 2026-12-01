@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import 'models/game_mode.dart';
 import 'models/game_result.dart';
@@ -11,8 +12,9 @@ import 'theme/app_theme.dart';
 import 'widgets/app_background.dart';
 import 'widgets/app_controls.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await LiquidGlassWidgets.initialize();
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
@@ -21,7 +23,12 @@ void main() {
       systemNavigationBarDividerColor: Colors.transparent,
     ),
   );
-  runApp(const QMathApp());
+  runApp(
+    LiquidGlassWidgets.wrap(
+      brightnessResolver: Theme.maybeBrightnessOf,
+      child: const QMathApp(),
+    ),
+  );
 }
 
 class QMathApp extends StatefulWidget {
