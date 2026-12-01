@@ -119,7 +119,7 @@ Future<void> main() async {
       await tester.pumpAndSettle();
       await _capture(tester, '10-profile-light');
 
-      await tester.ensureVisible(find.text('Sobrevivente'));
+      await tester.ensureVisible(find.text('Conquistas').last);
       await tester.pumpAndSettle();
       await _capture(tester, '11-profile-achievements-light');
 
@@ -223,6 +223,17 @@ Widget _app(Widget home, {bool dark = false}) => MaterialApp(
 ThemeData _reviewTheme(ThemeData theme) => theme.copyWith(
   textTheme: theme.textTheme.apply(fontFamily: 'Roboto'),
   primaryTextTheme: theme.primaryTextTheme.apply(fontFamily: 'Roboto'),
+  textButtonTheme: TextButtonThemeData(
+    style: theme.textButtonTheme.style?.copyWith(
+      textStyle: const WidgetStatePropertyAll<TextStyle>(
+        TextStyle(
+          fontFamily: 'Roboto',
+          fontSize: 15,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    ),
+  ),
 );
 
 Future<void> _capture(
