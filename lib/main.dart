@@ -1,14 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'config/supabase_config.dart';
 import 'models/achievement.dart';
 import 'models/game_mode.dart';
 import 'models/game_result.dart';
 import 'screens/game_screen.dart';
 import 'screens/main_shell.dart';
 import 'screens/result_screen.dart';
+import 'services/auth_service.dart';
 import 'services/progress_store.dart';
+import 'services/supabase_auth_repository.dart';
 import 'theme/app_theme.dart';
 import 'widgets/app_controls.dart';
 import 'widgets/app_skeleton.dart';
@@ -16,6 +20,7 @@ import 'widgets/app_skeleton.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await LiquidGlassWidgets.initialize();
+  final auth = await _initializeAuth();
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
@@ -27,18 +32,34 @@ Future<void> main() async {
   runApp(
     LiquidGlassWidgets.wrap(
       brightnessResolver: Theme.maybeBrightnessOf,
-      child: const QMathApp(),
+      child: QMathApp(authService: auth),
     ),
   );
+}
+
+Future<AuthService?> _initializeAuth() async {
+  try {
+    await Supabase.initialize(
+      url: SupabaseConfig.url,
+      anonKey: SupabaseConfig.publishableKey,
+    );
+    return AuthService(SupabaseAuthRepository(Supabase.instance.client));
+  } on Exception catch (error) {
+    // Local play remains available if authentication cannot be initialized.
+    debugPrint('QMath authentication unavailable: ${error.runtimeType}');
+    return null;
+  }
 }
 
 class QMathApp extends StatefulWidget {
   const QMathApp({
     super.key,
     this.progressLoader = ProgressStore.load,
+    this.authService,
   });
 
   final Future<PlayerProgress> Function() progressLoader;
+  final AuthService? authService;
 
   @override
   State<QMathApp> createState() => _QMathAppState();
@@ -177,6 +198,10 @@ class _QMathAppState extends State<QMathApp> {
     },
     home: _loading
         ? const HomeLoadingSkeleton()
-        : MainShell(progress: _progress, onStart: _startGame),
+        : MainShell(
+            progress: _progress,
+            onStart: _startGame,
+            authService: widget.authService,
+          ),
   );
 }

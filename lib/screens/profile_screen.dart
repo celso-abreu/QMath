@@ -2,19 +2,27 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/achievement.dart';
 import '../models/game_mode.dart';
+import '../services/auth_service.dart';
 import '../services/progress_store.dart';
 import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
 import '../widgets/app_background.dart';
 import '../widgets/app_controls.dart';
+import '../widgets/app_dialog.dart';
 import '../widgets/app_grouped_list.dart';
 import '../widgets/glass_container.dart';
 import '../widgets/stat_card.dart';
+import 'auth_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
-  const ProfileScreen({super.key, required this.progress});
+  const ProfileScreen({
+    super.key,
+    required this.progress,
+    this.authService,
+  });
 
   final PlayerProgress progress;
+  final AuthService? authService;
 
   @override
   Widget build(BuildContext context) {
@@ -53,6 +61,10 @@ class ProfileScreen extends StatelessWidget {
                           color: context.textSecondary,
                         ),
                       ),
+                      if (authService != null) ...[
+                        const SizedBox(height: 24),
+                        _AccountSection(auth: authService!),
+                      ],
                       const SizedBox(height: 24),
                       _JourneyCard(totalCorrect: progress.totalCorrect),
                       const SizedBox(height: 14),
@@ -136,6 +148,101 @@ class ProfileScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+class _AccountSection extends StatefulWidget {
+  const _AccountSection({required this.auth});
+
+  final AuthService auth;
+
+  @override
+  State<_AccountSection> createState() => _AccountSectionState();
+}
+
+class _AccountSectionState extends State<_AccountSection> {
+  bool _signingOut = false;
+
+  Future<void> _openAuth() async {
+    await Navigator.of(context).push<bool>(
+      AppPageRoute<bool>(page: AuthScreen(auth: widget.auth)),
+    );
+  }
+
+  Future<void> _signOut() async {
+    if (_signingOut) return;
+    final confirmed = await showAppDialog<bool>(
+      context: context,
+      title: 'Sair da conta?',
+      message: 'Seu progresso local não será apagado. Você poderá entrar novamente com o mesmo e-mail.',
+      icon: Icons.logout_rounded,
+      primaryLabel: 'Sair',
+      primaryValue: true,
+      secondaryLabel: 'Cancelar',
+      secondaryValue: false,
+      accent: AppTheme.red,
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() => _signingOut = true);
+    try {
+      await widget.auth.signOut();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..clearSnackBars()
+        ..showSnackBar(const SnackBar(content: Text('Você saiu da conta.')));
+    } on AuthFailure catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..clearSnackBars()
+        ..showSnackBar(SnackBar(content: Text(error.message)));
+    } finally {
+      if (mounted) setState(() => _signingOut = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      const AppSectionHeader(
+        title: 'Conta',
+        subtitle: 'Acesso por e-mail, sem senha.',
+      ),
+      const SizedBox(height: 15),
+      AnimatedBuilder(
+        animation: widget.auth,
+        builder: (context, _) {
+          final account = widget.auth.account;
+          return AppGroupedList(
+            children: [
+              if (account == null)
+                AppListRow(
+                  icon: Icons.person_add_alt_1_rounded,
+                  iconColor: AppTheme.primary,
+                  title: 'Entrar ou criar conta',
+                  subtitle: 'Receba um código no seu e-mail',
+                  trailing: Icon(
+                    Icons.chevron_right_rounded,
+                    color: context.textSecondary,
+                  ),
+                  onTap: _openAuth,
+                )
+              else
+                AppListRow(
+                  icon: Icons.verified_user_outlined,
+                  iconColor: AppTheme.green,
+                  title: account.email,
+                  subtitle: _signingOut ? 'Saindo…' : 'Conta conectada',
+                  trailing: TextButton(
+                    onPressed: _signingOut ? null : _signOut,
+                    child: const Text('Sair'),
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
+    ],
+  );
 }
 
 class _JourneyCard extends StatelessWidget {
@@ -401,7 +508,7 @@ class _PrivacyNote extends StatelessWidget {
         const SizedBox(width: 11),
         Expanded(
           child: Text(
-            'Dados salvos somente neste aparelho.',
+            'Progresso e ranking continuam salvos somente neste aparelho.',
             style: TextStyle(
               color: context.textSecondary,
               fontSize: 11,

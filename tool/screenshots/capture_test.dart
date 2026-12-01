@@ -8,21 +8,30 @@ import 'package:material_ui/material_ui.dart';
 import 'package:qmath/models/achievement.dart';
 import 'package:qmath/models/game_mode.dart';
 import 'package:qmath/models/game_result.dart';
+import 'package:qmath/screens/auth_screen.dart';
 import 'package:qmath/screens/game_screen.dart';
 import 'package:qmath/screens/main_shell.dart';
 import 'package:qmath/screens/result_screen.dart';
 import 'package:qmath/screens/ranking_screen.dart';
+import 'package:qmath/screens/profile_screen.dart';
+import 'package:qmath/services/auth_service.dart';
 import 'package:qmath/services/progress_store.dart';
 import 'package:qmath/services/question_engine.dart';
 import 'package:qmath/theme/app_theme.dart';
 import 'package:qmath/utils/formatters.dart';
 import 'package:qmath/widgets/app_skeleton.dart';
 
+import '../../test/helpers/fake_auth_repository.dart';
+
 const _captureKey = ValueKey<String>('visual-capture-root');
 
 Future<void> main() async {
   TestWidgetsFlutterBinding.ensureInitialized();
   await LiquidGlassWidgets.initialize(enablePerformanceMonitor: false);
+  addTearDown(_reviewAuth.dispose);
+  addTearDown(_reviewRepository.dispose);
+  addTearDown(_signedInAuth.dispose);
+  addTearDown(_signedInRepository.dispose);
   await _loadReviewFont('Roboto', 'tool/screenshots/fonts/Roboto.ttf');
   await _loadReviewFont(
     'MaterialIcons',
@@ -33,7 +42,11 @@ Future<void> main() async {
   group('QMath visual review', () {
     testWidgets('home and mode selection in light theme', (tester) async {
       _setSurface(tester);
-      await tester.pumpWidget(_app(MainShell(progress: _progress, onStart: _noop)));
+      await tester.pumpWidget(_app(MainShell(
+        progress: _progress,
+        onStart: _noop,
+        authService: _reviewAuth,
+      )));
       await _capture(tester, '01-home-light');
 
       await tester.ensureVisible(find.text('Equações'));
@@ -159,7 +172,11 @@ Future<void> main() async {
 
     testWidgets('profile sections', (tester) async {
       _setSurface(tester);
-      await tester.pumpWidget(_app(MainShell(progress: _progress, onStart: _noop)));
+      await tester.pumpWidget(_app(MainShell(
+        progress: _progress,
+        onStart: _noop,
+        authService: _reviewAuth,
+      )));
       await tester.tap(find.text('Progresso').last);
       await tester.pumpAndSettle();
       await _capture(tester, '10-profile-light');
@@ -176,7 +193,11 @@ Future<void> main() async {
     testWidgets('main screens in dark theme', (tester) async {
       _setSurface(tester);
       await tester.pumpWidget(
-        _app(MainShell(progress: _progress, onStart: _noop), dark: true),
+        _app(MainShell(
+        progress: _progress,
+        onStart: _noop,
+        authService: _reviewAuth,
+      ), dark: true),
       );
       await _capture(tester, '13-home-dark');
 
@@ -196,7 +217,11 @@ Future<void> main() async {
       await _capture(tester, '15-result-dark');
 
       await tester.pumpWidget(
-        _app(MainShell(progress: _progress, onStart: _noop), dark: true),
+        _app(MainShell(
+        progress: _progress,
+        onStart: _noop,
+        authService: _reviewAuth,
+      ), dark: true),
       );
       await tester.tap(find.text('Progresso').last);
       await tester.pumpAndSettle();
@@ -206,7 +231,11 @@ Future<void> main() async {
     testWidgets('ranking and loading states', (tester) async {
       _setSurface(tester);
       await tester.pumpWidget(
-        _app(MainShell(progress: _progress, onStart: _noop)),
+        _app(MainShell(
+        progress: _progress,
+        onStart: _noop,
+        authService: _reviewAuth,
+      )),
       );
       await tester.tap(find.text('Ranking').last);
       await tester.pumpAndSettle();
@@ -214,7 +243,11 @@ Future<void> main() async {
       await _disposeTree(tester);
 
       await tester.pumpWidget(
-        _app(MainShell(progress: _progress, onStart: _noop), dark: true),
+        _app(MainShell(
+        progress: _progress,
+        onStart: _noop,
+        authService: _reviewAuth,
+      ), dark: true),
       );
       await tester.tap(find.text('Ranking').last);
       await tester.pumpAndSettle();
@@ -233,10 +266,42 @@ Future<void> main() async {
       await _capture(tester, '25-loading-skeleton-light');
     });
 
+    testWidgets('email authentication and connected account', (tester) async {
+      _setSurface(tester);
+      await tester.pumpWidget(_app(AuthScreen(auth: _reviewAuth)));
+      await _capture(tester, '29-auth-email-light');
+
+      await tester.enterText(
+        find.byKey(const Key('auth-email-field')),
+        'jogador@qmath.app',
+      );
+      await tester.tap(find.text('Enviar código'));
+      await tester.pumpAndSettle();
+      await _capture(tester, '30-auth-code-light');
+      await _disposeTree(tester);
+
+      await tester.pumpWidget(
+        _app(
+          ProfileScreen(progress: _progress, authService: _signedInAuth),
+          dark: true,
+        ),
+      );
+      await _capture(tester, '31-profile-account-dark');
+      await _disposeTree(tester);
+
+      _setSurface(tester, width: 320, height: 700);
+      await tester.pumpWidget(_app(AuthScreen(auth: _reviewAuth), dark: true));
+      await _capture(tester, '32-auth-email-narrow-dark');
+    });
+
     testWidgets('narrow phone and tablet layouts', (tester) async {
       _setSurface(tester, width: 320, height: 700);
       await tester.pumpWidget(
-        _app(MainShell(progress: _progress, onStart: _noop), dark: true),
+        _app(MainShell(
+        progress: _progress,
+        onStart: _noop,
+        authService: _reviewAuth,
+      ), dark: true),
       );
       await _capture(tester, '17-home-narrow-dark');
       await tester.tap(find.text('Ranking').last);
@@ -261,7 +326,11 @@ Future<void> main() async {
       await _capture(tester, '20-result-narrow-light');
 
       _setSurface(tester, width: 1024, height: 768, density: 1);
-      await tester.pumpWidget(_app(MainShell(progress: _progress, onStart: _noop)));
+      await tester.pumpWidget(_app(MainShell(
+        progress: _progress,
+        onStart: _noop,
+        authService: _reviewAuth,
+      )));
       await _capture(tester, '18-home-tablet-light');
     });
   });
@@ -438,3 +507,11 @@ ResultScreen _resultScreen({
       onRetry: () {},
       onHome: () {},
     );
+
+
+final _reviewRepository = FakeAuthRepository();
+final _reviewAuth = AuthService(_reviewRepository);
+final _signedInRepository = FakeAuthRepository(
+  initialAccount: const AuthAccount(email: 'jogador@qmath.app'),
+);
+final _signedInAuth = AuthService(_signedInRepository);

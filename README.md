@@ -8,6 +8,7 @@ Arena de desafios matemáticos com uma interface inspirada nas **Apple Human Int
 - **Tema claro e escuro:** acompanha automaticamente a aparência do sistema, com contraste e cores adaptados.
 - **Design system reutilizável:** tokens visuais, cards de vidro, botões, diálogos, navegação, fundos e indicadores compartilhados.
 - **Navegação por abas:** Início, Ranking e Progresso em uma barra inferior flutuante e responsiva.
+- **Conta opcional por e-mail:** Supabase Auth com OTP numérico ou link, sessão persistida, reenvio, logout e estados de erro; não exige senha nem impede o jogo offline. Consulte [Autenticação](docs/authentication.md) para a etapa do template de e-mail.
 - **Ranking local:** pódio e classificação calculados com desafios concluídos, filtro por arena e estados vazios orientados à ação. Não simula competidores ou um serviço online.
 - **Carregamento por skeleton:** estrutura equivalente ao Início enquanto o progresso salvo é lido, com movimento desativado quando o sistema solicita redução de animações.
 - **Microinterações:** transições suaves, resposta tátil e estados animados, respeitando a configuração de redução de movimento.
@@ -61,15 +62,16 @@ O APK universal fica em `build/distribution`. A CI também gera um artefato para
 
 A escolha da biblioteca, os limites entre plataformas e as decisões de desempenho estão documentados em [Liquid Glass no QMath](docs/liquid-glass.md). Os fluxos de navegação, partida, feedback, pausa, resultado e conquistas estão detalhados na [revisão de interações](docs/interaction-review.md).
 
-O progresso é salvo localmente com `shared_preferences`.
+O progresso é salvo localmente com `shared_preferences`. A autenticação opcional usa o projeto Supabase configurado em `lib/config/supabase_config.dart`, somente com a chave pública `publishable`; nenhuma chave administrativa pertence ao cliente. O [guia de autenticação](docs/authentication.md) documenta o fluxo, o deep link Android, o modelo do e-mail e os cuidados para produção.
 
 ## Estrutura
 
 ```text
 lib/
 ├── models/       # Modos, perguntas e resultados
-├── screens/      # Início, partida, resultado, progresso e shell de abas
-├── services/     # Geração de questões e persistência local
+├── config/       # Configuração pública do cliente Supabase
+├── screens/      # Início, acesso, partida, resultado, progresso e shell
+├── services/     # Autenticação, questões e persistência local
 ├── theme/        # Tokens, cores e tipografia
 ├── utils/        # Formatação compartilhada
 └── widgets/      # Design system e componentes de vidro
@@ -77,4 +79,4 @@ lib/
 
 ## Privacidade e integrações
 
-Os dados ficam apenas no aparelho. Login, ranking online e sincronização com backend ainda não estão conectados.
+Progresso, histórico e ranking ficam apenas no aparelho. Ao usar a conta opcional, o Supabase processa e-mail, identificador de usuário e sessão para autenticação. Ranking online, sincronização de progresso e exclusão de conta dentro do app ainda não estão conectados.

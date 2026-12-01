@@ -1,6 +1,6 @@
 # Revisão visual do QMath
 
-São **28 capturas reais da interface Flutter**, renderizadas por golden tests em um viewport Android de referência com **390 × 844 dp, densidade 2×**. O projeto também registra uma tela estreita de 320 × 700 dp e um tablet de 1024 × 768 dp. Não são mockups; são imagens dos próprios widgets do app, sem substituir uma futura revisão em aparelho físico.
+São **32 capturas reais da interface Flutter**, renderizadas por golden tests em um viewport Android de referência com **390 × 844 dp, densidade 2×**. O projeto também registra uma tela estreita de 320 × 700 dp e um tablet de 1024 × 768 dp. Não são mockups; são imagens dos próprios widgets do app, sem substituir uma futura revisão em aparelho físico.
 
 Os dados de progresso são fictícios e servem apenas para avaliar os componentes preenchidos. Nenhum dado do jogador é utilizado. As mudanças de comportamento e movimento estão descritas em [Revisão de interações, UX e movimento](interaction-review.md).
 
@@ -21,7 +21,8 @@ Ao revisar, observe principalmente:
 - estados de acerto, seleção de treino e diálogos;
 - consistência entre início, ranking, partida, resultado e progresso;
 - estados vazios e carregamento por skeleton, sem dados fictícios apresentados como reais;
-- comportamento em tela estreita e tablet.
+- comportamento em tela estreita e tablet;
+- entrada por e-mail, código de acesso e conta conectada, sem sugerir sincronização de progresso.
 
 O nome do arquivo identifica cada estado para facilitar comentários no Pull Request.
 
@@ -109,6 +110,17 @@ O nome do arquivo identifica cada estado para facilitar comentários no Pull Req
 | Ranking vazio | [24-ranking-empty-light.png](screenshots/24-ranking-empty-light.png) |
 | Skeleton de carregamento | [25-loading-skeleton-light.png](screenshots/25-loading-skeleton-light.png) |
 | Ranking em celular estreito | [26-ranking-narrow-dark.png](screenshots/26-ranking-narrow-dark.png) |
+
+### Conta por e-mail
+
+| Tela | Arquivo |
+| --- | --- |
+| Entrada por e-mail | [29-auth-email-light.png](screenshots/29-auth-email-light.png) |
+| Código de acesso | [30-auth-code-light.png](screenshots/30-auth-code-light.png) |
+| Conta conectada | [31-profile-account-dark.png](screenshots/31-profile-account-dark.png) |
+| Acesso em celular estreito | [32-auth-email-narrow-dark.png](screenshots/32-auth-email-narrow-dark.png) |
+
+As capturas de autenticação usam um backend falso e o endereço fictício `jogador@qmath.app`; nenhum e-mail real é disparado. O fluxo e a configuração estão descritos em [Autenticação](authentication.md).
 
 ### Responsividade
 
