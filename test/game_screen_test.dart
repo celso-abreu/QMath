@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:qmath/models/game_mode.dart';
+import 'package:qmath/models/game_result.dart';
 import 'package:qmath/screens/game_screen.dart';
 import 'package:qmath/services/question_engine.dart';
 import 'package:qmath/theme/app_theme.dart';
@@ -221,6 +222,31 @@ Future<void> main() async {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('teclado valida resposta decimal com vírgula na partida', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(
+        GameScreen(
+          mode: GameMode.brutal,
+          isPractice: true,
+          questionEngine: _DecimalQuestionEngine(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Teclado'));
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.text('Ex.: 3,5'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), '3,5');
+    await tester.tap(find.text('Responder'));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('Resposta certa'), findsOneWidget);
+    expect(find.text('Correta: 3,5'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('retoma após sair do app durante o feedback', (tester) async {
     final engine = QuestionEngine(random: math.Random(7));
     final question = engine.create(GameMode.multiplication, correct: 0);
@@ -260,6 +286,18 @@ Future<void> main() async {
 
     await tester.pumpWidget(const SizedBox.shrink());
   });
+}
+
+class _DecimalQuestionEngine extends QuestionEngine {
+  @override
+  MathQuestion create(GameMode mode, {required int correct}) =>
+      const MathQuestion(
+        expression: '7 ÷ 2 = ?',
+        answer: 3.5,
+        options: [3.5, 2.5, 4.5, 3],
+        phase: 'Decimais',
+        hasDecimal: true,
+      );
 }
 
 Widget _app(Widget home, {double textScale = 1}) => LiquidGlassWidgets.wrap(
