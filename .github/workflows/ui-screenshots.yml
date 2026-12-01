@@ -55,6 +55,9 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           raw = Path('screenshot-test.log').read_text(errors='replace')
+          failure_start = raw.find('❌')
+          if failure_start >= 0:
+              raw = raw[failure_start:]
           lines = raw.splitlines()
           keywords = (
               'RenderFlex', 'overflowed', 'EXCEPTION', 'TestFailure',
@@ -64,7 +67,7 @@ jobs:
           selected = set()
           for index in matches[:12]:
               selected.update(range(max(0, index - 12), min(len(lines), index + 8)))
-          detail = '\n'.join(lines[i] for i in sorted(selected))
+          detail = '\n'.join(lines[i][:600] for i in sorted(selected))
           text = (detail + '\n--- LOG TAIL ---\n' + raw[-4000:])[:18000]
           text = text.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
           print(f'::error::{text or "Screenshot capture failed."}')
