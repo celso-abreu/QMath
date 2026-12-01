@@ -4,7 +4,7 @@ Arena de desafios matemáticos com uma interface inspirada nas **Apple Human Int
 
 ## Destaques do redesign
 
-- **Liquid Glass com shaders:** `liquid_glass_widgets` 1.23.0 no `GlassScaffold` e `GlassTabBar`, com refração, lente de seleção e física de toque no Impeller, além de fallback standard no Skia/Web. Não equivale ao material nativo do sistema Apple e não usa Expo nem dependências JavaScript.
+- **Liquid Glass com shaders:** `liquid_glass_widgets` 1.23.0 no `GlassScaffold` e `GlassTabBar`, com refração, lente de seleção forte também em repouso e física de toque no Impeller. Voltar, fechar e pausar usam botões de vidro com camada própria; há fallback standard no Skia/Web. Não equivale ao material nativo do sistema Apple e não usa Expo nem dependências JavaScript.
 - **Tema claro e escuro:** acompanha automaticamente a aparência do sistema, com contraste e cores adaptados.
 - **Design system reutilizável:** tokens visuais, cards de vidro, botões, diálogos, navegação, fundos e indicadores compartilhados.
 - **Navegação por abas:** Início e Progresso em uma barra inferior flutuante.

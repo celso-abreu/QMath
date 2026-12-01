@@ -8,7 +8,9 @@ Esta revisão trata o app como um fluxo contínuo, e não como telas independent
 - O construtor `GlassTabBar.inline` expõe a mola de seleção e, nessa versão, usa o mesmo `TabBarBottomLayout` do construtor `bottom`. A posição flutuante e a safe area continuam pertencendo ao `GlassScaffold`.
 - A mola de seleção é criticamente amortecida, com 280 ms e sem overshoot. A deformação jelly e o pinch foram reduzidos.
 - A passagem adicional de warp da lente nativa foi desativada para evitar dupla deformação e reduzir trabalho de renderização. A refração shader da biblioteca permanece ativa.
-- O track tem refração, rim e blur próprios em repouso. A seleção mantém `innerBlur` mesmo quando a biblioteca desvanece sua lente transitória.
+- O track tem refração, rim e blur próprios em repouso. A seleção mantém permanentemente a lente refrativa forte, com o mesmo material usado durante o toque; não depende mais de `innerBlur` ou de um preenchimento opaco para continuar visível.
+- Um handoff de 300 ms alterna entre a lente de gesto da biblioteca e a lente persistente. O estado de toque, cancelamento e descarte do timer são controlados para evitar vidro duplicado ou callbacks após a remoção da barra.
+- Voltar, fechar e pausar usam `GlassButton` com camada própria e óptica persistente; ações primárias continuam visualmente distintas.
 - Início e Progresso usam uma única transição de 220 ms. As entradas escalonadas duplicadas das duas telas foram removidas.
 - As posições de rolagem são preservadas ao alternar as abas pelas `PageStorageKey` existentes.
 
@@ -45,7 +47,9 @@ O movimento comunica causa e estado. Não foram adicionados loops decorativos, p
 
 ## Cobertura de regressão
 
-- Navegação pelas duas abas e configuração do glass/mola.
+- Navegação pelas duas abas, lente persistente em repouso e handoff durante pressão/solta.
+- `GlassButton` com camada própria, óptica ativa, dimensões e ação preservadas nos controles de ícone.
+- Fechamento do seletor de modo pelo novo controle de vidro e reabertura sem alterar o fluxo.
 - Preservação da rolagem do Início após alternar abas.
 - Abertura do modal, seleção de Treino livre e início somente após o fechamento.
 - Correção legível em viewport de 320 × 700 dp e avanço manual.

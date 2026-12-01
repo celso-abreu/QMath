@@ -180,28 +180,35 @@ class _AppTabBarState extends State<AppTabBar> {
                 Positioned.fill(
                   child: IgnorePointer(
                     child: ExcludeSemantics(
-                      child: AnimatedGlassIndicator(
-                        key: const ValueKey('persistent-selection-lens'),
-                        velocity: velocity,
-                        itemCount: 2,
-                        alignment: Alignment(alignment, 0),
-                        // Unlike the host indicator, this optical lens never
-                        // disappears at rest. It is hidden only while the host
-                        // handles a pointer, preventing double glass passes.
-                        thickness: _interacting ? 0 : 1,
-                        quality: GlassThemeHelpers.resolveQuality(
-                          context,
-                          fallback: GlassQuality.premium,
-                        ),
-                        indicatorColor: Colors.transparent,
-                        isBackgroundIndicator: false,
-                        paintBackground: false,
-                        paintGlass: true,
-                        padding: const EdgeInsets.all(4),
-                        expansion: indicatorExpansion,
-                        settings: indicatorSettings,
-                        borderRadius: 25,
-                        pinchStrength: 0.2,
+                      // AnimatedGlassIndicator returns Positioned and must be
+                      // a direct Stack child, like the library's own host.
+                      child: Stack(
+                        children: [
+                          AnimatedGlassIndicator(
+                            key: const ValueKey('persistent-selection-lens'),
+                            velocity: velocity,
+                            itemCount: 2,
+                            alignment: Alignment(alignment, 0),
+                            // Unlike the host indicator, this optical lens
+                            // never disappears at rest. It is hidden only
+                            // while the host handles a pointer, preventing
+                            // double glass passes.
+                            thickness: _interacting ? 0 : 1,
+                            quality: GlassThemeHelpers.resolveQuality(
+                              context,
+                              fallback: GlassQuality.premium,
+                            ),
+                            indicatorColor: Colors.transparent,
+                            isBackgroundIndicator: false,
+                            paintBackground: false,
+                            paintGlass: true,
+                            padding: const EdgeInsets.all(4),
+                            expansion: indicatorExpansion,
+                            settings: indicatorSettings,
+                            borderRadius: 25,
+                            pinchStrength: 0.2,
+                          ),
+                        ],
                       ),
                     ),
                   ),

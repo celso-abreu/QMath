@@ -18,9 +18,11 @@ A biblioteca foi escolhida porque reúne componentes de navegação prontos, sha
 - `LiquidGlassWidgets.wrap()` usa `Theme.maybeBrightnessOf` para seguir corretamente os temas claro e escuro do `MaterialApp`.
 - `MainShell` usa `GlassScaffold`, mantendo a navegação acima do conteúdo.
 - `AppTabBar` usa `GlassTabBar.inline` dentro da área inferior do `GlassScaffold`, com duas abas e largura total de 252 dp. Na versão 1.23.0, esse construtor compartilha o `TabBarBottomLayout` do `bottom` e expõe a mola usada pelo QMath.
-- O track mantém refração, rim e blur em repouso; a seleção conserva blur residual quando a lente transitória da biblioteca desvanece.
+- O track mantém refração, rim e blur em repouso. A seleção usa um `AnimatedGlassIndicator` persistente: a lente óptica forte continua visível depois do toque, em vez de voltar a ser apenas uma seleção simples.
+- Durante toque e arraste, a lente persistente é ocultada e o indicador transitório do próprio `GlassTabBar` assume o gesto. Após o fade de 300 ms, a lente persistente volta no mesmo alinhamento e com a mesma mola; assim não há duas passagens de vidro sobrepostas.
 - A mola é amortecida em 280 ms, sem overshoot, com jelly reduzido e sem a passagem extra de warp da lente nativa.
-- Arenas, estatísticas, histórico, Modo Brutal e jornada continuam na camada de conteúdo, sem refração premium aninhada.
+- `AppIconButton` usa `GlassButton(useOwnLayer: true)` para dar vidro real e persistente aos controles flutuantes de voltar, fechar e pausar. Tooltip, label semântico, alvo de 48 dp e ação continuam compartilhados pelo mesmo componente.
+- Arenas, estatísticas, histórico, Modo Brutal e jornada continuam na camada de conteúdo, sem refração premium aninhada; botões primários mantêm o preenchimento azul e não viram vidro.
 
 ## Qualidade e desempenho
 
@@ -30,7 +32,7 @@ A biblioteca foi escolhida porque reúne componentes de navegação prontos, sha
 | Skia/Web | Fallback standard da biblioteca; não representa toda a refração premium |
 | Redução de movimento/transparência | Delegada à infraestrutura de acessibilidade da biblioteca e ao `MediaQuery` |
 
-A refração fica restrita à navegação flutuante. Não há lentes premium dentro de cards ou em cada item de lista. `groupBackdrop` e `enableBlend` permanecem ativos na barra para compartilhar a leitura do fundo entre seus elementos. A revisão completa de movimento e fluxos está em [Revisão de interações](interaction-review.md).
+A refração fica restrita à navegação flutuante e aos poucos controles secundários de ícone. Não há lentes premium dentro de cards ou em cada item de lista. A lente persistente e os botões resolvem sua qualidade pela infraestrutura da biblioteca, inclusive o limite adaptativo de desempenho. `groupBackdrop` e `enableBlend` permanecem ativos na barra para compartilhar a leitura do fundo entre seus elementos. A revisão completa de movimento e fluxos está em [Revisão de interações](interaction-review.md).
 
 ## Limites da validação
 
