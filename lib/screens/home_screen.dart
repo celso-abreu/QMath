@@ -5,6 +5,7 @@ import '../services/progress_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_background.dart';
 import '../widgets/app_controls.dart';
+import '../widgets/app_grouped_list.dart';
 import '../widgets/glass_container.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -27,18 +28,9 @@ class HomeScreen extends StatelessWidget {
           builder: (context, constraints) {
             final width = constraints.maxWidth;
             final horizontalPadding = width >= 900 ? 32.0 : 20.0;
-            final columns = width >= 980
-                ? 4
-                : width >= 680
-                ? 3
-                : 2;
             final regularModes = GameMode.values
                 .where((mode) => !mode.isBrutal)
                 .toList(growable: false);
-            final scaledText = MediaQuery.textScalerOf(context).scale(14) / 14;
-            final cardExtent =
-                174.0 +
-                ((scaledText - 1).clamp(0.0, 1.0) * 48).toDouble();
 
             return Center(
               child: ConstrainedBox(
@@ -82,27 +74,28 @@ class HomeScreen extends StatelessWidget {
                         child: AppSectionHeader(title: 'Arenas'),
                       ),
                       const SizedBox(height: 16),
-                      GridView.builder(
-                        itemCount: regularModes.length,
-                        shrinkWrap: true,
-                        primary: false,
-                        physics: const NeverScrollableScrollPhysics(),
-                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: columns,
-                          crossAxisSpacing: 12,
-                          mainAxisSpacing: 12,
-                          mainAxisExtent: cardExtent,
-                        ),
-                        itemBuilder: (context, index) => AppReveal(
-                          delay: 160 + (index * 24).clamp(0, 160).toInt(),
-                          child: _ModeCard(
-                            mode: regularModes[index],
-                            best: progress.bestCorrect[regularModes[index].key] ?? 0,
-                            onTap: () => _showModeSheet(
-                              context,
-                              regularModes[index],
-                            ),
-                          ),
+                      AppReveal(
+                        delay: 160,
+                        child: AppGroupedList(
+                          children: regularModes.map((mode) {
+                            final best = progress.bestCorrect[mode.key] ?? 0;
+                            return AppListRow(
+                              icon: mode.icon,
+                              iconColor: mode.accent,
+                              title: mode.title,
+                              subtitle: best > 0
+                                  ? 'Recorde: $best acertos'
+                                  : mode.subtitle,
+                              semanticLabel: best > 0
+                                  ? '${mode.title}. Recorde de $best acertos. Toque para jogar.'
+                                  : '${mode.title}. Toque para jogar.',
+                              trailing: Icon(
+                                Icons.chevron_right_rounded,
+                                color: context.textSecondary,
+                              ),
+                              onTap: () => _showModeSheet(context, mode),
+                            );
+                          }).toList(growable: false),
                         ),
                       ),
                     ],
@@ -180,33 +173,7 @@ class HomeScreen extends StatelessWidget {
                           ],
                         ),
                         const SizedBox(height: 20),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: [
-                            AppPill(
-                              label: mode.isPracticeLabel(practice),
-                              icon: practice
-                                  ? Icons.all_inclusive_rounded
-                                  : Icons.timer_outlined,
-                              color: mode.accent,
-                            ),
-                            AppPill(
-                              label: mode.isBrutal
-                                  ? '1 vida'
-                                  : practice
-                                  ? 'Vidas infinitas'
-                                  : '2 vidas',
-                              icon: Icons.favorite_rounded,
-                              color: AppTheme.red,
-                            ),
-                            const AppPill(
-                              label: '4 alternativas',
-                              icon: Icons.grid_view_rounded,
-                              color: AppTheme.purple,
-                            ),
-                          ],
-                        ),
+                        _ModeFacts(mode: mode, practice: practice),
                         const SizedBox(height: 24),
                         if (mode.isBrutal)
                           const _BrutalRules()
@@ -216,23 +183,11 @@ class HomeScreen extends StatelessWidget {
                             style: Theme.of(context).textTheme.titleMedium,
                           ),
                           const SizedBox(height: 12),
-                          _TrainingChoice(
-                            selected: !practice,
-                            icon: Icons.timer_rounded,
-                            title: 'Desafio cronometrado',
-                            detail: '15 s por questão · salva recorde',
+                          _TrainingSelector(
+                            practice: practice,
                             accent: mode.accent,
-                            onTap: () =>
-                                setSheetState(() => practice = false),
-                          ),
-                          const SizedBox(height: 10),
-                          _TrainingChoice(
-                            selected: practice,
-                            icon: Icons.self_improvement_rounded,
-                            title: 'Treino livre',
-                            detail: 'Sem cronômetro · não salva recorde',
-                            accent: mode.accent,
-                            onTap: () => setSheetState(() => practice = true),
+                            onChanged: (value) =>
+                                setSheetState(() => practice = value),
                           ),
                         ],
                         const SizedBox(height: 22),
@@ -389,77 +344,6 @@ class _HeroChallenge extends StatelessWidget {
   );
 }
 
-class _ModeCard extends StatelessWidget {
-  const _ModeCard({
-    required this.mode,
-    required this.best,
-    required this.onTap,
-  });
-
-  final GameMode mode;
-  final int best;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => GlassContainer(
-    blur: 0,
-    opacity: context.isDarkTheme ? 0.70 : 0.82,
-    borderRadius: 22,
-    padding: const EdgeInsets.all(15),
-    onTap: onTap,
-    semanticLabel: best > 0
-        ? '${mode.title}. Recorde de $best acertos. Toque para jogar.'
-        : '${mode.title}. Toque para jogar.',
-    shadows: const [
-      BoxShadow(
-        color: Color(0x08000000),
-        blurRadius: 18,
-        offset: Offset(0, 7),
-      ),
-    ],
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            _ModeIcon(mode: mode, size: 40),
-            const Spacer(),
-            Icon(
-              Icons.arrow_outward_rounded,
-              size: 17,
-              color: context.textSecondary.withAlpha(150),
-            ),
-          ],
-        ),
-        const Spacer(),
-        Text(
-          mode.title,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            color: context.textPrimary,
-            fontSize: 15,
-            fontWeight: FontWeight.w700,
-            letterSpacing: -0.2,
-          ),
-        ),
-        const SizedBox(height: 5),
-        Text(
-          best > 0 ? 'Recorde: $best acertos' : mode.subtitle,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            color: best > 0 ? mode.accent : context.textSecondary,
-            fontSize: 11,
-            height: 1.3,
-            fontWeight: best > 0 ? FontWeight.w600 : FontWeight.w400,
-          ),
-        ),
-      ],
-    ),
-  );
-}
-
 class _ModeIcon extends StatelessWidget {
   const _ModeIcon({required this.mode, required this.size});
 
@@ -488,15 +372,9 @@ class _BrutalRules extends StatelessWidget {
   const _BrutalRules();
 
   @override
-  Widget build(BuildContext context) => GlassContainer(
-    blur: 0,
-    color: AppTheme.primary,
-    opacity: 0.07,
-    borderColor: AppTheme.primary.withAlpha(32),
-    borderRadius: 20,
-    padding: const EdgeInsets.all(16),
-    shadows: const [],
-    child: const Column(
+  Widget build(BuildContext context) => const Padding(
+    padding: EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+    child: Column(
       children: [
         _RuleRow(
           icon: Icons.favorite_rounded,
@@ -538,20 +416,137 @@ class _RuleRow extends StatelessWidget {
   );
 }
 
-class _TrainingChoice extends StatelessWidget {
-  const _TrainingChoice({
+class _ModeFacts extends StatelessWidget {
+  const _ModeFacts({required this.mode, required this.practice});
+
+  final GameMode mode;
+  final bool practice;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: 16,
+    runSpacing: 10,
+    children: [
+      _Fact(
+        icon: practice ? Icons.all_inclusive_rounded : Icons.timer_outlined,
+        label: mode.isPracticeLabel(practice),
+        color: mode.accent,
+      ),
+      _Fact(
+        icon: Icons.favorite_rounded,
+        label: mode.isBrutal
+            ? '1 vida'
+            : practice
+            ? 'Vidas infinitas'
+            : '2 vidas',
+        color: AppTheme.red,
+      ),
+      const _Fact(
+        icon: Icons.grid_view_rounded,
+        label: '4 alternativas',
+        color: AppTheme.purple,
+      ),
+    ],
+  );
+}
+
+class _Fact extends StatelessWidget {
+  const _Fact({required this.icon, required this.label, required this.color});
+
+  final IconData icon;
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Icon(icon, size: 16, color: color),
+      const SizedBox(width: 5),
+      Text(
+        label,
+        style: TextStyle(
+          color: context.textSecondary,
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    ],
+  );
+}
+
+class _TrainingSelector extends StatelessWidget {
+  const _TrainingSelector({
+    required this.practice,
+    required this.accent,
+    required this.onChanged,
+  });
+
+  final bool practice;
+  final Color accent;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      GlassContainer(
+        blur: 0,
+        opacity: context.isDarkTheme ? 0.42 : 0.52,
+        borderRadius: 18,
+        padding: const EdgeInsets.all(4),
+        shadows: const [],
+        child: Row(
+          children: [
+            Expanded(
+              child: _TrainingOption(
+                selected: !practice,
+                icon: Icons.timer_rounded,
+                label: 'Desafio',
+                accent: accent,
+                onTap: () => onChanged(false),
+              ),
+            ),
+            Expanded(
+              child: _TrainingOption(
+                selected: practice,
+                icon: Icons.self_improvement_rounded,
+                label: 'Treino livre',
+                accent: accent,
+                onTap: () => onChanged(true),
+              ),
+            ),
+          ],
+        ),
+      ),
+      const SizedBox(height: 10),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: Text(
+          practice
+              ? 'Sem cronômetro · não salva recorde'
+              : '15 s por questão · salva recorde',
+          style: Theme.of(
+            context,
+          ).textTheme.bodySmall?.copyWith(color: context.textSecondary),
+        ),
+      ),
+    ],
+  );
+}
+
+class _TrainingOption extends StatelessWidget {
+  const _TrainingOption({
     required this.selected,
     required this.icon,
-    required this.title,
-    required this.detail,
+    required this.label,
     required this.accent,
     required this.onTap,
   });
 
   final bool selected;
   final IconData icon;
-  final String title;
-  final String detail;
+  final String label;
   final Color accent;
   final VoidCallback onTap;
 
@@ -559,61 +554,47 @@ class _TrainingChoice extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     button: true,
     selected: selected,
-    child: GlassContainer(
-      blur: 0,
-      opacity: selected ? 0.08 : 0.56,
-      color: selected ? accent : context.cardSurface,
-      borderColor: selected ? accent.withAlpha(120) : context.hairline,
-      borderWidth: selected ? 1.5 : 1,
-      borderRadius: 20,
-      onTap: onTap,
-      padding: const EdgeInsets.all(15),
-      shadows: const [],
-      child: Row(
-        children: [
-          Container(
-            width: 42,
-            height: 42,
-            decoration: BoxDecoration(
-              color: accent.withAlpha(selected ? 28 : 15),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Icon(icon, color: accent, size: 21),
+    label: label,
+    excludeSemantics: true,
+    child: Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: context.reduceMotion
+              ? Duration.zero
+              : const Duration(milliseconds: 180),
+          constraints: const BoxConstraints(minHeight: 48),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+          decoration: BoxDecoration(
+            color: selected ? accent.withAlpha(28) : Colors.transparent,
+            borderRadius: BorderRadius.circular(14),
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                icon,
+                size: 19,
+                color: selected ? accent : context.textSecondary,
+              ),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: context.textPrimary,
-                    fontSize: 14,
+                    color: selected ? accent : context.textSecondary,
+                    fontSize: 13,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  detail,
-                  style: TextStyle(
-                    color: context.textSecondary,
-                    fontSize: 11,
-                    height: 1.35,
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
-          const SizedBox(width: 8),
-          Icon(
-            selected
-                ? Icons.check_circle_rounded
-                : Icons.radio_button_unchecked_rounded,
-            color: selected ? accent : context.textSecondary.withAlpha(110),
-            size: 23,
-          ),
-        ],
+        ),
       ),
     ),
   );

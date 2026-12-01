@@ -31,7 +31,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Adição'));
     await tester.pumpAndSettle();
-    expect(find.text('Desafio cronometrado'), findsOneWidget);
+    expect(find.text('Desafio'), findsOneWidget);
 
     await tester.ensureVisible(find.text('Treino livre'));
     await tester.pumpAndSettle();

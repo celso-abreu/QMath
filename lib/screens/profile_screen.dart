@@ -6,6 +6,7 @@ import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
 import '../widgets/app_background.dart';
 import '../widgets/app_controls.dart';
+import '../widgets/app_grouped_list.dart';
 import '../widgets/glass_container.dart';
 import '../widgets/stat_card.dart';
 
@@ -133,31 +134,25 @@ class ProfileScreen extends StatelessWidget {
                       const SizedBox(height: 34),
                       const AppSectionHeader(title: 'Recordes por arena'),
                       const SizedBox(height: 15),
-                      GridView.builder(
-                        itemCount: GameMode.values.length,
-                        shrinkWrap: true,
-                        primary: false,
-                        physics: const NeverScrollableScrollPhysics(),
-                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: constraints.maxWidth >= 680 ? 2 : 1,
-                          crossAxisSpacing: 12,
-                          mainAxisSpacing: 10,
-                          mainAxisExtent: 82,
-                        ),
-                        itemBuilder: (context, index) {
-                          final mode = GameMode.values[index];
-                          return _RecordCard(
+                      AppGroupedList(
+                        children: GameMode.values.map((mode) {
+                          return _RecordRow(
                             mode: mode,
                             correct: progress.bestCorrect[mode.key] ?? 0,
                             score: progress.bestScore[mode.key] ?? 0,
                           );
-                        },
+                        }).toList(growable: false),
                       ),
                       const SizedBox(height: 34),
                       const AppSectionHeader(title: 'Conquistas'),
                       const SizedBox(height: 15),
-                      ...achievements.map(
-                        (achievement) => _AchievementCard(data: achievement),
+                      AppGroupedList(
+                        children: achievements
+                            .map(
+                              (achievement) =>
+                                  _AchievementRow(data: achievement),
+                            )
+                            .toList(growable: false),
                       ),
                       const SizedBox(height: 24),
                       const AppSectionHeader(title: 'Partidas recentes'),
@@ -165,8 +160,11 @@ class ProfileScreen extends StatelessWidget {
                       if (progress.history.isEmpty)
                         const _EmptyHistory()
                       else
-                        ...progress.history.take(10).map(
-                          (record) => _HistoryCard(record: record),
+                        AppGroupedList(
+                          children: progress.history
+                              .take(10)
+                              .map((record) => _HistoryRow(record: record))
+                              .toList(growable: false),
                         ),
                       const SizedBox(height: 22),
                       const _PrivacyNote(),
@@ -271,8 +269,8 @@ class _JourneyCard extends StatelessWidget {
   }
 }
 
-class _RecordCard extends StatelessWidget {
-  const _RecordCard({
+class _RecordRow extends StatelessWidget {
+  const _RecordRow({
     required this.mode,
     required this.correct,
     required this.score,
@@ -283,69 +281,28 @@ class _RecordCard extends StatelessWidget {
   final int score;
 
   @override
-  Widget build(BuildContext context) => GlassContainer(
-    blur: 0,
-    opacity: context.isDarkTheme ? 0.68 : 0.78,
-    borderRadius: 20,
-    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-    shadows: const [],
-    child: Row(
+  Widget build(BuildContext context) => AppListRow(
+    icon: mode.icon,
+    iconColor: mode.accent,
+    title: mode.title,
+    subtitle: score > 0 ? '${formatNumber(score)} pontos' : 'Ainda sem recorde',
+    trailing: Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        Container(
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(
-            color: mode.accent.withAlpha(24),
-            borderRadius: BorderRadius.circular(14),
-          ),
-          child: Icon(mode.icon, color: mode.accent, size: 21),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                mode.title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: context.textPrimary,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                score > 0 ? '${formatNumber(score)} pontos' : 'Ainda sem recorde',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: context.textSecondary, fontSize: 11),
-              ),
-            ],
+        Text(
+          '$correct',
+          style: TextStyle(
+            color: correct > 0 ? mode.accent : context.textSecondary,
+            fontSize: 20,
+            height: 1,
+            fontWeight: FontWeight.w700,
           ),
         ),
-        const SizedBox(width: 8),
-        Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Text(
-              '$correct',
-              style: TextStyle(
-                color: correct > 0 ? mode.accent : context.textSecondary,
-                fontSize: 22,
-                height: 1,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              'acertos',
-              style: TextStyle(color: context.textSecondary, fontSize: 10),
-            ),
-          ],
+        const SizedBox(height: 4),
+        Text(
+          'acertos',
+          style: TextStyle(color: context.textSecondary, fontSize: 10),
         ),
       ],
     ),
@@ -366,111 +323,39 @@ class _AchievementData {
   final bool unlocked;
 }
 
-class _AchievementCard extends StatelessWidget {
-  const _AchievementCard({required this.data});
+class _AchievementRow extends StatelessWidget {
+  const _AchievementRow({required this.data});
 
   final _AchievementData data;
 
   @override
-  Widget build(BuildContext context) {
-    final tint = data.unlocked ? AppTheme.primary : context.textSecondary;
-    return GlassContainer(
-      blur: 0,
-      opacity: data.unlocked ? 0.78 : 0.48,
-      margin: const EdgeInsets.only(bottom: 10),
-      borderRadius: 20,
-      borderColor: data.unlocked
-          ? AppTheme.primary.withAlpha(30)
-          : context.hairline,
-      padding: const EdgeInsets.all(14),
-      shadows: const [],
-      child: Row(
-        children: [
-          Container(
-            width: 46,
-            height: 46,
-            decoration: BoxDecoration(
-              gradient: data.unlocked
-                  ? const LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [Color(0xFF39A0FF), AppTheme.primary],
-                    )
-                  : null,
-              color: data.unlocked ? null : context.textSecondary.withAlpha(16),
-              borderRadius: BorderRadius.circular(15),
-            ),
-            child: Icon(
-              data.unlocked ? data.icon : Icons.lock_outline_rounded,
-              color: data.unlocked ? Colors.white : tint,
-              size: 22,
-            ),
-          ),
-          const SizedBox(width: 13),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  data.title,
-                  style: TextStyle(
-                    color: data.unlocked
-                        ? context.textPrimary
-                        : context.textSecondary,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  data.description,
-                  style: TextStyle(
-                    color: context.textSecondary,
-                    fontSize: 11,
-                    height: 1.35,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          if (data.unlocked) ...[
-            const SizedBox(width: 8),
-            const Icon(
-              Icons.check_circle_rounded,
-              color: AppTheme.green,
-              size: 21,
-            ),
-          ],
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => AppListRow(
+    icon: data.unlocked ? data.icon : Icons.lock_outline_rounded,
+    title: data.title,
+    subtitle: data.description,
+    muted: !data.unlocked,
+    trailing: data.unlocked
+        ? const Icon(
+            Icons.check_circle_rounded,
+            color: AppTheme.green,
+            size: 21,
+          )
+        : null,
+  );
 }
 
 class _EmptyHistory extends StatelessWidget {
   const _EmptyHistory();
 
   @override
-  Widget build(BuildContext context) => GlassContainer(
-    blur: 0,
-    opacity: context.isDarkTheme ? 0.58 : 0.68,
-    borderRadius: 22,
-    padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 28),
-    shadows: const [],
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 20),
     child: Column(
       children: [
-        Container(
-          width: 54,
-          height: 54,
-          decoration: BoxDecoration(
-            color: AppTheme.primary.withAlpha(20),
-            borderRadius: BorderRadius.circular(18),
-          ),
-          child: const Icon(
-            Icons.history_rounded,
-            color: AppTheme.primary,
-            size: 27,
-          ),
+        const Icon(
+          Icons.history_rounded,
+          color: AppTheme.primary,
+          size: 30,
         ),
         const SizedBox(height: 14),
         Text(
@@ -490,8 +375,8 @@ class _EmptyHistory extends StatelessWidget {
   );
 }
 
-class _HistoryCard extends StatelessWidget {
-  const _HistoryCard({required this.record});
+class _HistoryRow extends StatelessWidget {
+  const _HistoryRow({required this.record});
 
   final GameRecord record;
 
@@ -501,66 +386,26 @@ class _HistoryCard extends StatelessWidget {
       (item) => item.key == record.modeKey,
       orElse: () => GameMode.brutal,
     );
-    return GlassContainer(
-      blur: 0,
-      opacity: context.isDarkTheme ? 0.64 : 0.74,
-      margin: const EdgeInsets.only(bottom: 10),
-      borderRadius: 20,
-      padding: const EdgeInsets.all(14),
-      shadows: const [],
-      child: Row(
+    return AppListRow(
+      icon: mode.icon,
+      iconColor: mode.accent,
+      title: mode.title,
+      subtitle:
+          '${record.correct} acertos · nível ${record.level}\n${formatShortDate(record.finishedAt)}',
+      trailing: Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          Container(
-            width: 42,
-            height: 42,
-            decoration: BoxDecoration(
-              color: mode.accent.withAlpha(22),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Icon(mode.icon, color: mode.accent, size: 20),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  mode.title,
-                  style: TextStyle(
-                    color: context.textPrimary,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  '${record.correct} acertos · nível ${record.level}\n${formatShortDate(record.finishedAt)}',
-                  style: TextStyle(
-                    color: context.textSecondary,
-                    fontSize: 11,
-                    height: 1.35,
-                  ),
-                ),
-              ],
+          Text(
+            formatNumber(record.score),
+            style: const TextStyle(
+              color: AppTheme.primary,
+              fontSize: 17,
+              fontWeight: FontWeight.w700,
             ),
           ),
-          const SizedBox(width: 8),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                formatNumber(record.score),
-                style: const TextStyle(
-                  color: AppTheme.primary,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              Text(
-                'pontos',
-                style: TextStyle(color: context.textSecondary, fontSize: 10),
-              ),
-            ],
+          Text(
+            'pontos',
+            style: TextStyle(color: context.textSecondary, fontSize: 10),
           ),
         ],
       ),
@@ -572,12 +417,8 @@ class _PrivacyNote extends StatelessWidget {
   const _PrivacyNote();
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(16),
-    decoration: BoxDecoration(
-      color: context.textSecondary.withAlpha(12),
-      borderRadius: BorderRadius.circular(18),
-    ),
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

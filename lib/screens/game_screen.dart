@@ -562,11 +562,8 @@ class _GameHud extends StatelessWidget {
   final bool isPractice;
 
   @override
-  Widget build(BuildContext context) => GlassContainer(
-    blur: 12,
-    opacity: context.isDarkTheme ? 0.62 : 0.68,
-    borderRadius: 22,
-    padding: const EdgeInsets.fromLTRB(10, 13, 10, 12),
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
     child: Column(
       children: [
         Row(
@@ -720,6 +717,39 @@ class _HudDivider extends StatelessWidget {
   );
 }
 
+class _QuestionMeta extends StatelessWidget {
+  const _QuestionMeta({
+    required this.label,
+    required this.icon,
+    required this.color,
+  });
+
+  final String label;
+  final IconData icon;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Icon(icon, size: 16, color: color),
+      const SizedBox(width: 5),
+      Flexible(
+        child: Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            color: color,
+            fontSize: 11,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
 class _QuestionCard extends StatelessWidget {
   const _QuestionCard({
     super.key,
@@ -762,7 +792,7 @@ class _QuestionCard extends StatelessWidget {
               Expanded(
                 child: Align(
                   alignment: Alignment.centerLeft,
-                  child: AppPill(
+                  child: _QuestionMeta(
                     label: question.phase,
                     icon: Icons.auto_awesome_rounded,
                     color: AppTheme.purple,
@@ -770,7 +800,7 @@ class _QuestionCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              AppPill(
+              _QuestionMeta(
                 label: timerLabel,
                 icon: isPractice
                     ? Icons.all_inclusive_rounded
@@ -915,20 +945,17 @@ class _AnswerCard extends StatelessWidget {
                 Positioned(
                   top: 0,
                   left: 0,
-                  child: Container(
+                  child: SizedBox(
                     width: 25,
                     height: 25,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: foreground.withAlpha(16),
-                      borderRadius: BorderRadius.circular(9),
-                    ),
-                    child: Text(
-                      letter,
-                      style: TextStyle(
-                        color: context.textSecondary,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
+                    child: Center(
+                      child: Text(
+                        letter,
+                        style: TextStyle(
+                          color: context.textSecondary,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                   ),

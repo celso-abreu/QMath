@@ -6,7 +6,6 @@ import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
 import '../widgets/app_background.dart';
 import '../widgets/app_controls.dart';
-import '../widgets/glass_container.dart';
 import '../widgets/stat_card.dart';
 
 class ResultScreen extends StatelessWidget {
@@ -66,11 +65,8 @@ class ResultScreen extends StatelessWidget {
                           ),
                           const SizedBox(height: 18),
                           AppReveal(
-                            child: GlassContainer(
-                              blur: 18,
-                              opacity: context.isDarkTheme ? 0.72 : 0.80,
-                              borderRadius: 30,
-                              padding: const EdgeInsets.fromLTRB(22, 28, 22, 24),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 8),
                               child: Column(
                                 children: [
                                   _ResultEmblem(isNewRecord: isNewRecord),
@@ -95,53 +91,27 @@ class ResultScreen extends StatelessWidget {
                                     style: Theme.of(context).textTheme.bodyMedium
                                         ?.copyWith(color: context.textSecondary),
                                   ),
-                                  const SizedBox(height: 24),
-                                  Container(
-                                    width: double.infinity,
-                                    padding: const EdgeInsets.symmetric(vertical: 18),
-                                    decoration: BoxDecoration(
-                                      gradient: LinearGradient(
-                                        begin: Alignment.topLeft,
-                                        end: Alignment.bottomRight,
-                                        colors: [
-                                          AppTheme.primary.withAlpha(
-                                            context.isDarkTheme ? 38 : 18,
-                                          ),
-                                          AppTheme.purple.withAlpha(
-                                            context.isDarkTheme ? 30 : 12,
-                                          ),
-                                        ],
-                                      ),
-                                      borderRadius: BorderRadius.circular(22),
-                                      border: Border.all(
-                                        color: AppTheme.primary.withAlpha(24),
-                                      ),
+                                  const SizedBox(height: 22),
+                                  Text(
+                                    'PONTUAÇÃO',
+                                    style: TextStyle(
+                                      color: context.textSecondary,
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: 1.1,
                                     ),
-                                    child: Column(
-                                      children: [
-                                        Text(
-                                          'PONTUAÇÃO',
-                                          style: TextStyle(
-                                            color: context.textSecondary,
-                                            fontSize: 10,
-                                            fontWeight: FontWeight.w700,
-                                            letterSpacing: 1.1,
-                                          ),
-                                        ),
-                                        const SizedBox(height: 7),
-                                        Text(
-                                          result.isPractice
-                                              ? '—'
-                                              : formatNumber(result.score),
-                                          style: const TextStyle(
-                                            color: AppTheme.primary,
-                                            fontSize: 44,
-                                            height: 1,
-                                            fontWeight: FontWeight.w700,
-                                            letterSpacing: -1.4,
-                                          ),
-                                        ),
-                                      ],
+                                  ),
+                                  const SizedBox(height: 7),
+                                  Text(
+                                    result.isPractice
+                                        ? '—'
+                                        : formatNumber(result.score),
+                                    style: const TextStyle(
+                                      color: AppTheme.primary,
+                                      fontSize: 48,
+                                      height: 1,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: -1.4,
                                     ),
                                   ),
                                 ],
@@ -188,12 +158,11 @@ class ResultScreen extends StatelessWidget {
                           const SizedBox(height: 14),
                           AppReveal(
                             delay: 120,
-                            child: GlassContainer(
-                              blur: 0,
-                              opacity: context.isDarkTheme ? 0.66 : 0.76,
-                              borderRadius: 20,
-                              padding: const EdgeInsets.all(17),
-                              shadows: const [],
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 6,
+                              ),
                               child: Column(
                                 children: [
                                   Row(
@@ -358,13 +327,8 @@ class _ResultNotice extends StatelessWidget {
   final Color color;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(15),
-    decoration: BoxDecoration(
-      color: color.withAlpha(context.isDarkTheme ? 24 : 14),
-      borderRadius: BorderRadius.circular(18),
-      border: Border.all(color: color.withAlpha(34)),
-    ),
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
