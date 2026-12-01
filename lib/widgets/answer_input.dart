@@ -85,7 +85,7 @@ class _AnswerInputOption extends StatelessWidget {
         child: InkWell(
           onTap: enabled ? () => onChanged!(mode) : null,
           child: AnimatedContainer(
-            duration: context.motion(AppTheme.motionMedium),
+            duration: context.motion(const Duration(milliseconds: 180)),
             color: selected
                 ? AppTheme.primary.withAlpha(context.isDarkTheme ? 48 : 22)
                 : Colors.transparent,
@@ -160,9 +160,9 @@ class KeyboardAnswer extends StatelessWidget {
           autocorrect: false,
           enableSuggestions: false,
           textAlign: TextAlign.center,
-        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-          color: context.textPrimary,
-          fontSize: 24,
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+            color: context.textPrimary,
+            fontSize: 24,
             fontWeight: FontWeight.w700,
           ),
           inputFormatters: [
