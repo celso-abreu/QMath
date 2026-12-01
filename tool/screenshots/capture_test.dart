@@ -28,10 +28,6 @@ const _captureKey = ValueKey<String>('visual-capture-root');
 Future<void> main() async {
   TestWidgetsFlutterBinding.ensureInitialized();
   await LiquidGlassWidgets.initialize(enablePerformanceMonitor: false);
-  addTearDown(_reviewAuth.dispose);
-  addTearDown(_reviewRepository.dispose);
-  addTearDown(_signedInAuth.dispose);
-  addTearDown(_signedInRepository.dispose);
   await _loadReviewFont('Roboto', 'tool/screenshots/fonts/Roboto.ttf');
   await _loadReviewFont(
     'MaterialIcons',
@@ -40,6 +36,13 @@ Future<void> main() async {
   Directory('tool/screenshots/goldens').createSync(recursive: true);
 
   group('QMath visual review', () {
+    tearDownAll(() async {
+      await _reviewAuth.dispose();
+      await _signedInAuth.dispose();
+      await _reviewRepository.dispose();
+      await _signedInRepository.dispose();
+    });
+
     testWidgets('home and mode selection in light theme', (tester) async {
       _setSurface(tester);
       await tester.pumpWidget(_app(MainShell(
