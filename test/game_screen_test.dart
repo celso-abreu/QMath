@@ -168,9 +168,7 @@ Future<void> main() async {
     await tester.enterText(find.byType(TextField), typedAnswer);
     await tester.tap(find.text('Alternativas'));
     await tester.pump(const Duration(milliseconds: 100));
-    // The outgoing keyboard remains during the 180 ms switch fade.
-    expect(find.byType(TextField), findsOneWidget);
-    await tester.pump(const Duration(milliseconds: 150));
+    // Switching input methods updates immediately; question changes still fade.
     expect(find.byType(TextField), findsNothing);
     await tester.tap(find.text('Teclado'));
     await tester.pump(const Duration(milliseconds: 100));

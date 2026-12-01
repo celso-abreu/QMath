@@ -524,7 +524,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                             switchOutCurve: Curves.easeInCubic,
                             child: _inputMode == AnswerInputMode.alternatives
                                 ? _AnswerGrid(
-                                    key: ValueKey('answers-$_questions'),
+                                    key: ValueKey('answer-panel-$_questions'),
                                     question: question,
                                     columns: constraints.maxWidth >= 650
                                         ? 4
@@ -535,7 +535,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                                     onAnswer: _answer,
                                   )
                                 : KeyboardAnswer(
-                                    key: ValueKey('keyboard-$_questions'),
+                                    key: ValueKey('answer-panel-$_questions'),
                                     controller: _typedAnswerController,
                                     focusNode: _typedAnswerFocusNode,
                                     decimal: question.hasDecimal,
