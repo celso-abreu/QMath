@@ -41,7 +41,7 @@ Future<void> main() async {
       expect(bar.groupBackdrop, isTrue);
       expect(bar.maskingQuality, MaskingQuality.high);
 
-      await tester.tap(find.text('Progresso'));
+      await tester.tap(find.text('Progresso').last);
       await tester.pump(const Duration(milliseconds: 400));
 
       final updatedBar = tester.widget<GlassTabBar>(

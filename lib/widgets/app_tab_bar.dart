@@ -51,6 +51,7 @@ class AppTabBar extends StatelessWidget {
       iconLabelSpacing: 2,
       iconSize: 21,
       labelFontSize: 11,
+      textStyle: Theme.of(context).textTheme.labelSmall?.copyWith(height: 1.1),
       indicatorBorderRadius: 25,
       indicatorColor: AppTheme.primary.withAlpha(isDark ? 42 : 28),
       selectedIconColor: selectedColor,
