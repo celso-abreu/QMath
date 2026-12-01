@@ -54,9 +54,7 @@ class _AuthScreenState extends State<AuthScreen> {
   void _handleAccountChanged() {
     if (!_emailSent || _completing || !widget.auth.isSignedIn) return;
     _completing = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) Navigator.of(context).pop(true);
-    });
+    if (mounted) Navigator.of(context).pop(true);
   }
 
   Future<void> _sendLink() async {
