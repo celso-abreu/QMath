@@ -159,17 +159,13 @@ class _AuthScreenState extends State<AuthScreen> {
                     keyboardDismissBehavior:
                         ScrollViewKeyboardDismissBehavior.onDrag,
                     padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
-                    child: AnimatedSize(
-                      duration: context.motion(const Duration(milliseconds: 180)),
-                      curve: Curves.easeOutCubic,
-                      child: AnimatedSwitcher(
-                        duration: context.motion(const Duration(milliseconds: 220)),
-                        switchInCurve: Curves.easeOutCubic,
-                        switchOutCurve: Curves.easeInCubic,
-                        child: KeyedSubtree(
-                          key: ValueKey(_codeSent),
-                          child: _codeSent ? _buildCodeStep() : _buildEmailStep(),
-                        ),
+                    child: AnimatedSwitcher(
+                      duration: context.motion(const Duration(milliseconds: 220)),
+                      switchInCurve: Curves.easeOutCubic,
+                      switchOutCurve: Curves.easeInCubic,
+                      child: KeyedSubtree(
+                        key: ValueKey(_codeSent),
+                        child: _codeSent ? _buildCodeStep() : _buildEmailStep(),
                       ),
                     ),
                   ),

@@ -121,7 +121,13 @@ Future<void> main() async {
     final auth = AuthService(repository);
     addTearDown(auth.dispose);
     addTearDown(repository.dispose);
-    await _pumpAuth(tester, auth, textScale: 1.25, dark: true);
+    await _pumpAuth(
+      tester,
+      auth,
+      textScale: 1.25,
+      dark: true,
+      reduceMotion: true,
+    );
     expect(tester.takeException(), isNull);
 
     await _sendCode(tester);
@@ -137,6 +143,7 @@ Future<void> _pumpAuth(
   AuthService auth, {
   double textScale = 1,
   bool dark = false,
+  bool reduceMotion = false,
 }) async {
   await tester.pumpWidget(
     LiquidGlassWidgets.wrap(
@@ -148,6 +155,7 @@ Future<void> _pumpAuth(
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context).copyWith(
             textScaler: TextScaler.linear(textScale),
+            disableAnimations: reduceMotion,
           ),
           child: child ?? const SizedBox.shrink(),
         ),
