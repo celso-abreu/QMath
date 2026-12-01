@@ -278,9 +278,9 @@ Future<void> main() async {
         find.byKey(const Key('auth-email-field')),
         'jogador@qmath.app',
       );
-      await tester.tap(find.text('Enviar código'));
+      await tester.tap(find.text('Enviar link de acesso'));
       await tester.pumpAndSettle();
-      await _capture(tester, '30-auth-code-light');
+      await _capture(tester, '30-auth-confirmation-light');
       await _disposeTree(tester);
 
       await tester.pumpWidget(

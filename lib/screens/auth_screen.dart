@@ -1,9 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../config/supabase_config.dart';
 import '../services/auth_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_background.dart';
@@ -20,28 +18,48 @@ class AuthScreen extends StatefulWidget {
 
 class _AuthScreenState extends State<AuthScreen> {
   final _emailController = TextEditingController();
-  final _codeController = TextEditingController();
   final _emailFocus = FocusNode();
-  final _codeFocus = FocusNode();
   Timer? _resendTimer;
-  bool _codeSent = false;
+  bool _emailSent = false;
   bool _busy = false;
+  bool _completing = false;
   int _resendSeconds = 0;
   String? _error;
 
   String get _email => AuthService.normalizeEmail(_emailController.text);
 
   @override
+  void initState() {
+    super.initState();
+    widget.auth.addListener(_handleAccountChanged);
+  }
+
+  @override
+  void didUpdateWidget(covariant AuthScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.auth == widget.auth) return;
+    oldWidget.auth.removeListener(_handleAccountChanged);
+    widget.auth.addListener(_handleAccountChanged);
+  }
+
+  @override
   void dispose() {
+    widget.auth.removeListener(_handleAccountChanged);
     _resendTimer?.cancel();
     _emailController.dispose();
-    _codeController.dispose();
     _emailFocus.dispose();
-    _codeFocus.dispose();
     super.dispose();
   }
 
-  Future<void> _sendCode({bool resend = false}) async {
+  void _handleAccountChanged() {
+    if (!_emailSent || _completing || !widget.auth.isSignedIn) return;
+    _completing = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) Navigator.of(context).pop(true);
+    });
+  }
+
+  Future<void> _sendLink() async {
     if (_busy) return;
     if (!AuthService.isValidEmail(_email)) {
       setState(() => _error = 'Digite um e-mail válido para continuar.');
@@ -55,55 +73,20 @@ class _AuthScreenState extends State<AuthScreen> {
       _error = null;
     });
     try {
-      await widget.auth.sendCode(_email);
+      await widget.auth.sendLink(_email);
       if (!mounted) return;
-      if (resend) _codeController.clear();
       setState(() {
         _busy = false;
-        _codeSent = true;
+        _emailSent = true;
       });
       _startResendCooldown();
-      if (!resend) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) _codeFocus.requestFocus();
-        });
-      }
+      _handleAccountChanged();
     } on AuthFailure catch (error) {
       if (!mounted) return;
       setState(() {
         _busy = false;
         _error = error.message;
       });
-    }
-  }
-
-  Future<void> _verifyCode() async {
-    if (_busy) return;
-    final code = _codeController.text;
-    if (code.length != SupabaseConfig.otpLength) {
-      setState(
-        () => _error =
-            'Digite os ${SupabaseConfig.otpLength} números enviados por e-mail.',
-      );
-      _codeFocus.requestFocus();
-      return;
-    }
-
-    FocusScope.of(context).unfocus();
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      await widget.auth.verifyCode(_email, code);
-      if (mounted) Navigator.of(context).pop(true);
-    } on AuthFailure catch (error) {
-      if (!mounted) return;
-      setState(() {
-        _busy = false;
-        _error = error.message;
-      });
-      _codeFocus.requestFocus();
     }
   }
 
@@ -123,10 +106,9 @@ class _AuthScreenState extends State<AuthScreen> {
     if (_busy) return;
     _resendTimer?.cancel();
     setState(() {
-      _codeSent = false;
+      _emailSent = false;
       _resendSeconds = 0;
       _error = null;
-      _codeController.clear();
     });
     _emailFocus.requestFocus();
   }
@@ -164,8 +146,10 @@ class _AuthScreenState extends State<AuthScreen> {
                       switchInCurve: Curves.easeOutCubic,
                       switchOutCurve: Curves.easeInCubic,
                       child: KeyedSubtree(
-                        key: ValueKey(_codeSent),
-                        child: _codeSent ? _buildCodeStep() : _buildEmailStep(),
+                        key: ValueKey(_emailSent),
+                        child: _emailSent
+                            ? _buildConfirmationStep()
+                            : _buildEmailStep(),
                       ),
                     ),
                   ),
@@ -196,7 +180,7 @@ class _AuthScreenState extends State<AuthScreen> {
       ),
       const SizedBox(height: 10),
       Text(
-        'Crie sua conta ou acesse uma existente usando somente seu e-mail. Sem senha.',
+        'Crie sua conta ou acesse uma existente usando somente seu e-mail. Sem senha ou código.',
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
           color: context.textSecondary,
@@ -215,7 +199,7 @@ class _AuthScreenState extends State<AuthScreen> {
         autofillHints: const [AutofillHints.email],
         autocorrect: false,
         enableSuggestions: false,
-        onSubmitted: (_) => _sendCode(),
+        onSubmitted: (_) => _sendLink(),
         style: TextStyle(color: context.textPrimary, fontSize: 16),
         decoration: _inputDecoration(
           label: 'E-mail',
@@ -229,9 +213,9 @@ class _AuthScreenState extends State<AuthScreen> {
       ],
       const SizedBox(height: 22),
       AppButton(
-        label: _busy ? 'Enviando código…' : 'Enviar código',
+        label: _busy ? 'Enviando link…' : 'Enviar link de acesso',
         icon: _busy ? null : Icons.arrow_forward_rounded,
-        onPressed: _busy ? null : _sendCode,
+        onPressed: _busy ? null : _sendLink,
       ),
       const SizedBox(height: 22),
       Row(
@@ -253,25 +237,25 @@ class _AuthScreenState extends State<AuthScreen> {
     ],
   );
 
-  Widget _buildCodeStep() => Column(
+  Widget _buildConfirmationStep() => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       const Align(
         child: AppIconBadge(
-          icon: Icons.password_rounded,
+          icon: Icons.mark_email_read_outlined,
           size: 66,
           color: AppTheme.purple,
         ),
       ),
       const SizedBox(height: 24),
       Text(
-        'Confira seu e-mail',
+        'Confirme pelo e-mail',
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.headlineMedium,
       ),
       const SizedBox(height: 10),
       Text(
-        'Abra o link ou digite o código de ${SupabaseConfig.otpLength} números enviado para',
+        'Enviamos um link de acesso para',
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
           color: context.textSecondary,
@@ -287,64 +271,61 @@ class _AuthScreenState extends State<AuthScreen> {
         style: Theme.of(context).textTheme.titleSmall,
       ),
       const SizedBox(height: 28),
-      Semantics(
-        label: 'Código de acesso de ${SupabaseConfig.otpLength} números',
-        textField: true,
-        child: TextField(
-          key: const Key('auth-code-field'),
-          controller: _codeController,
-          focusNode: _codeFocus,
-          enabled: !_busy,
-          keyboardType: TextInputType.number,
-          textInputAction: TextInputAction.done,
-          autofillHints: const [AutofillHints.oneTimeCode],
-          inputFormatters: [
-            FilteringTextInputFormatter.digitsOnly,
-            LengthLimitingTextInputFormatter(SupabaseConfig.otpLength),
+      Container(
+        padding: const EdgeInsets.all(17),
+        decoration: BoxDecoration(
+          color: AppTheme.primary.withAlpha(context.isDarkTheme ? 20 : 10),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: AppTheme.primary.withAlpha(32)),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Icon(
+              Icons.schedule_rounded,
+              color: AppTheme.primary,
+              size: 23,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Aguardando confirmação',
+                    style: Theme.of(context).textTheme.titleSmall,
+                  ),
+                  const SizedBox(height: 5),
+                  Text(
+                    'Toque no link do e-mail. Esta tela fechará automaticamente quando o acesso for confirmado.',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: context.textSecondary,
+                      height: 1.5,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ],
-          onChanged: (value) {
-            if (_error != null) setState(() => _error = null);
-            if (value.length == SupabaseConfig.otpLength) _verifyCode();
-          },
-          onSubmitted: (_) => _verifyCode(),
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            color: context.textPrimary,
-            fontSize: 28,
-            height: 1.3,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 8,
-          ),
-          decoration: _inputDecoration(
-            label: 'Código de acesso',
-            hint: '••••••••',
-          ).copyWith(
-            floatingLabelAlignment: FloatingLabelAlignment.center,
-            contentPadding: const EdgeInsets.fromLTRB(20, 23, 12, 18),
-          ),
         ),
       ),
       if (_error != null) ...[
         const SizedBox(height: 16),
         _ErrorNotice(message: _error!),
       ],
-      const SizedBox(height: 22),
-      AppButton(
-        label: _busy ? 'Confirmando…' : 'Confirmar e entrar',
-        icon: _busy ? null : Icons.check_rounded,
-        onPressed: _busy ? null : _verifyCode,
-      ),
-      const SizedBox(height: 12),
+      const SizedBox(height: 18),
       Wrap(
         alignment: WrapAlignment.center,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           TextButton(
-            onPressed: _busy || _resendSeconds > 0 ? null : () => _sendCode(resend: true),
+            onPressed: _busy || _resendSeconds > 0
+                ? null
+                : _sendLink,
             child: Text(
               _resendSeconds > 0
                   ? 'Reenviar em ${_resendSeconds}s'
-                  : 'Reenviar código',
+                  : 'Reenviar link',
             ),
           ),
           TextButton(
@@ -355,7 +336,7 @@ class _AuthScreenState extends State<AuthScreen> {
       ),
       const SizedBox(height: 8),
       Text(
-        'O código é de uso único e expira automaticamente. Confira também a caixa de spam.',
+        'O link é de uso único e expira automaticamente. Confira também a caixa de spam.',
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.bodySmall?.copyWith(
           color: context.textSecondary,

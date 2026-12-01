@@ -22,7 +22,7 @@ Ao revisar, observe principalmente:
 - consistência entre início, ranking, partida, resultado e progresso;
 - estados vazios e carregamento por skeleton, sem dados fictícios apresentados como reais;
 - comportamento em tela estreita e tablet;
-- entrada por e-mail, código de acesso e conta conectada, sem sugerir sincronização de progresso.
+- entrada por e-mail, espera pela confirmação do link e conta conectada, sem sugerir sincronização de progresso.
 
 O nome do arquivo identifica cada estado para facilitar comentários no Pull Request.
 
@@ -116,7 +116,7 @@ O nome do arquivo identifica cada estado para facilitar comentários no Pull Req
 | Tela | Arquivo |
 | --- | --- |
 | Entrada por e-mail | [29-auth-email-light.png](screenshots/29-auth-email-light.png) |
-| Código de acesso | [30-auth-code-light.png](screenshots/30-auth-code-light.png) |
+| Aguardando confirmação do link | [30-auth-confirmation-light.png](screenshots/30-auth-confirmation-light.png) |
 | Conta conectada | [31-profile-account-dark.png](screenshots/31-profile-account-dark.png) |
 | Acesso em celular estreito | [32-auth-email-narrow-dark.png](screenshots/32-auth-email-narrow-dark.png) |
 

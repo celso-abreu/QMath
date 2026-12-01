@@ -7,10 +7,8 @@ class FakeAuthRepository implements AuthRepository {
 
   final _controller = StreamController<AuthAccount?>.broadcast();
   final sentEmails = <String>[];
-  final verifiedCodes = <String>[];
   AuthAccount? _account;
   AuthFailure? sendError;
-  AuthFailure? verifyError;
   AuthFailure? signOutError;
   int signOutCalls = 0;
 
@@ -21,17 +19,13 @@ class FakeAuthRepository implements AuthRepository {
   Stream<AuthAccount?> get accountChanges => _controller.stream;
 
   @override
-  Future<void> sendCode(String email) async {
+  Future<void> sendLink(String email) async {
     sentEmails.add(email);
     final error = sendError;
     if (error != null) throw error;
   }
 
-  @override
-  Future<void> verifyCode(String email, String code) async {
-    verifiedCodes.add(code);
-    final error = verifyError;
-    if (error != null) throw error;
+  void completeSignIn([String email = 'jogador@qmath.app']) {
     _setAccount(AuthAccount(email: email));
   }
 

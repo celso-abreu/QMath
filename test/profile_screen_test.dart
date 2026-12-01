@@ -54,7 +54,7 @@ Future<void> main() async {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('conta entra por código e sai sem apagar o progresso', (
+  testWidgets('conta entra pelo link e sai sem apagar o progresso', (
     tester,
   ) async {
     final repository = FakeAuthRepository();
@@ -79,9 +79,10 @@ Future<void> main() async {
       find.byKey(const Key('auth-email-field')),
       'jogador@qmath.app',
     );
-    await tester.tap(find.text('Enviar código'));
+    await tester.tap(find.text('Enviar link de acesso'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(const Key('auth-code-field')), '12345678');
+    expect(find.text('Aguardando confirmação'), findsOneWidget);
+    repository.completeSignIn();
     await tester.pumpAndSettle();
 
     expect(find.text('jogador@qmath.app'), findsOneWidget);

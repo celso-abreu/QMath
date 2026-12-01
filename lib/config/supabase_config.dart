@@ -5,7 +5,4 @@
 abstract final class SupabaseConfig {
   static const url = 'https://snxuiuqbjiykllagyqjw.supabase.co';
   static const publishableKey = 'sb_publishable_f_BqX-iJ11CajPltl2ZaOw_kVzmv0Go';
-
-  // Keep in sync with Authentication → Sign In / Providers → Email in Supabase.
-  static const otpLength = 8;
 }

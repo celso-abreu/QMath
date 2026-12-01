@@ -1,8 +1,10 @@
-# Autenticação por e-mail — Supabase
+# Autenticação por link de e-mail — Supabase
 
-## O que está conectado
+## Fluxo escolhido
 
-O QMath usa um projeto Supabase novo e separado:
+O QMath usa **Magic Link**: a pessoa informa o e-mail, toca no link recebido e retorna ao app com a sessão conectada. Não há senha nem campo de código. Isso permite usar o template padrão do Supabase, sem configurar SMTP ou editar HTML para o primeiro teste.
+
+O projeto é novo e separado:
 
 - **Nome:** QMath
 - **Referência:** `snxuiuqbjiykllagyqjw`
@@ -10,88 +12,74 @@ O QMath usa um projeto Supabase novo e separado:
 - **Auth:** ativo e íntegro
 - **Cadastro por e-mail:** habilitado
 - **Confirmação de e-mail:** obrigatória (`mailer_autoconfirm = false`)
-- **Formato do OTP:** 8 números, conforme a configuração atual do projeto
 - **Redirect permitido:** `qmath://auth-callback`
 
-O fluxo fica em **Progresso → Conta → Entrar ou criar conta**. A conta é opcional: quem não entrar continua jogando normalmente.
+A entrada fica em **Progresso → Conta → Entrar ou criar conta**. A conta é opcional: quem não entrar continua jogando normalmente.
 
-1. O jogador informa o e-mail.
-2. `signInWithOtp` envia um acesso de uso único e cria o usuário quando necessário.
-3. O jogador abre o link do e-mail **ou** informa o código numérico.
-4. `verifyOTP(type: OtpType.email)` valida o código e cria a sessão.
-5. O SDK mantém e renova a sessão no aparelho; o Progresso mostra o e-mail conectado.
-6. **Sair** encerra a sessão sem apagar partidas, recordes ou ranking local.
+1. O jogador informa um e-mail válido.
+2. `signInWithOtp` envia um link de uso único e cria o usuário quando necessário.
+3. A tela mostra **Aguardando confirmação**, sem solicitar código.
+4. O jogador toca em **Sign in** no e-mail.
+5. O Supabase confirma o endereço e redireciona para `qmath://auth-callback`.
+6. O Android entrega o deep link ao QMath e o SDK processa a sessão.
+7. `AuthService` recebe a mudança de autenticação; a tela fecha automaticamente e o Progresso mostra o e-mail conectado.
+8. O SDK persiste e renova a sessão no aparelho. **Sair** encerra a sessão sem apagar partidas, recordes ou ranking local.
 
-O campo de código aceita apenas números, tem limite de 8 dígitos, usa o preenchimento de OTP do sistema e valida automaticamente quando completo. Há reenvio com espera de 60 segundos, alteração de e-mail e mensagens para entradas inválidas, código incorreto/expirado, excesso de tentativas e falha de conexão.
+Se o link expirar ou o e-mail não chegar, o jogador pode aguardar o intervalo de 60 segundos e tocar em **Reenviar link**, ou usar **Alterar e-mail**. Os limites de envio do servidor continuam ativos independentemente desse intervalo visual.
+
+## Configuração Android
+
+`AndroidManifest.xml` possui um intent filter `VIEW`, `DEFAULT` e `BROWSABLE` para:
+
+```text
+qmath://auth-callback
+```
+
+O mesmo endereço está em `emailRedirectTo`, no `site_url` e na lista de redirects permitidos do Supabase. O app precisa estar instalado no aparelho em que o link será aberto. Em um teste com o app já aberto, a sessão confirmada fecha a tela de espera; se o processo tiver sido encerrado, a sessão restaurada aparece na área Conta.
 
 ## Chaves e segurança
 
-`lib/config/supabase_config.dart` contém somente a URL e a chave **`publishable`**. Elas identificam o cliente e são projetadas para serem incluídas no APK, assim como ocorre em outros apps Supabase. Elas não concedem privilégios administrativos.
+`lib/config/supabase_config.dart` contém somente a URL e a chave **`publishable`**. Elas identificam o cliente e são projetadas para serem incluídas no APK. Não concedem privilégios administrativos.
 
 Nunca coloque no Flutter, no GitHub ou em capturas:
 
 - chaves `service_role` ou `sb_secret`;
 - senha do banco;
-- tokens de sessão ou códigos recebidos por usuários.
+- tokens de sessão ou links de acesso recebidos por usuários.
+
+Os links são de uso único e expiram automaticamente. Não habilite confirmação automática para dispensar a verificação do e-mail.
 
 Não há tabelas de progresso nem operações de banco no app. O Supabase recebe apenas os dados necessários à autenticação, como e-mail, ID de usuário e sessão. **Progresso, histórico e ranking continuam exclusivamente locais.** Ainda não há sincronização entre aparelhos nem ranking online.
 
-## Etapa necessária no painel: mostrar o código no e-mail
+## SMTP e template são opcionais nesta etapa
 
-O conector usado na configuração permite ativar e-mail, cadastro, redirects e políticas de sessão, mas **não permite alterar assunto ou templates**. Por isso, este passo precisa ser feito no Dashboard:
+O remetente e o template padrão do Supabase são suficientes para o fluxo de Magic Link em desenvolvimento e primeiros testes. **Não é necessário configurar SMTP nem editar o template para usar o link.**
 
-1. Abra o projeto **QMath** no Supabase.
-2. Acesse **Authentication → Emails → Templates → Magic Link** (em algumas versões do painel, **Authentication → Sign In / Providers → Email**).
-3. Use o assunto e o conteúdo abaixo e salve.
+Antes de uma distribuição pública, ainda é recomendável:
 
-**Assunto:**
+- configurar SMTP próprio em **Project Settings → Authentication → SMTP Settings**;
+- verificar domínio, SPF, DKIM e DMARC;
+- personalizar remetente e template, se desejado;
+- testar entrega e spam com Gmail, Outlook e outro provedor;
+- manter rate limits ativos e avaliar CAPTCHA em caso de abuso;
+- publicar política de privacidade e oferecer exclusão de conta.
 
-```text
-QMath: {{ .Token }} é seu código de acesso
-```
+A ausência de SMTP próprio pode limitar volume e confiabilidade de entrega; isso não altera o funcionamento do deep link, mas precisa ser considerado antes da produção.
 
-**Conteúdo HTML:**
+## Verificação manual obrigatória
 
-```html
-<div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;padding:32px 24px;color:#1d1d1f">
-  <p style="font-size:14px;font-weight:700;letter-spacing:1px;color:#007aff">QMATH</p>
-  <h1 style="font-size:26px">Seu acesso ao QMath</h1>
-  <p style="font-size:16px;line-height:1.6">Digite este código no app para entrar ou criar sua conta:</p>
-  <p style="margin:28px 0;font-size:36px;font-weight:700;letter-spacing:9px;text-align:center;color:#0062cc">{{ .Token }}</p>
-  <p style="font-size:14px;line-height:1.6">O código é de uso único e expira automaticamente.</p>
-  <p style="margin:24px 0"><a href="{{ .ConfirmationURL }}" style="color:#0062cc">Ou toque aqui para abrir o QMath</a></p>
-  <p style="font-size:13px;line-height:1.6;color:#6e6e73">Se você não solicitou este acesso, ignore este e-mail.</p>
-</div>
-```
+Os testes automatizados usam um repositório falso e **não enviam e-mails nem criam usuários reais**. Eles verificam validação, envio, espera, retorno automático após uma sessão emitida, reenvio, alteração de e-mail, falha de conexão, logout, redução de movimento e layouts estreitos.
 
-O template padrão contém o link de acesso, que já funciona com o deep link Android configurado. Para entregar também o **código numérico visível**, o template acima é necessário. Não ative confirmação automática para contornar a verificação.
+Para validar a integração real:
 
-O comprimento do OTP está em **Authentication → Sign In / Providers → Email**. Se ele for alterado no painel, atualize `SupabaseConfig.otpLength` no app no mesmo build. O valor atual é 8; não há leitura remota dessa configuração.
+1. Instale o APK mais recente e abra **Progresso → Conta**.
+2. Use um endereço de e-mail que você controla e toque em **Enviar link de acesso**.
+3. Confirme que a tela muda para **Aguardando confirmação** sem duplicar o envio.
+4. Abra o e-mail no mesmo aparelho e toque em **Sign in**.
+5. Se o navegador perguntar qual app abrir, escolha **QMath**.
+6. Confirme o retorno automático ao Progresso com o e-mail conectado.
+7. Feche e reabra o app para validar a sessão persistida.
+8. Saia da conta e confirme que recordes e partidas permanecem.
+9. Teste também link expirado, reenvio, alteração de e-mail e comportamento sem internet.
 
-## E-mail em produção
-
-O remetente padrão do Supabase é adequado para desenvolvimento e primeiros testes, mas possui limites de entrega e não deve ser tratado como serviço definitivo de produção. Antes de publicar:
-
-- configure SMTP próprio em **Project Settings → Authentication → SMTP Settings**;
-- valide SPF, DKIM e DMARC no domínio do remetente;
-- teste entrega e spam com Gmail, Outlook e um segundo provedor;
-- mantenha os limites de envio/verificação do servidor ativos;
-- avalie CAPTCHA caso haja abuso;
-- publique política de privacidade e um meio de excluir a conta antes da distribuição pública.
-
-Não é necessário desabilitar rate limits para os testes. O intervalo visual de reenvio do app é uma proteção de UX adicional, não uma substituição dos limites do Supabase.
-
-## Verificação manual
-
-Com o APK configurado e o template salvo:
-
-1. Use um endereço de e-mail que você controla.
-2. Solicite o código e confirme que a tela muda sem duplicar o envio.
-3. Verifique código incompleto, incorreto e expirado.
-4. Complete os 8 números e confirme o retorno ao Progresso com o e-mail conectado.
-5. Feche e reabra o app para validar a sessão persistida.
-6. Teste também o link do e-mail com o app fechado.
-7. Saia da conta e confirme que recordes e partidas permanecem.
-8. Teste reenvio, alteração de e-mail e comportamento sem internet.
-
-Os testes automatizados usam um repositório falso e **não enviam e-mails nem criam usuários reais**. A entrega em uma caixa de entrada real e a restauração da sessão em aparelho físico exigem a verificação manual acima.
+A entrega em uma caixa de entrada real e o deep link em aparelho físico não são comprovados pelos golden tests; o checklist acima é necessário antes de anunciar o recurso como validado em produção.

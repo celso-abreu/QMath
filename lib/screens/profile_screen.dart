@@ -219,7 +219,7 @@ class _AccountSectionState extends State<_AccountSection> {
                   icon: Icons.person_add_alt_1_rounded,
                   iconColor: AppTheme.primary,
                   title: 'Entrar ou criar conta',
-                  subtitle: 'Receba um código no seu e-mail',
+                  subtitle: 'Receba um link de acesso no seu e-mail',
                   trailing: Icon(
                     Icons.chevron_right_rounded,
                     color: context.textSecondary,

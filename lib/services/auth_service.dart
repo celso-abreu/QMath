@@ -29,8 +29,7 @@ abstract interface class AuthRepository {
   AuthAccount? get currentAccount;
   Stream<AuthAccount?> get accountChanges;
 
-  Future<void> sendCode(String email);
-  Future<void> verifyCode(String email, String code);
+  Future<void> sendLink(String email);
   Future<void> signOut();
 }
 
@@ -47,12 +46,7 @@ class AuthService extends ChangeNotifier {
   AuthAccount? get account => _account;
   bool get isSignedIn => _account != null;
 
-  Future<void> sendCode(String email) => _repository.sendCode(email);
-
-  Future<void> verifyCode(String email, String code) async {
-    await _repository.verifyCode(email, code);
-    _update(_repository.currentAccount);
-  }
+  Future<void> sendLink(String email) => _repository.sendLink(email);
 
   Future<void> signOut() => _repository.signOut();
 
