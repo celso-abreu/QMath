@@ -8,6 +8,7 @@ import '../theme/app_theme.dart';
 import '../widgets/app_tab_bar.dart';
 import 'home_screen.dart';
 import 'profile_screen.dart';
+import 'ranking_screen.dart';
 
 class MainShell extends StatefulWidget {
   const MainShell({
@@ -36,6 +37,10 @@ class _MainShellState extends State<MainShell> {
   Widget build(BuildContext context) {
     final pages = [
       HomeScreen(progress: widget.progress, onStart: widget.onStart),
+      RankingScreen(
+        progress: widget.progress,
+        onPlay: () => _selectTab(0),
+      ),
       ProfileScreen(progress: widget.progress),
     ];
 

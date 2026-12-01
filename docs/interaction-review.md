@@ -47,7 +47,9 @@ O movimento comunica causa e estado. Não foram adicionados loops decorativos, p
 
 ## Cobertura de regressão
 
-- Navegação pelas duas abas, lente persistente em repouso e handoff durante pressão/solta.
+- Navegação pelos três destinos, lente persistente em repouso e handoff durante pressão/solta.
+- Ranking ordenado por resultados reais, filtro por arena, estado vazio e retorno ao Início.
+- Skeleton durante o carregamento do progresso e respeito à redução de movimento.
 - `GlassButton` com camada própria, óptica ativa, dimensões e ação preservadas nos controles de ícone.
 - Fechamento do seletor de modo pelo novo controle de vidro e reabertura sem alterar o fluxo.
 - Preservação da rolagem do Início após alternar abas.

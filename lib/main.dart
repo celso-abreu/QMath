@@ -10,8 +10,8 @@ import 'screens/main_shell.dart';
 import 'screens/result_screen.dart';
 import 'services/progress_store.dart';
 import 'theme/app_theme.dart';
-import 'widgets/app_background.dart';
 import 'widgets/app_controls.dart';
+import 'widgets/app_skeleton.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -33,7 +33,12 @@ Future<void> main() async {
 }
 
 class QMathApp extends StatefulWidget {
-  const QMathApp({super.key});
+  const QMathApp({
+    super.key,
+    this.progressLoader = ProgressStore.load,
+  });
+
+  final Future<PlayerProgress> Function() progressLoader;
 
   @override
   State<QMathApp> createState() => _QMathAppState();
@@ -55,7 +60,7 @@ class _QMathAppState extends State<QMathApp> {
   Future<void> _loadProgress() async {
     var saved = const PlayerProgress();
     try {
-      saved = await ProgressStore.load();
+      saved = await widget.progressLoader();
     } catch (_) {
       // A missing or unavailable local store must never prevent app startup.
     }
@@ -171,43 +176,7 @@ class _QMathAppState extends State<QMathApp> {
       );
     },
     home: _loading
-        ? const _LoadingScreen()
+        ? const HomeLoadingSkeleton()
         : MainShell(progress: _progress, onStart: _startGame),
-  );
-}
-
-class _LoadingScreen extends StatelessWidget {
-  const _LoadingScreen();
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    backgroundColor: Colors.transparent,
-    body: AppBackground(
-      child: SafeArea(
-        child: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const AppLogo(size: 68, showWordmark: false),
-              const SizedBox(height: 20),
-              Text('QMath', style: Theme.of(context).textTheme.headlineMedium),
-              const SizedBox(height: 8),
-              Text(
-                'Preparando sua arena…',
-                style: Theme.of(
-                  context,
-                ).textTheme.bodySmall?.copyWith(color: context.textSecondary),
-              ),
-              const SizedBox(height: 24),
-              const SizedBox(
-                width: 26,
-                height: 26,
-                child: CircularProgressIndicator(strokeWidth: 2.5),
-              ),
-            ],
-          ),
-        ),
-      ),
-    ),
   );
 }

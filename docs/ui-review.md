@@ -1,6 +1,6 @@
 # Revisão visual do QMath
 
-São **21 capturas reais da interface Flutter**, renderizadas por golden tests em um viewport Android de referência com **390 × 844 dp, densidade 2×**. O projeto também registra uma tela estreita de 320 × 700 dp e um tablet de 1024 × 768 dp. Não são mockups; são imagens dos próprios widgets do app, sem substituir uma futura revisão em aparelho físico.
+São **26 capturas reais da interface Flutter**, renderizadas por golden tests em um viewport Android de referência com **390 × 844 dp, densidade 2×**. O projeto também registra uma tela estreita de 320 × 700 dp e um tablet de 1024 × 768 dp. Não são mockups; são imagens dos próprios widgets do app, sem substituir uma futura revisão em aparelho físico.
 
 Os dados de progresso são fictícios e servem apenas para avaliar os componentes preenchidos. Nenhum dado do jogador é utilizado. As mudanças de comportamento e movimento estão descritas em [Revisão de interações, UX e movimento](interaction-review.md).
 
@@ -19,7 +19,8 @@ Ao revisar, observe principalmente:
 - equilíbrio do efeito vidro, sem prejudicar a leitura;
 - espaçamento e área de toque dos botões;
 - estados de acerto, seleção de treino e diálogos;
-- consistência entre início, partida, resultado e progresso;
+- consistência entre início, ranking, partida, resultado e progresso;
+- estados vazios e carregamento por skeleton, sem dados fictícios apresentados como reais;
 - comportamento em tela estreita e tablet.
 
 O nome do arquivo identifica cada estado para facilitar comentários no Pull Request.
@@ -34,7 +35,11 @@ O nome do arquivo identifica cada estado para facilitar comentários no Pull Req
 - a navegação usa `liquid_glass_widgets` 1.23.0, com refração, lente de seleção, física de toque e backdrop compartilhado; o `GlassScaffold` gerencia a composição da camada funcional e seus efeitos de borda;
 - Modo Brutal e jornada permanecem na camada de conteúdo, com gradientes sólidos; o material óptico fica reservado aos controles, seguindo a [referência da Apple](https://developer.apple.com/br/documentation/technologyoverviews/adopting-liquid-glass);
 - os shaders são pré-carregados na inicialização; Impeller usa a qualidade premium e Skia/Web usa o fallback standard da biblioteca, portanto as capturas golden não demonstram toda a refração de um dispositivo compatível;
-- a navegação inferior ficou compacta e centralizada, com ícones sobre os dois rótulos essenciais;
+- o bloco de marca, a tagline e o título redundante foram removidos do topo do Início;
+- a navegação inferior ficou compacta e responsiva, com Início, Ranking e Progresso;
+- o ranking local apresenta pódio, classificação, filtro por arena e estados vazios sem inventar competidores;
+- o carregamento inicial usa skeleton com a geometria do conteúdo e respeita redução de movimento;
+- linhas e métricas compartilhadas aumentaram a legibilidade sem criar novos cards aninhados;
 - o botão de perfil do topo e o atalho “Ver progresso” foram removidos: Progresso agora é acessado somente pela barra inferior;
 - a Início ficou focada nos desafios, sem repetir as estatísticas da tela Progresso;
 - chamadas, instruções, seleção de modo, partida e resultados tiveram textos redundantes removidos ou encurtados;
@@ -84,6 +89,16 @@ O nome do arquivo identifica cada estado para facilitar comentários no Pull Req
 | Conquistas | [11-profile-achievements-light.png](screenshots/11-profile-achievements-light.png) |
 | Histórico | [12-profile-history-light.png](screenshots/12-profile-history-light.png) |
 | Resumo escuro | [16-profile-dark.png](screenshots/16-profile-dark.png) |
+
+### Ranking e carregamento
+
+| Tela | Arquivo |
+| --- | --- |
+| Ranking claro | [22-ranking-light.png](screenshots/22-ranking-light.png) |
+| Ranking escuro | [23-ranking-dark.png](screenshots/23-ranking-dark.png) |
+| Ranking vazio | [24-ranking-empty-light.png](screenshots/24-ranking-empty-light.png) |
+| Skeleton de carregamento | [25-loading-skeleton-light.png](screenshots/25-loading-skeleton-light.png) |
+| Ranking em celular estreito | [26-ranking-narrow-dark.png](screenshots/26-ranking-narrow-dark.png) |
 
 ### Responsividade
 

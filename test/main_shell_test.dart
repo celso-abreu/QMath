@@ -9,7 +9,9 @@ Future<void> main() async {
   TestWidgetsFlutterBinding.ensureInitialized();
   await LiquidGlassWidgets.initialize(enablePerformanceMonitor: false);
 
-  testWidgets('navega entre início e progresso pelas abas', (tester) async {
+  testWidgets('navega entre início, ranking e progresso pelas abas', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       LiquidGlassWidgets.wrap(
         brightnessResolver: Theme.maybeBrightnessOf,
@@ -27,6 +29,14 @@ Future<void> main() async {
     expect(find.text('Arenas'), findsOneWidget);
     expect(find.byTooltip('Abrir meu progresso'), findsNothing);
     expect(find.text('Ver progresso'), findsNothing);
+
+    await tester.tap(find.text('Ranking').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Seu ranking começa aqui'), findsOneWidget);
+    await tester.tap(find.text('Escolher desafio'));
+    await tester.pumpAndSettle();
+    expect(find.text('Arenas'), findsOneWidget);
+
     await tester.tap(find.text('Progresso').last);
     await tester.pumpAndSettle();
 

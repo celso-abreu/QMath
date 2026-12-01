@@ -68,6 +68,9 @@ class _AppTabBarState extends State<AppTabBar> {
     final selectionSpring = GlassSpring.smooth(
       duration: const Duration(milliseconds: 280),
     );
+    const tabCount = 3;
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final barWidth = math.min(330.0, math.max(0.0, screenWidth - 32));
 
     return Listener(
       behavior: HitTestBehavior.deferToChild,
@@ -76,17 +79,14 @@ class _AppTabBarState extends State<AppTabBar> {
       onPointerCancel: _endInteraction,
       child: Padding(
         padding: EdgeInsets.symmetric(
-          horizontal: math.max(
-            21.0,
-            (MediaQuery.sizeOf(context).width - 252) / 2,
-          ),
+          horizontal: math.max(16.0, (screenWidth - barWidth) / 2),
           vertical: 12,
         ),
         child: SizedBox(
-          width: 252,
+          width: barWidth,
           height: 64,
           child: VelocitySpringBuilder(
-            value: widget.currentIndex == 0 ? -1.0 : 1.0,
+            value: -1.0 + (2.0 * widget.currentIndex / (tabCount - 1)),
             active: false,
             springWhenActive: GlassSpring.interactive(),
             springWhenReleased: selectionSpring,
@@ -103,6 +103,12 @@ class _AppTabBarState extends State<AppTabBar> {
                       activeIcon: Icon(Icons.home_rounded),
                     ),
                     GlassTab(
+                      label: 'Ranking',
+                      semanticLabel: 'Ranking',
+                      icon: Icon(Icons.leaderboard_rounded),
+                      activeIcon: Icon(Icons.leaderboard_rounded),
+                    ),
+                    GlassTab(
                       label: 'Progresso',
                       semanticLabel: 'Progresso',
                       icon: Icon(Icons.insights_rounded),
@@ -117,7 +123,7 @@ class _AppTabBarState extends State<AppTabBar> {
                   barBorderRadius: 32,
                   tabPadding: const EdgeInsets.symmetric(horizontal: 4),
                   spacing: 8,
-                  tabWidth: 126,
+                  tabWidth: barWidth / tabCount,
                   iconLabelSpacing: 2,
                   iconSize: 21,
                   labelFontSize: 11,
@@ -187,7 +193,7 @@ class _AppTabBarState extends State<AppTabBar> {
                           AnimatedGlassIndicator(
                             key: const ValueKey('persistent-selection-lens'),
                             velocity: velocity,
-                            itemCount: 2,
+                            itemCount: tabCount,
                             alignment: Alignment(alignment, 0),
                             // Unlike the host indicator, this optical lens
                             // never disappears at rest. It is hidden only

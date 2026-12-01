@@ -7,7 +7,9 @@ Arena de desafios matemáticos com uma interface inspirada nas **Apple Human Int
 - **Liquid Glass com shaders:** `liquid_glass_widgets` 1.23.0 no `GlassScaffold` e `GlassTabBar`, com refração, lente de seleção forte também em repouso e física de toque no Impeller. Voltar, fechar e pausar usam botões de vidro com camada própria; há fallback standard no Skia/Web. Não equivale ao material nativo do sistema Apple e não usa Expo nem dependências JavaScript.
 - **Tema claro e escuro:** acompanha automaticamente a aparência do sistema, com contraste e cores adaptados.
 - **Design system reutilizável:** tokens visuais, cards de vidro, botões, diálogos, navegação, fundos e indicadores compartilhados.
-- **Navegação por abas:** Início e Progresso em uma barra inferior flutuante.
+- **Navegação por abas:** Início, Ranking e Progresso em uma barra inferior flutuante e responsiva.
+- **Ranking local:** pódio e classificação calculados com desafios concluídos, filtro por arena e estados vazios orientados à ação. Não simula competidores ou um serviço online.
+- **Carregamento por skeleton:** estrutura equivalente ao Início enquanto o progresso salvo é lido, com movimento desativado quando o sistema solicita redução de animações.
 - **Microinterações:** transições suaves, resposta tátil e estados animados, respeitando a configuração de redução de movimento.
 - **UI responsiva:** grades que se adaptam ao tamanho da janela, rolagem em telas pequenas e alvos de toque confortáveis.
 - **Acessibilidade:** labels semânticos, feedback que não depende apenas de cor e suporte a escala de texto.
@@ -20,7 +22,7 @@ Arena de desafios matemáticos com uma interface inspirada nas **Apple Human Int
 - Treino livre sem cronômetro e com vidas infinitas nas arenas comuns.
 - Quatro alternativas, feedback imediato, níveis a cada cinco acertos e pontuação por velocidade/sequência.
 - Pausa automática nos modos comuns ao sair do app; o Brutal continua sem pausa.
-- Resumo com pontuação e precisão, recordes locais, histórico e conquistas.
+- Resumo com pontuação e precisão, ranking local, recordes, histórico e conquistas.
 
 ## Executar
 

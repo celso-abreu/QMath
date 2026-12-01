@@ -26,7 +26,9 @@ Future<void> main() async {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('QMath'), findsOneWidget);
+    expect(find.text('QMath'), findsNothing);
+    expect(find.text('SUA ARENA MATEMÁTICA'), findsNothing);
+    expect(find.text('Escolha seu desafio'), findsNothing);
     expect(find.text('Modo Brutal'), findsOneWidget);
 
     await tester.ensureVisible(find.text('Adição'));

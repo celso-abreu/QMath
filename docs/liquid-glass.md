@@ -17,7 +17,7 @@ A biblioteca foi escolhida porque reúne componentes de navegação prontos, sha
 - `main()` executa `LiquidGlassWidgets.initialize()` antes do `runApp` para pré-carregar os shaders.
 - `LiquidGlassWidgets.wrap()` usa `Theme.maybeBrightnessOf` para seguir corretamente os temas claro e escuro do `MaterialApp`.
 - `MainShell` usa `GlassScaffold`, mantendo a navegação acima do conteúdo.
-- `AppTabBar` usa `GlassTabBar.inline` dentro da área inferior do `GlassScaffold`, com duas abas e largura total de 252 dp. Na versão 1.23.0, esse construtor compartilha o `TabBarBottomLayout` do `bottom` e expõe a mola usada pelo QMath.
+- `AppTabBar` usa `GlassTabBar.inline` dentro da área inferior do `GlassScaffold`, com Início, Ranking e Progresso. A barra tem até 330 dp e usa a largura disponível em telas estreitas. Na versão 1.23.0, esse construtor compartilha o `TabBarBottomLayout` do `bottom` e expõe a mola usada pelo QMath.
 - O track mantém refração, rim e blur em repouso. A seleção usa um `AnimatedGlassIndicator` persistente: a lente óptica forte continua visível depois do toque, em vez de voltar a ser apenas uma seleção simples.
 - Durante toque e arraste, a lente persistente é ocultada e o indicador transitório do próprio `GlassTabBar` assume o gesto. Após o fade de 300 ms, a lente persistente volta no mesmo alinhamento e com a mesma mola; assim não há duas passagens de vidro sobrepostas.
 - A mola é amortecida em 280 ms, sem overshoot, com jelly reduzido e sem a passagem extra de warp da lente nativa.

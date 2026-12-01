@@ -51,13 +51,6 @@ class HomeScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const AppLogo(),
-                      const SizedBox(height: 26),
-                      Text(
-                        'Escolha seu desafio',
-                        style: Theme.of(context).textTheme.headlineLarge,
-                      ),
-                      const SizedBox(height: 22),
                       _HeroChallenge(
                         best: progress.bestCorrect[GameMode.brutal.key] ?? 0,
                         onPlay: () => _showModeSheet(context, GameMode.brutal),

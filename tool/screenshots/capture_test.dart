@@ -11,10 +11,12 @@ import 'package:qmath/models/game_result.dart';
 import 'package:qmath/screens/game_screen.dart';
 import 'package:qmath/screens/main_shell.dart';
 import 'package:qmath/screens/result_screen.dart';
+import 'package:qmath/screens/ranking_screen.dart';
 import 'package:qmath/services/progress_store.dart';
 import 'package:qmath/services/question_engine.dart';
 import 'package:qmath/theme/app_theme.dart';
 import 'package:qmath/utils/formatters.dart';
+import 'package:qmath/widgets/app_skeleton.dart';
 
 const _captureKey = ValueKey<String>('visual-capture-root');
 
@@ -191,12 +193,45 @@ Future<void> main() async {
       await _capture(tester, '16-profile-dark');
     });
 
+    testWidgets('ranking and loading states', (tester) async {
+      _setSurface(tester);
+      await tester.pumpWidget(
+        _app(MainShell(progress: _progress, onStart: _noop)),
+      );
+      await tester.tap(find.text('Ranking').last);
+      await tester.pumpAndSettle();
+      await _capture(tester, '22-ranking-light');
+      await _disposeTree(tester);
+
+      await tester.pumpWidget(
+        _app(MainShell(progress: _progress, onStart: _noop), dark: true),
+      );
+      await tester.tap(find.text('Ranking').last);
+      await tester.pumpAndSettle();
+      await _capture(tester, '23-ranking-dark');
+      await _disposeTree(tester);
+
+      await tester.pumpWidget(
+        _app(
+          RankingScreen(progress: const PlayerProgress(), onPlay: () {}),
+        ),
+      );
+      await _capture(tester, '24-ranking-empty-light');
+      await _disposeTree(tester);
+
+      await tester.pumpWidget(_app(const HomeLoadingSkeleton()));
+      await _capture(tester, '25-loading-skeleton-light');
+    });
+
     testWidgets('narrow phone and tablet layouts', (tester) async {
       _setSurface(tester, width: 320, height: 700);
       await tester.pumpWidget(
         _app(MainShell(progress: _progress, onStart: _noop), dark: true),
       );
       await _capture(tester, '17-home-narrow-dark');
+      await tester.tap(find.text('Ranking').last);
+      await tester.pumpAndSettle();
+      await _capture(tester, '26-ranking-narrow-dark');
 
       await tester.pumpWidget(_app(_resultScreen()));
       await _capture(tester, '20-result-narrow-light');

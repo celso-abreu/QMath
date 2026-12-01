@@ -36,7 +36,7 @@ Future<void> main() async {
         find.descendant(of: navigation, matching: find.byType(GlassTabBar)),
       );
 
-      expect(bar.tabs, hasLength(2));
+      expect(bar.tabs, hasLength(3));
       expect(bar.enableBlend, isTrue);
       expect(bar.groupBackdrop, isTrue);
       expect(bar.maskingQuality, MaskingQuality.high);
@@ -60,7 +60,7 @@ Future<void> main() async {
       final updatedBar = tester.widget<GlassTabBar>(
         find.descendant(of: navigation, matching: find.byType(GlassTabBar)),
       );
-      expect(updatedBar.selectedIndex, 1);
+      expect(updatedBar.selectedIndex, 2);
 
       final gesture = await tester.startGesture(
         tester.getCenter(find.text('Início').last),
