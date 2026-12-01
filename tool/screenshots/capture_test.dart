@@ -95,6 +95,7 @@ Future<void> main() async {
       await tester.ensureVisible(find.text('Precisão nesta partida'));
       await tester.pumpAndSettle();
       await _capture(tester, '19-result-details-light');
+      await _disposeTree(tester);
 
       final practiceResult = GameResult(
         mode: GameMode.fractions,
@@ -209,8 +210,9 @@ void _setSurface(
 
 Widget _app(Widget home, {bool dark = false}) => MaterialApp(
   debugShowCheckedModeBanner: false,
-  theme: AppTheme.light,
-  darkTheme: AppTheme.dark,
+  // Explicitly replace the Ahem test fallback in button-specific styles too.
+  theme: AppTheme.light.copyWith(fontFamily: 'Roboto'),
+  darkTheme: AppTheme.dark.copyWith(fontFamily: 'Roboto'),
   themeMode: dark ? ThemeMode.dark : ThemeMode.light,
   home: home,
   builder: (context, child) => MediaQuery(
