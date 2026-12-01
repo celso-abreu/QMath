@@ -49,240 +49,248 @@ class ResultScreen extends StatelessWidget {
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 680),
-              child: SingleChildScrollView(
-                physics: const BouncingScrollPhysics(
-                  parent: AlwaysScrollableScrollPhysics(),
-                ),
-                padding: const EdgeInsets.fromLTRB(20, 10, 20, 30),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            'Resumo da partida',
-                            style: Theme.of(context).textTheme.titleMedium,
-                          ),
-                        ),
-                        AppIconButton(
-                          tooltip: 'Voltar ao início',
-                          icon: Icons.close_rounded,
-                          onPressed: onHome,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 18),
-                    AppReveal(
-                      child: GlassContainer(
-                        blur: 18,
-                        opacity: context.isDarkTheme ? 0.72 : 0.80,
-                        borderRadius: 30,
-                        padding: const EdgeInsets.fromLTRB(22, 28, 22, 24),
-                        child: Column(
-                          children: [
-                            _ResultEmblem(isNewRecord: isNewRecord),
-                            const SizedBox(height: 20),
-                            AppPill(
-                              label: result.isPractice
-                                  ? 'TREINO LIVRE'
-                                  : isNewRecord
-                                  ? 'NOVO RECORDE PESSOAL'
-                                  : 'SESSÃO CONCLUÍDA',
-                              icon: isNewRecord
-                                  ? Icons.workspace_premium_rounded
-                                  : Icons.flag_rounded,
-                              color: isNewRecord
-                                  ? AppTheme.orange
-                                  : AppTheme.primary,
-                            ),
-                            const SizedBox(height: 16),
-                            Text(
-                              headline,
-                              textAlign: TextAlign.center,
-                              style: Theme.of(context).textTheme.headlineMedium,
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              '${result.mode.title} · nível ${result.level}',
-                              textAlign: TextAlign.center,
-                              style: Theme.of(context).textTheme.bodyMedium
-                                  ?.copyWith(color: context.textSecondary),
-                            ),
-                            const SizedBox(height: 24),
-                            Container(
-                              width: double.infinity,
-                              padding: const EdgeInsets.symmetric(vertical: 22),
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                  colors: [
-                                    AppTheme.primary.withAlpha(
-                                      context.isDarkTheme ? 38 : 18,
-                                    ),
-                                    AppTheme.purple.withAlpha(
-                                      context.isDarkTheme ? 30 : 12,
-                                    ),
-                                  ],
-                                ),
-                                borderRadius: BorderRadius.circular(22),
-                                border: Border.all(
-                                  color: AppTheme.primary.withAlpha(24),
+              child: Column(
+                children: [
+                  Expanded(
+                    child: SingleChildScrollView(
+                      physics: const BouncingScrollPhysics(
+                        parent: AlwaysScrollableScrollPhysics(),
+                      ),
+                      padding: const EdgeInsets.fromLTRB(20, 10, 20, 30),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  'Resumo da partida',
+                                  style: Theme.of(context).textTheme.titleMedium,
                                 ),
                               ),
+                              AppIconButton(
+                                tooltip: 'Voltar ao início',
+                                icon: Icons.close_rounded,
+                                onPressed: onHome,
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 18),
+                          AppReveal(
+                            child: GlassContainer(
+                              blur: 18,
+                              opacity: context.isDarkTheme ? 0.72 : 0.80,
+                              borderRadius: 30,
+                              padding: const EdgeInsets.fromLTRB(22, 28, 22, 24),
                               child: Column(
                                 children: [
-                                  Text(
-                                    'PONTUAÇÃO',
-                                    style: TextStyle(
-                                      color: context.textSecondary,
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w700,
-                                      letterSpacing: 1.1,
-                                    ),
+                                  _ResultEmblem(isNewRecord: isNewRecord),
+                                  const SizedBox(height: 20),
+                                  AppPill(
+                                    label: result.isPractice
+                                        ? 'TREINO LIVRE'
+                                        : isNewRecord
+                                        ? 'NOVO RECORDE PESSOAL'
+                                        : 'SESSÃO CONCLUÍDA',
+                                    icon: isNewRecord
+                                        ? Icons.workspace_premium_rounded
+                                        : Icons.flag_rounded,
+                                    color: isNewRecord
+                                        ? AppTheme.orange
+                                        : AppTheme.primary,
                                   ),
-                                  const SizedBox(height: 7),
+                                  const SizedBox(height: 16),
                                   Text(
-                                    result.isPractice
-                                        ? '—'
-                                        : formatNumber(result.score),
-                                    style: const TextStyle(
-                                      color: AppTheme.primary,
-                                      fontSize: 44,
-                                      height: 1,
-                                      fontWeight: FontWeight.w700,
-                                      letterSpacing: -1.4,
-                                    ),
+                                    headline,
+                                    textAlign: TextAlign.center,
+                                    style: Theme.of(context).textTheme.headlineMedium,
                                   ),
-                                  const SizedBox(height: 7),
+                                  const SizedBox(height: 8),
                                   Text(
-                                    result.isPractice
-                                        ? 'treino sem recorde'
-                                        : 'pontos nesta partida',
-                                    style: TextStyle(
-                                      color: context.textSecondary,
-                                      fontSize: 12,
+                                    '${result.mode.title} · nível ${result.level}',
+                                    textAlign: TextAlign.center,
+                                    style: Theme.of(context).textTheme.bodyMedium
+                                        ?.copyWith(color: context.textSecondary),
+                                  ),
+                                  const SizedBox(height: 24),
+                                  Container(
+                                    width: double.infinity,
+                                    padding: const EdgeInsets.symmetric(vertical: 22),
+                                    decoration: BoxDecoration(
+                                      gradient: LinearGradient(
+                                        begin: Alignment.topLeft,
+                                        end: Alignment.bottomRight,
+                                        colors: [
+                                          AppTheme.primary.withAlpha(
+                                            context.isDarkTheme ? 38 : 18,
+                                          ),
+                                          AppTheme.purple.withAlpha(
+                                            context.isDarkTheme ? 30 : 12,
+                                          ),
+                                        ],
+                                      ),
+                                      borderRadius: BorderRadius.circular(22),
+                                      border: Border.all(
+                                        color: AppTheme.primary.withAlpha(24),
+                                      ),
+                                    ),
+                                    child: Column(
+                                      children: [
+                                        Text(
+                                          'PONTUAÇÃO',
+                                          style: TextStyle(
+                                            color: context.textSecondary,
+                                            fontSize: 10,
+                                            fontWeight: FontWeight.w700,
+                                            letterSpacing: 1.1,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 7),
+                                        Text(
+                                          result.isPractice
+                                              ? '—'
+                                              : formatNumber(result.score),
+                                          style: const TextStyle(
+                                            color: AppTheme.primary,
+                                            fontSize: 44,
+                                            height: 1,
+                                            fontWeight: FontWeight.w700,
+                                            letterSpacing: -1.4,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 7),
+                                        Text(
+                                          result.isPractice
+                                              ? 'treino sem recorde'
+                                              : 'pontos nesta partida',
+                                          style: TextStyle(
+                                            color: context.textSecondary,
+                                            fontSize: 12,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
                                 ],
                               ),
                             ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    AppReveal(
-                      delay: 80,
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: StatCard(
-                              value: '${result.correct}',
-                              label: 'Acertos',
-                              icon: Icons.check_rounded,
-                              color: successColor,
-                            ),
                           ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: StatCard(
-                              value: '${result.mistakes}',
-                              label: 'Erros',
-                              icon: Icons.close_rounded,
-                              color: context.isDarkTheme
-                                  ? AppTheme.redBright
-                                  : AppTheme.red,
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: StatCard(
-                              value: '${result.bestStreak}',
-                              label: 'Sequência',
-                              icon: Icons.local_fire_department_rounded,
-                              color: AppTheme.orange,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    AppReveal(
-                      delay: 120,
-                      child: GlassContainer(
-                        blur: 0,
-                        opacity: context.isDarkTheme ? 0.66 : 0.76,
-                        borderRadius: 20,
-                        padding: const EdgeInsets.all(17),
-                        shadows: const [],
-                        child: Column(
-                          children: [
-                            Row(
+                          const SizedBox(height: 14),
+                          AppReveal(
+                            delay: 80,
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Icon(
-                                  Icons.track_changes_rounded,
-                                  color: successColor,
-                                  size: 21,
-                                ),
-                                const SizedBox(width: 9),
                                 Expanded(
-                                  child: Text(
-                                    'Precisão nesta partida',
-                                    style: Theme.of(
-                                      context,
-                                    ).textTheme.titleSmall,
+                                  child: StatCard(
+                                    value: '${result.correct}',
+                                    label: 'Acertos',
+                                    icon: Icons.check_rounded,
+                                    color: successColor,
                                   ),
                                 ),
-                                Text(
-                                  '${(accuracy * 100).round()}%',
-                                  style: TextStyle(
-                                    color: successColor,
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w700,
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: StatCard(
+                                    value: '${result.mistakes}',
+                                    label: 'Erros',
+                                    icon: Icons.close_rounded,
+                                    color: context.isDarkTheme
+                                        ? AppTheme.redBright
+                                        : AppTheme.red,
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: StatCard(
+                                    value: '${result.bestStreak}',
+                                    label: 'Sequência',
+                                    icon: Icons.local_fire_department_rounded,
+                                    color: AppTheme.orange,
                                   ),
                                 ),
                               ],
                             ),
-                            const SizedBox(height: 13),
-                            Semantics(
-                              label:
-                                  'Precisão de ${(accuracy * 100).round()} por cento',
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(20),
-                                child: LinearProgressIndicator(
-                                  value: accuracy,
-                                  minHeight: 7,
-                                  color: successColor,
-                                  backgroundColor: successColor.withAlpha(18),
-                                ),
+                          ),
+                          const SizedBox(height: 14),
+                          AppReveal(
+                            delay: 120,
+                            child: GlassContainer(
+                              blur: 0,
+                              opacity: context.isDarkTheme ? 0.66 : 0.76,
+                              borderRadius: 20,
+                              padding: const EdgeInsets.all(17),
+                              shadows: const [],
+                              child: Column(
+                                children: [
+                                  Row(
+                                    children: [
+                                      Icon(
+                                        Icons.track_changes_rounded,
+                                        color: successColor,
+                                        size: 21,
+                                      ),
+                                      const SizedBox(width: 9),
+                                      Expanded(
+                                        child: Text(
+                                          'Precisão nesta partida',
+                                          style: Theme.of(
+                                            context,
+                                          ).textTheme.titleSmall,
+                                        ),
+                                      ),
+                                      Text(
+                                        '${(accuracy * 100).round()}%',
+                                        style: TextStyle(
+                                          color: successColor,
+                                          fontSize: 18,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 13),
+                                  Semantics(
+                                    label:
+                                        'Precisão de ${(accuracy * 100).round()} por cento',
+                                    child: ClipRRect(
+                                      borderRadius: BorderRadius.circular(20),
+                                      child: LinearProgressIndicator(
+                                        value: accuracy,
+                                        minHeight: 7,
+                                        color: successColor,
+                                        backgroundColor: successColor.withAlpha(18),
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
+                          ),
+                          if (result.isPractice) ...[
+                            const SizedBox(height: 14),
+                            const _ResultNotice(
+                              icon: Icons.self_improvement_rounded,
+                              text:
+                                  'Este treino não altera seus recordes. Pratique no seu ritmo e volte quando quiser.',
+                              color: AppTheme.primary,
+                            ),
+                          ] else if (result.mode.isBrutal && result.correct >= 15) ...[
+                            const SizedBox(height: 14),
+                            const _ResultNotice(
+                              icon: Icons.shield_rounded,
+                              text:
+                                  'Marco alcançado: 15 acertos no modo Brutal. A conquista Sobrevivente é sua!',
+                              color: AppTheme.green,
+                            ),
                           ],
-                        ),
+                        ],
                       ),
                     ),
-                    if (result.isPractice) ...[
-                      const SizedBox(height: 14),
-                      const _ResultNotice(
-                        icon: Icons.self_improvement_rounded,
-                        text:
-                            'Este treino não altera seus recordes. Pratique no seu ritmo e volte quando quiser.',
-                        color: AppTheme.primary,
-                      ),
-                    ] else if (result.mode.isBrutal && result.correct >= 15) ...[
-                      const SizedBox(height: 14),
-                      const _ResultNotice(
-                        icon: Icons.shield_rounded,
-                        text:
-                            'Marco alcançado: 15 acertos no modo Brutal. A conquista Sobrevivente é sua!',
-                        color: AppTheme.green,
-                      ),
-                    ],
-                    const SizedBox(height: 24),
-                    AppReveal(
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
+                    child: AppReveal(
                       delay: 160,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -302,8 +310,8 @@ class ResultScreen extends StatelessWidget {
                         ],
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),

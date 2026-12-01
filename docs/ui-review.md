@@ -4,7 +4,7 @@ Capturas reais geradas pelo Flutter em um Android de referência com **390 × 84
 
 Os dados de progresso são fictícios e servem apenas para avaliar os componentes preenchidos. Nenhum dado do jogador é utilizado.
 
-As capturas carregam **Roboto** (a fonte usada pelo app no Android) e os ícones Material reais. Sem essa preparação, o Flutter usaria a fonte de teste Ahem e substituiria letras e ícones por blocos, impedindo uma avaliação visual válida. As fontes são baixadas apenas para os testes e não alteram os recursos do APK.
+As capturas carregam **Roboto** (a fonte usada pelo app no Android) e a fonte de ícones incluída no próprio SDK do Flutter, compatível com todas as variantes arredondadas e outline. Sem essa preparação, o Flutter usaria a fonte de teste Ahem e substituiria letras e ícones por blocos, impedindo uma avaliação visual válida. As fontes são preparadas apenas para os testes e não alteram os recursos do APK.
 
 ## Visão geral
 
@@ -23,6 +23,13 @@ Ao revisar, observe principalmente:
 - comportamento em tela estreita e tablet.
 
 O nome do arquivo identifica cada estado para facilitar comentários no Pull Request.
+
+## Ajustes feitos nesta revisão
+
+- os rótulos da navegação inferior passaram a se adaptar ao espaço disponível, com reticências em vez de overflow durante mudanças de largura;
+- as ações do resultado agora ficam em um rodapé sempre visível, enquanto o resumo e os detalhes permanecem roláveis;
+- um teste em 320 × 700 dp verifica a visibilidade e o funcionamento das ações do resultado;
+- as capturas usam textos e ícones reais, eliminando os blocos da fonte de teste que impediam a avaliação tipográfica.
 
 ## Capturas individuais
 
@@ -52,6 +59,8 @@ O nome do arquivo identifica cada estado para facilitar comentários no Pull Req
 | Novo recorde | [08-result-record-light.png](screenshots/08-result-record-light.png) |
 | Treino concluído | [09-result-practice-light.png](screenshots/09-result-practice-light.png) |
 | Resultado escuro | [15-result-dark.png](screenshots/15-result-dark.png) |
+| Precisão e conquista após rolagem | [19-result-details-light.png](screenshots/19-result-details-light.png) |
+| Resultado em celular estreito | [20-result-narrow-light.png](screenshots/20-result-narrow-light.png) |
 
 ### Progresso
 

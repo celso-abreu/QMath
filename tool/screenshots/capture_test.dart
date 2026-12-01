@@ -22,7 +22,7 @@ Future<void> main() async {
   await _loadReviewFont('Roboto', 'tool/screenshots/fonts/Roboto.ttf');
   await _loadReviewFont(
     'MaterialIcons',
-    'tool/screenshots/fonts/MaterialIcons-Regular.ttf',
+    'tool/screenshots/fonts/MaterialIcons-Regular.otf',
   );
   Directory('tool/screenshots/goldens').createSync(recursive: true);
 
@@ -92,6 +92,9 @@ Future<void> main() async {
       _setSurface(tester);
       await tester.pumpWidget(_app(_resultScreen(isNewRecord: true)));
       await _capture(tester, '08-result-record-light');
+      await tester.ensureVisible(find.text('Precisão nesta partida'));
+      await tester.pumpAndSettle();
+      await _capture(tester, '19-result-details-light');
 
       final practiceResult = GameResult(
         mode: GameMode.fractions,
@@ -161,6 +164,9 @@ Future<void> main() async {
         _app(MainShell(progress: _progress, onStart: _noop), dark: true),
       );
       await _capture(tester, '17-home-narrow-dark');
+
+      await tester.pumpWidget(_app(_resultScreen()));
+      await _capture(tester, '20-result-narrow-light');
 
       _setSurface(tester, width: 1024, height: 768, density: 1);
       await tester.pumpWidget(_app(MainShell(progress: _progress, onStart: _noop)));
