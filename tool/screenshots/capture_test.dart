@@ -1,6 +1,5 @@
 import 'dart:io';
 import 'dart:math' as math;
-import 'dart:typed_data';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -211,14 +210,19 @@ void _setSurface(
 Widget _app(Widget home, {bool dark = false}) => MaterialApp(
   debugShowCheckedModeBanner: false,
   // Explicitly replace the Ahem test fallback in button-specific styles too.
-  theme: AppTheme.light.copyWith(fontFamily: 'Roboto'),
-  darkTheme: AppTheme.dark.copyWith(fontFamily: 'Roboto'),
+  theme: _reviewTheme(AppTheme.light),
+  darkTheme: _reviewTheme(AppTheme.dark),
   themeMode: dark ? ThemeMode.dark : ThemeMode.light,
   home: home,
   builder: (context, child) => MediaQuery(
     data: MediaQuery.of(context).copyWith(disableAnimations: true),
     child: RepaintBoundary(key: _captureKey, child: child),
   ),
+);
+
+ThemeData _reviewTheme(ThemeData theme) => theme.copyWith(
+  textTheme: theme.textTheme.apply(fontFamily: 'Roboto'),
+  primaryTextTheme: theme.primaryTextTheme.apply(fontFamily: 'Roboto'),
 );
 
 Future<void> _capture(
