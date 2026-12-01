@@ -58,6 +58,7 @@ O nome do arquivo identifica cada estado para facilitar comentários no Pull Req
 | --- | --- |
 | Partida clara | [05-game-light.png](screenshots/05-game-light.png) |
 | Resposta correta | [06-game-correct-light.png](screenshots/06-game-correct-light.png) |
+| Resposta incorreta | [19-game-incorrect-light.png](screenshots/19-game-incorrect-light.png) |
 | Diálogo de pausa | [07-game-dialog-light.png](screenshots/07-game-dialog-light.png) |
 | Partida escura | [14-game-dark.png](screenshots/14-game-dark.png) |
 
@@ -68,7 +69,6 @@ O nome do arquivo identifica cada estado para facilitar comentários no Pull Req
 | Novo recorde | [08-result-record-light.png](screenshots/08-result-record-light.png) |
 | Treino concluído | [09-result-practice-light.png](screenshots/09-result-practice-light.png) |
 | Resultado escuro | [15-result-dark.png](screenshots/15-result-dark.png) |
-| Precisão e conquista após rolagem | [19-result-details-light.png](screenshots/19-result-details-light.png) |
 | Resultado em celular estreito | [20-result-narrow-light.png](screenshots/20-result-narrow-light.png) |
 
 ### Progresso

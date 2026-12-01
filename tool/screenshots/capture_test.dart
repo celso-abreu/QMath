@@ -75,6 +75,28 @@ Future<void> main() async {
       await _capture(tester, '06-game-correct-light', settle: false);
       await _disposeTree(tester);
 
+      final wrongValue = question.options.firstWhere(
+        (value) => !question.matches(value),
+      );
+      await tester.pumpWidget(
+        _app(
+          GameScreen(
+            mode: GameMode.multiplication,
+            isPractice: false,
+            questionEngine: QuestionEngine(random: math.Random(7)),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 80));
+      final wrongAnswer = find.text(
+        formatAnswer(wrongValue, forceDecimal: question.hasDecimal),
+      );
+      await tester.ensureVisible(wrongAnswer.last);
+      await tester.tap(wrongAnswer.last);
+      await tester.pump(const Duration(milliseconds: 140));
+      await _capture(tester, '19-game-incorrect-light', settle: false);
+      await _disposeTree(tester);
+
       await tester.pumpWidget(
         _app(
           const GameScreen(mode: GameMode.addition, isPractice: false),
@@ -91,9 +113,6 @@ Future<void> main() async {
       _setSurface(tester);
       await tester.pumpWidget(_app(_resultScreen(isNewRecord: true)));
       await _capture(tester, '08-result-record-light');
-      await tester.ensureVisible(find.text('Precisão nesta partida'));
-      await tester.pumpAndSettle();
-      await _capture(tester, '19-result-details-light');
       await _disposeTree(tester);
 
       final practiceResult = GameResult(
