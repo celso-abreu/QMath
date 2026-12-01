@@ -232,12 +232,12 @@ class _HeroChallenge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => GlassContainer(
-    blur: 16,
+    blur: 0,
     borderRadius: 30,
     gradient: const LinearGradient(
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
-      colors: [Color(0xC717243B), Color(0xD1123D68), Color(0xCC493A80)],
+      colors: [Color(0xFF17243B), Color(0xFF123D68), Color(0xFF493A80)],
     ),
     borderColor: Colors.white.withAlpha(36),
     shadows: const [

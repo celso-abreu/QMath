@@ -194,12 +194,12 @@ class _JourneyCard extends StatelessWidget {
     final remaining = nextMilestone - totalCorrect;
 
     return GlassContainer(
-      blur: 16,
+      blur: 0,
       borderRadius: 30,
       gradient: const LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [Color(0xC7142C4B), Color(0xD1075FAF), Color(0xCC58428C)],
+        colors: [Color(0xFF142C4B), Color(0xFF075FAF), Color(0xFF58428C)],
       ),
       borderColor: Colors.white.withAlpha(34),
       padding: const EdgeInsets.all(23),

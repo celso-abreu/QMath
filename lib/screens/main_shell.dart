@@ -32,12 +32,21 @@ class _MainShellState extends State<MainShell> {
   Widget build(BuildContext context) => Scaffold(
     extendBody: true,
     backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-    body: IndexedStack(
-      index: _currentIndex,
-      children: [
-        HomeScreen(progress: widget.progress, onStart: widget.onStart),
-        ProfileScreen(progress: widget.progress),
-      ],
+    body: ShaderMask(
+      blendMode: BlendMode.dstIn,
+      shaderCallback: (bounds) => LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Colors.white, Colors.white, Colors.white.withAlpha(0)],
+        stops: const [0, 0.88, 1],
+      ).createShader(bounds),
+      child: IndexedStack(
+        index: _currentIndex,
+        children: [
+          HomeScreen(progress: widget.progress, onStart: widget.onStart),
+          ProfileScreen(progress: widget.progress),
+        ],
+      ),
     ),
     bottomNavigationBar: AppTabBar(
       currentIndex: _currentIndex,

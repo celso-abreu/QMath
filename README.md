@@ -4,7 +4,7 @@ Arena de desafios matemáticos com uma interface inspirada nas **Apple Human Int
 
 ## Destaques do redesign
 
-- **Glassmorphism nativo:** superfícies translúcidas com `BackdropFilter`, desfoque recortado e bordas sutis. Não usa Expo nem dependências JavaScript.
+- **Glass em Flutter:** superfícies translúcidas com `BackdropFilter` e uma aproximação de Liquid Glass na navegação, com ampliação do fundo, reflexo especular e seleção fluida. Não equivale ao material nativo do sistema Apple e não usa Expo nem dependências JavaScript.
 - **Tema claro e escuro:** acompanha automaticamente a aparência do sistema, com contraste e cores adaptados.
 - **Design system reutilizável:** tokens visuais, cards de vidro, botões, diálogos, navegação, fundos e indicadores compartilhados.
 - **Navegação por abas:** Início e Progresso em uma barra inferior flutuante.
