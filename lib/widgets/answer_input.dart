@@ -17,50 +17,98 @@ class AnswerInputSelector extends StatelessWidget {
   final ValueChanged<AnswerInputMode>? onChanged;
 
   @override
-  Widget build(BuildContext context) {
-    final selectedColor = context.isDarkTheme
-        ? AppTheme.cyan
-        : AppTheme.primaryDark;
-    return SegmentedButton<AnswerInputMode>(
-      segments: const [
-        ButtonSegment(
-          value: AnswerInputMode.alternatives,
-          icon: Icon(Icons.grid_view_rounded),
-          label: Text('Alternativas'),
+  Widget build(BuildContext context) => Container(
+    height: 42,
+    decoration: BoxDecoration(
+      color: context.cardSurface.withAlpha(context.isDarkTheme ? 100 : 150),
+      border: Border.all(color: context.hairline),
+      borderRadius: BorderRadius.circular(21),
+    ),
+    clipBehavior: Clip.antiAlias,
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(
+          child: _AnswerInputOption(
+            key: const ValueKey('answer-mode-alternatives'),
+            mode: AnswerInputMode.alternatives,
+            label: 'Alternativas',
+            icon: Icons.grid_view_rounded,
+            selected: value == AnswerInputMode.alternatives,
+            onChanged: onChanged,
+          ),
         ),
-        ButtonSegment(
-          value: AnswerInputMode.keyboard,
-          icon: Icon(Icons.keyboard_rounded),
-          label: Text('Teclado'),
+        Center(child: Container(width: 1, height: 20, color: context.hairline)),
+        Expanded(
+          child: _AnswerInputOption(
+            key: const ValueKey('answer-mode-keyboard'),
+            mode: AnswerInputMode.keyboard,
+            label: 'Teclado',
+            icon: Icons.keyboard_rounded,
+            selected: value == AnswerInputMode.keyboard,
+            onChanged: onChanged,
+          ),
         ),
       ],
-      selected: {value},
-      showSelectedIcon: false,
-      onSelectionChanged: onChanged == null
-          ? null
-          : (selection) => onChanged!(selection.first),
-      style: ButtonStyle(
-        minimumSize: const WidgetStatePropertyAll(Size(0, 42)),
-        padding: const WidgetStatePropertyAll(
-          EdgeInsets.symmetric(horizontal: 6),
-        ),
-        elevation: const WidgetStatePropertyAll(0),
-        side: WidgetStatePropertyAll(BorderSide(color: context.hairline)),
-        backgroundColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.selected)) {
-            return AppTheme.primary.withAlpha(context.isDarkTheme ? 48 : 22);
-          }
-          return Colors.transparent;
-        }),
-        foregroundColor: WidgetStateProperty.resolveWith((states) {
-          return states.contains(WidgetState.selected)
-              ? selectedColor
-              : context.textSecondary;
-        }),
-        textStyle: WidgetStatePropertyAll<TextStyle?>(
-          Theme.of(context).textTheme.labelSmall?.copyWith(
-            fontSize: 12,
-            fontWeight: FontWeight.w700,
+    ),
+  );
+}
+
+class _AnswerInputOption extends StatelessWidget {
+  const _AnswerInputOption({
+    super.key,
+    required this.mode,
+    required this.label,
+    required this.icon,
+    required this.selected,
+    required this.onChanged,
+  });
+
+  final AnswerInputMode mode;
+  final String label;
+  final IconData icon;
+  final bool selected;
+  final ValueChanged<AnswerInputMode>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = onChanged != null;
+    final color = selected
+        ? (context.isDarkTheme ? AppTheme.cyan : AppTheme.primaryDark)
+        : context.textSecondary;
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      selected: selected,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: enabled ? () => onChanged!(mode) : null,
+          child: AnimatedContainer(
+            duration: context.motion(AppTheme.motionMedium),
+            color: selected
+                ? AppTheme.primary.withAlpha(context.isDarkTheme ? 48 : 22)
+                : Colors.transparent,
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, size: 16, color: color),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: color,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

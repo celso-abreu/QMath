@@ -163,6 +163,11 @@ Future<void> main() async {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.byType(TextField), findsOneWidget);
+    expect(_inputModeLabelColor(tester, 'keyboard'), AppTheme.primaryDark);
+    expect(
+      _inputModeLabelColor(tester, 'alternatives'),
+      isNot(AppTheme.primaryDark),
+    );
     expect(tester.takeException(), isNull);
 
     final typedAnswer = formatAnswer(question.answer);
@@ -191,6 +196,11 @@ Future<void> main() async {
     await tester.tap(find.text('Alternativas'));
     await tester.pumpAndSettle();
     expect(find.byType(TextField), findsNothing);
+    expect(_inputModeLabelColor(tester, 'alternatives'), AppTheme.primaryDark);
+    expect(
+      _inputModeLabelColor(tester, 'keyboard'),
+      isNot(AppTheme.primaryDark),
+    );
     expect(tester.takeException(), isNull);
   });
 
@@ -299,6 +309,16 @@ class _DecimalQuestionEngine extends QuestionEngine {
         hasDecimal: true,
       );
 }
+
+Color? _inputModeLabelColor(WidgetTester tester, String mode) => tester
+    .widget<Text>(
+      find.descendant(
+        of: find.byKey(ValueKey('answer-mode-$mode')),
+        matching: find.text(mode == 'keyboard' ? 'Teclado' : 'Alternativas'),
+      ),
+    )
+    .style
+    ?.color;
 
 Widget _app(Widget home, {double textScale = 1}) => LiquidGlassWidgets.wrap(
   brightnessResolver: Theme.maybeBrightnessOf,
