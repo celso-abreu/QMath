@@ -182,14 +182,17 @@ class _JourneyCard extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                runSpacing: 8,
                 children: [
                   const AppPill(
                     label: 'SUA JORNADA',
                     icon: Icons.auto_awesome_rounded,
                     onDark: true,
                   ),
-                  const Spacer(),
                   AppPill(
                     label: 'META $nextMilestone',
                     icon: Icons.flag_rounded,

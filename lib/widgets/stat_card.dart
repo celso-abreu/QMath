@@ -14,7 +14,7 @@ class StatCardGroup extends StatelessWidget {
     blur: 0,
     opacity: context.isDarkTheme ? 0.48 : 0.68,
     borderRadius: 24,
-    padding: const EdgeInsets.symmetric(vertical: 4),
+    padding: const EdgeInsets.symmetric(vertical: 2),
     shadows: const [],
     child: IntrinsicHeight(
       child: Row(
@@ -55,12 +55,12 @@ class StatCard extends StatelessWidget {
     label: '$label: $value',
     excludeSemantics: true,
     child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          AppIconBadge(icon: icon, color: color, size: 34),
-          const SizedBox(height: 11),
+          AppIconBadge(icon: icon, color: color, size: 30),
+          const SizedBox(height: 8),
           Text(
             value,
             maxLines: 1,
@@ -73,7 +73,7 @@ class StatCard extends StatelessWidget {
               letterSpacing: -0.6,
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 4),
           Text(
             label,
             maxLines: 1,

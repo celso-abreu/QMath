@@ -84,7 +84,7 @@ Future<void> main() async {
 
     expect(tester.takeException(), isNull);
     expect(find.byType(HomeScreen), findsOneWidget);
-    expect(find.byType(AppIconBadge), findsNWidgets(11));
+    expect(find.byType(AppIconBadge), findsNWidgets(10));
     expect(find.text('+'), findsOneWidget);
     expect(find.text('x²'), findsOneWidget);
     expect(find.text('√'), findsOneWidget);

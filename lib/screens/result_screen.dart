@@ -70,7 +70,7 @@ class ResultScreen extends StatelessWidget {
                             child: Container(
                               padding: EdgeInsets.symmetric(
                                 horizontal: 12,
-                                vertical: isCompact ? 14 : 22,
+                                vertical: isCompact ? 10 : 16,
                               ),
                               decoration: BoxDecoration(
                                 gradient: LinearGradient(
@@ -96,7 +96,7 @@ class ResultScreen extends StatelessWidget {
                                     isNewRecord: isNewRecord,
                                     isCompact: isCompact,
                                   ),
-                                  SizedBox(height: isCompact ? 12 : 20),
+                                  SizedBox(height: isCompact ? 10 : 14),
                                   AppPill(
                                     label: result.isPractice
                                         ? 'TREINO LIVRE'
@@ -110,14 +110,14 @@ class ResultScreen extends StatelessWidget {
                                         ? AppTheme.orange
                                         : AppTheme.primary,
                                   ),
-                                  SizedBox(height: isCompact ? 10 : 14),
+                                  SizedBox(height: isCompact ? 8 : 10),
                                   Text(
                                     '${result.mode.title} · nível ${result.level}',
                                     textAlign: TextAlign.center,
                                     style: Theme.of(context).textTheme.bodyMedium
                                         ?.copyWith(color: context.textSecondary),
                                   ),
-                                  SizedBox(height: isCompact ? 12 : 22),
+                                  SizedBox(height: isCompact ? 10 : 14),
                                   Text(
                                     'PONTUAÇÃO',
                                     style: TextStyle(
@@ -180,7 +180,7 @@ class ResultScreen extends StatelessWidget {
                               opacity: context.isDarkTheme ? 0.44 : 0.58,
                               borderRadius: 20,
                               shadows: const [],
-                              padding: const EdgeInsets.all(14),
+                              padding: const EdgeInsets.all(12),
                               child: Column(
                                 children: [
                                   Row(

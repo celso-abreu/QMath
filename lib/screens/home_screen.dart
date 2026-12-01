@@ -304,24 +304,13 @@ class _HeroChallenge extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  const AppPill(
-                    label: 'DESAFIO PRINCIPAL',
-                    icon: Icons.bolt_rounded,
-                    color: AppTheme.cyan,
-                    onDark: true,
-                  ),
-                  const Spacer(),
-                  const AppIconBadge(
-                    icon: Icons.bolt_rounded,
-                    color: AppTheme.cyan,
-                    size: 42,
-                    onDark: true,
-                  ),
-                ],
+              const AppPill(
+                label: 'DESAFIO PRINCIPAL',
+                icon: Icons.bolt_rounded,
+                color: AppTheme.cyan,
+                onDark: true,
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
               const Text(
                 'Modo Brutal',
                 style: TextStyle(
