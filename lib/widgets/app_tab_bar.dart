@@ -24,7 +24,10 @@ class AppTabBar extends StatelessWidget {
         ? LiquidGlassSettings.ios27Dark
         : LiquidGlassSettings.ios27Light;
 
-    return GlassTabBar.bottom(
+    // The inline constructor exposes the snap spring and uses the same
+    // TabBarBottomLayout engine as .bottom in liquid_glass_widgets 1.23.0.
+    // GlassScaffold still owns its floating bottom placement and safe area.
+    return GlassTabBar.inline(
       tabs: const [
         GlassTab(
           label: 'Início',
@@ -48,6 +51,8 @@ class AppTabBar extends StatelessWidget {
       verticalPadding: 12,
       barHeight: 64,
       barBorderRadius: 32,
+      tabPadding: const EdgeInsets.symmetric(horizontal: 4),
+      spacing: 8,
       tabWidth: 126,
       iconLabelSpacing: 2,
       iconSize: 21,
