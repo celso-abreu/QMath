@@ -17,32 +17,55 @@ class AnswerInputSelector extends StatelessWidget {
   final ValueChanged<AnswerInputMode>? onChanged;
 
   @override
-  Widget build(BuildContext context) => SegmentedButton<AnswerInputMode>(
-    segments: const [
-      ButtonSegment(
-        value: AnswerInputMode.alternatives,
-        icon: Icon(Icons.grid_view_rounded),
-        label: Text('Alternativas'),
+  Widget build(BuildContext context) {
+    final selectedColor = context.isDarkTheme
+        ? AppTheme.cyan
+        : AppTheme.primaryDark;
+    return SegmentedButton<AnswerInputMode>(
+      segments: const [
+        ButtonSegment(
+          value: AnswerInputMode.alternatives,
+          icon: Icon(Icons.grid_view_rounded),
+          label: Text('Alternativas'),
+        ),
+        ButtonSegment(
+          value: AnswerInputMode.keyboard,
+          icon: Icon(Icons.keyboard_rounded),
+          label: Text('Teclado'),
+        ),
+      ],
+      selected: {value},
+      showSelectedIcon: false,
+      onSelectionChanged: onChanged == null
+          ? null
+          : (selection) => onChanged!(selection.first),
+      style: ButtonStyle(
+        minimumSize: const WidgetStatePropertyAll(Size(0, 42)),
+        padding: const WidgetStatePropertyAll(
+          EdgeInsets.symmetric(horizontal: 6),
+        ),
+        elevation: const WidgetStatePropertyAll(0),
+        side: WidgetStatePropertyAll(BorderSide(color: context.hairline)),
+        backgroundColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return AppTheme.primary.withAlpha(context.isDarkTheme ? 48 : 22);
+          }
+          return Colors.transparent;
+        }),
+        foregroundColor: WidgetStateProperty.resolveWith((states) {
+          return states.contains(WidgetState.selected)
+              ? selectedColor
+              : context.textSecondary;
+        }),
+        textStyle: WidgetStatePropertyAll<TextStyle?>(
+          Theme.of(context).textTheme.labelSmall?.copyWith(
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
       ),
-      ButtonSegment(
-        value: AnswerInputMode.keyboard,
-        icon: Icon(Icons.keyboard_rounded),
-        label: Text('Teclado'),
-      ),
-    ],
-    selected: {value},
-    showSelectedIcon: false,
-    onSelectionChanged: onChanged == null
-        ? null
-        : (selection) => onChanged!(selection.first),
-    style: const ButtonStyle(
-      minimumSize: WidgetStatePropertyAll(Size(0, 42)),
-      padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 6)),
-      textStyle: WidgetStatePropertyAll(
-        TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
-      ),
-    ),
-  );
+    );
+  }
 }
 
 class KeyboardAnswer extends StatelessWidget {
@@ -89,9 +112,9 @@ class KeyboardAnswer extends StatelessWidget {
           autocorrect: false,
           enableSuggestions: false,
           textAlign: TextAlign.center,
-          style: TextStyle(
-            color: context.textPrimary,
-            fontSize: 24,
+        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+          color: context.textPrimary,
+          fontSize: 24,
             fontWeight: FontWeight.w700,
           ),
           inputFormatters: [

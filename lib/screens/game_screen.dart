@@ -213,7 +213,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   }
 
   void _answer(num value, int index) {
-    if (_locked || _finished || _question == null) return;
+    if (_locked || _paused || _finished || _question == null) return;
     _typedAnswerFocusNode.unfocus();
     _freezeTimer();
     if (!widget.isPractice && _remainingMs <= 0) {
