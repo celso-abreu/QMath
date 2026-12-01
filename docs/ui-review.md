@@ -37,6 +37,7 @@ O nome do arquivo identifica cada estado para facilitar comentários no Pull Req
 - chamadas, instruções, seleção de modo, partida e resultados tiveram textos redundantes removidos ou encurtados;
 - os rótulos da navegação inferior passaram a se adaptar ao espaço disponível, com reticências em vez de overflow durante mudanças de largura;
 - as ações do resultado agora ficam em um rodapé sempre visível, enquanto o resumo e os detalhes permanecem roláveis;
+- telas com menos de 740 dp de altura reduzem o emblema e os espaçamentos para exibir a precisão sem sugerir sobreposição pelas ações;
 - um teste em 320 × 700 dp verifica a visibilidade e o funcionamento das ações do resultado;
 - as capturas usam textos e ícones reais, eliminando os blocos da fonte de teste que impediam a avaliação tipográfica.
 

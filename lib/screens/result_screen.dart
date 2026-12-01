@@ -29,6 +29,7 @@ class ResultScreen extends StatelessWidget {
     final successColor = context.isDarkTheme
         ? AppTheme.greenBright
         : AppTheme.green;
+    final isCompact = MediaQuery.sizeOf(context).height < 740;
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -63,14 +64,19 @@ class ResultScreen extends StatelessWidget {
                               ),
                             ],
                           ),
-                          const SizedBox(height: 18),
+                          SizedBox(height: isCompact ? 8 : 18),
                           AppReveal(
                             child: Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 8),
+                              padding: EdgeInsets.symmetric(
+                                vertical: isCompact ? 2 : 8,
+                              ),
                               child: Column(
                                 children: [
-                                  _ResultEmblem(isNewRecord: isNewRecord),
-                                  const SizedBox(height: 20),
+                                  _ResultEmblem(
+                                    isNewRecord: isNewRecord,
+                                    isCompact: isCompact,
+                                  ),
+                                  SizedBox(height: isCompact ? 12 : 20),
                                   AppPill(
                                     label: result.isPractice
                                         ? 'TREINO LIVRE'
@@ -84,14 +90,14 @@ class ResultScreen extends StatelessWidget {
                                         ? AppTheme.orange
                                         : AppTheme.primary,
                                   ),
-                                  const SizedBox(height: 14),
+                                  SizedBox(height: isCompact ? 10 : 14),
                                   Text(
                                     '${result.mode.title} · nível ${result.level}',
                                     textAlign: TextAlign.center,
                                     style: Theme.of(context).textTheme.bodyMedium
                                         ?.copyWith(color: context.textSecondary),
                                   ),
-                                  const SizedBox(height: 22),
+                                  SizedBox(height: isCompact ? 12 : 22),
                                   Text(
                                     'PONTUAÇÃO',
                                     style: TextStyle(
@@ -118,7 +124,7 @@ class ResultScreen extends StatelessWidget {
                               ),
                             ),
                           ),
-                          const SizedBox(height: 14),
+                          SizedBox(height: isCompact ? 8 : 14),
                           AppReveal(
                             delay: 80,
                             child: Row(
@@ -155,13 +161,13 @@ class ResultScreen extends StatelessWidget {
                               ],
                             ),
                           ),
-                          const SizedBox(height: 14),
+                          SizedBox(height: isCompact ? 8 : 14),
                           AppReveal(
                             delay: 120,
                             child: Padding(
-                              padding: const EdgeInsets.symmetric(
+                              padding: EdgeInsets.symmetric(
                                 horizontal: 12,
-                                vertical: 6,
+                                vertical: isCompact ? 0 : 6,
                               ),
                               child: Column(
                                 children: [
@@ -191,7 +197,7 @@ class ResultScreen extends StatelessWidget {
                                       ),
                                     ],
                                   ),
-                                  const SizedBox(height: 13),
+                                  SizedBox(height: isCompact ? 9 : 13),
                                   Semantics(
                                     label:
                                         'Precisão de ${(accuracy * 100).round()} por cento',
@@ -262,16 +268,20 @@ class ResultScreen extends StatelessWidget {
 }
 
 class _ResultEmblem extends StatelessWidget {
-  const _ResultEmblem({required this.isNewRecord});
+  const _ResultEmblem({
+    required this.isNewRecord,
+    required this.isCompact,
+  });
 
   final bool isNewRecord;
+  final bool isCompact;
 
   @override
   Widget build(BuildContext context) {
     final emblem = Container(
-      width: 88,
-      height: 88,
-      padding: const EdgeInsets.all(7),
+      width: isCompact ? 72 : 88,
+      height: isCompact ? 72 : 88,
+      padding: EdgeInsets.all(isCompact ? 6 : 7),
       decoration: BoxDecoration(
         color: AppTheme.primary.withAlpha(18),
         shape: BoxShape.circle,
