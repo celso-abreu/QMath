@@ -37,7 +37,8 @@ class _RankingScreenState extends State<RankingScreen> {
       body: AppBackground(
         child: SafeArea(
           bottom: false,
-          child: Center(
+          child: Align(
+            alignment: Alignment.topCenter,
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 760),
               child: LayoutBuilder(

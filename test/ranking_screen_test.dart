@@ -38,6 +38,7 @@ void main() {
     expect(find.text('Ranking'), findsOneWidget);
     expect(find.text('Seu top 3'), findsOneWidget);
     expect(find.text('Classificação'), findsOneWidget);
+    expect(tester.getTopLeft(find.text('Ranking')).dy, lessThan(80));
     expect(tester.takeException(), isNull);
 
     await tester.tap(find.byType(DropdownButton<GameMode?>));

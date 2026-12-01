@@ -87,10 +87,10 @@ class AppSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = context.isDarkTheme;
-    final base = isDark ? const Color(0xFF1D1D21) : const Color(0xFFE4E6EC);
+    final base = isDark ? const Color(0xFF1D1D21) : const Color(0xFFD6DAE3);
     final highlight = isDark
         ? const Color(0xFF303036)
-        : const Color(0xFFF8F9FC);
+        : const Color(0xFFE9ECF2);
     final animation = _SkeletonAnimation.maybeOf(context);
 
     Widget box(double value) => Container(
