@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import 'package:liquid_glass_widgets/theme/glass_theme_helpers.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
@@ -188,7 +189,10 @@ class _AppTabBarState extends State<AppTabBar> {
                         // disappears at rest. It is hidden only while the host
                         // handles a pointer, preventing double glass passes.
                         thickness: _interacting ? 0 : 1,
-                        quality: null,
+                        quality: GlassThemeHelpers.resolveQuality(
+                          context,
+                          fallback: GlassQuality.premium,
+                        ),
                         indicatorColor: Colors.transparent,
                         isBackgroundIndicator: false,
                         paintBackground: false,

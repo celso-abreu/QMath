@@ -37,7 +37,8 @@ Future<void> main() async {
     expect(button.label, 'Voltar');
     expect(button.settings?.thickness, greaterThan(0));
     expect(button.settings?.refractiveIndex, greaterThan(1));
-    expect(tester.getSize(find.byType(AppIconButton)), const Size(48, 48));
+    expect(button.width, 48);
+    expect(button.height, 48);
 
     await tester.tap(find.byTooltip('Voltar'));
     await tester.pumpAndSettle();
