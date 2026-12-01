@@ -44,9 +44,6 @@ class _RankingScreenState extends State<RankingScreen> {
               child: LayoutBuilder(
                 builder: (context, constraints) => SingleChildScrollView(
                   key: const PageStorageKey('ranking-scroll'),
-                  physics: const BouncingScrollPhysics(
-                    parent: AlwaysScrollableScrollPhysics(),
-                  ),
                   padding: EdgeInsets.fromLTRB(
                     constraints.maxWidth >= 700 ? 28 : 20,
                     18,

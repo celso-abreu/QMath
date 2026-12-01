@@ -39,9 +39,6 @@ class HomeScreen extends StatelessWidget {
                 constraints: const BoxConstraints(maxWidth: 1080),
                 child: SingleChildScrollView(
                   key: const PageStorageKey('home-scroll'),
-                  physics: const BouncingScrollPhysics(
-                    parent: AlwaysScrollableScrollPhysics(),
-                  ),
                   padding: EdgeInsets.fromLTRB(
                     horizontalPadding,
                     12,
@@ -118,7 +115,6 @@ class HomeScreen extends StatelessWidget {
                     maxHeight: MediaQuery.sizeOf(context).height * 0.84,
                   ),
                   child: SingleChildScrollView(
-                    physics: const BouncingScrollPhysics(),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,

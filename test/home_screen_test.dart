@@ -84,6 +84,49 @@ Future<void> main() async {
     expect(tester.takeException(), isNull);
     expect(find.byType(HomeScreen), findsOneWidget);
   });
+
+  testWidgets('limites da lista não deixam deslocamento residual', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(640, 1400);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      _app(
+        HomeScreen(
+          progress: const PlayerProgress(),
+          onStart: (mode, practice) {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final scrollable = tester.state<ScrollableState>(find.byType(Scrollable));
+    expect(scrollable.widget.physics, isNot(isA<BouncingScrollPhysics>()));
+    expect(
+      scrollable.widget.physics,
+      isNot(isA<AlwaysScrollableScrollPhysics>()),
+    );
+
+    scrollable.position.jumpTo(scrollable.position.maxScrollExtent);
+    await tester.pump();
+    final bottomGesture = await tester.startGesture(const Offset(160, 560));
+    await bottomGesture.moveBy(const Offset(0, -180));
+    await bottomGesture.up();
+    await tester.pumpAndSettle();
+    expect(scrollable.position.pixels, scrollable.position.maxScrollExtent);
+
+    scrollable.position.jumpTo(0);
+    await tester.pump();
+    final topGesture = await tester.startGesture(const Offset(160, 220));
+    await topGesture.moveBy(const Offset(0, 180));
+    await topGesture.up();
+    await tester.pumpAndSettle();
+    expect(scrollable.position.pixels, 0);
+    expect(tester.takeException(), isNull);
+  });
 }
 
 Widget _app(Widget home, {bool dark = false}) => LiquidGlassWidgets.wrap(

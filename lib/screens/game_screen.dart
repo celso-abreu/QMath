@@ -8,6 +8,7 @@ import '../models/game_result.dart';
 import '../services/question_engine.dart';
 import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
+import '../widgets/answer_input.dart';
 import '../widgets/app_background.dart';
 import '../widgets/app_controls.dart';
 import '../widgets/app_dialog.dart';
@@ -34,6 +35,8 @@ class GameScreen extends StatefulWidget {
 class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   late final QuestionEngine _engine;
   final _remainingNotifier = ValueNotifier<int>(15000);
+  final _typedAnswerController = TextEditingController();
+  final _typedAnswerFocusNode = FocusNode();
   Timer? _timer;
   Timer? _transitionTimer;
   DateTime? _deadline;
@@ -55,6 +58,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   bool _finished = false;
   bool _allowRoutePop = false;
   int? _selectedIndex;
+  AnswerInputMode _inputMode = AnswerInputMode.alternatives;
+  String? _inputError;
   String? _feedback;
   bool? _lastAnswerWasCorrect;
 
@@ -74,6 +79,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     _timer?.cancel();
     _transitionTimer?.cancel();
     _remainingNotifier.dispose();
+    _typedAnswerController.dispose();
+    _typedAnswerFocusNode.dispose();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -89,6 +96,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     if (leftApp && canPause && !_finished && !_paused) {
       // Pause during answer feedback too. Otherwise the advance timer can
       // create a new question and restart the countdown in the background.
+      _typedAnswerFocusNode.unfocus();
       _freezeTimer();
       _transitionTimer?.cancel();
       setState(() {
@@ -165,11 +173,48 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       _queueAdvance();
     } else {
       _startTimer();
+      _focusKeyboard();
     }
+  }
+
+  void _setInputMode(AnswerInputMode mode) {
+    if (_locked || _paused || _finished || _inputMode == mode) return;
+    _typedAnswerFocusNode.unfocus();
+    setState(() {
+      _inputMode = mode;
+      _inputError = null;
+    });
+    if (mode == AnswerInputMode.keyboard) _focusKeyboard();
+  }
+
+  void _focusKeyboard() {
+    if (_inputMode != AnswerInputMode.keyboard ||
+        _locked ||
+        _paused ||
+        _finished) {
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && !_locked && !_paused && !_finished) {
+        _typedAnswerFocusNode.requestFocus();
+      }
+    });
+  }
+
+  void _submitTypedAnswer() {
+    if (_locked || _paused || _finished) return;
+    final value = parseAnswerInput(_typedAnswerController.text);
+    if (value == null) {
+      setState(() => _inputError = 'Digite um número válido.');
+      _typedAnswerFocusNode.requestFocus();
+      return;
+    }
+    _answer(value, -1);
   }
 
   void _answer(num value, int index) {
     if (_locked || _finished || _question == null) return;
+    _typedAnswerFocusNode.unfocus();
     _freezeTimer();
     if (!widget.isPractice && _remainingMs <= 0) {
       _timeout();
@@ -185,6 +230,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     setState(() {
       _locked = true;
       _selectedIndex = index;
+      _inputError = null;
       _lastAnswerWasCorrect = isCorrect;
 
       if (isCorrect) {
@@ -220,6 +266,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
 
   void _timeout() {
     if (_locked || _finished) return;
+    _typedAnswerFocusNode.unfocus();
     HapticFeedback.mediumImpact();
     _timer?.cancel();
     _deadline = null;
@@ -227,6 +274,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     _remainingNotifier.value = 0;
     setState(() {
       _locked = true;
+      _inputError = null;
       _lastAnswerWasCorrect = false;
       _mistakes += 1;
       _streak = 0;
@@ -269,14 +317,18 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       _questions += 1;
       _locked = false;
       _selectedIndex = null;
+      _inputError = null;
+      _typedAnswerController.clear();
       _feedback = null;
       _lastAnswerWasCorrect = null;
     });
     if (!widget.isPractice) _startTimer();
+    _focusKeyboard();
   }
 
   void _finish() {
     if (_finished) return;
+    _typedAnswerFocusNode.unfocus();
     _timer?.cancel();
     _transitionTimer?.cancel();
     _deadline = null;
@@ -301,6 +353,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
 
   Future<void> _confirmEnd() async {
     if (_finished || _paused) return;
+    _typedAnswerFocusNode.unfocus();
     _freezeTimer();
     _transitionTimer?.cancel();
     setState(() => _paused = true);
@@ -336,6 +389,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         _finished) {
       return;
     }
+    _typedAnswerFocusNode.unfocus();
     _freezeTimer();
     setState(() => _paused = true);
 
@@ -455,12 +509,11 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                             },
                           ),
                           const SizedBox(height: 20),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 2),
-                            child: Text(
-                              'Escolha uma alternativa',
-                              style: Theme.of(context).textTheme.titleSmall,
-                            ),
+                          AnswerInputSelector(
+                            value: _inputMode,
+                            onChanged: _locked || _paused
+                                ? null
+                                : _setInputMode,
                           ),
                           const SizedBox(height: 12),
                           AnimatedSwitcher(
@@ -469,15 +522,38 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                             ),
                             switchInCurve: Curves.easeOutCubic,
                             switchOutCurve: Curves.easeInCubic,
-                            child: _AnswerGrid(
-                              key: ValueKey('answers-$_questions'),
-                              question: question,
-                              columns: constraints.maxWidth >= 650 ? 4 : 2,
-                              answerExtent: answerExtent,
-                              locked: _locked,
-                              selectedIndex: _selectedIndex,
-                              onAnswer: _answer,
-                            ),
+                            child: _inputMode == AnswerInputMode.alternatives
+                                ? _AnswerGrid(
+                                    key: ValueKey('answers-$_questions'),
+                                    question: question,
+                                    columns: constraints.maxWidth >= 650
+                                        ? 4
+                                        : 2,
+                                    answerExtent: answerExtent,
+                                    locked: _locked,
+                                    selectedIndex: _selectedIndex,
+                                    onAnswer: _answer,
+                                  )
+                                : KeyboardAnswer(
+                                    key: ValueKey('keyboard-$_questions'),
+                                    controller: _typedAnswerController,
+                                    focusNode: _typedAnswerFocusNode,
+                                    decimal: question.hasDecimal,
+                                    locked: _locked,
+                                    errorText: _inputError,
+                                    onChanged: (value) {
+                                      if (_inputError != null) {
+                                        setState(() => _inputError = null);
+                                      }
+                                    },
+                                    onClear: () {
+                                      _typedAnswerController.clear();
+                                      if (_inputError != null) {
+                                        setState(() => _inputError = null);
+                                      }
+                                    },
+                                    onSubmit: _submitTypedAnswer,
+                                  ),
                           ),
                           const SizedBox(height: 14),
                           AnimatedSwitcher(

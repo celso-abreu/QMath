@@ -1,6 +1,6 @@
 # Revisão visual do QMath
 
-São **27 capturas reais da interface Flutter**, renderizadas por golden tests em um viewport Android de referência com **390 × 844 dp, densidade 2×**. O projeto também registra uma tela estreita de 320 × 700 dp e um tablet de 1024 × 768 dp. Não são mockups; são imagens dos próprios widgets do app, sem substituir uma futura revisão em aparelho físico.
+São **28 capturas reais da interface Flutter**, renderizadas por golden tests em um viewport Android de referência com **390 × 844 dp, densidade 2×**. O projeto também registra uma tela estreita de 320 × 700 dp e um tablet de 1024 × 768 dp. Não são mockups; são imagens dos próprios widgets do app, sem substituir uma futura revisão em aparelho físico.
 
 Os dados de progresso são fictícios e servem apenas para avaliar os componentes preenchidos. Nenhum dado do jogador é utilizado. As mudanças de comportamento e movimento estão descritas em [Revisão de interações, UX e movimento](interaction-review.md).
 
@@ -45,7 +45,8 @@ O nome do arquivo identifica cada estado para facilitar comentários no Pull Req
 - chamadas, instruções, seleção de modo, partida e resultados tiveram textos redundantes removidos ou encurtados;
 - os rótulos da navegação inferior passaram a se adaptar ao espaço disponível, com reticências em vez de overflow durante mudanças de largura;
 - a partida não possui mais rolagem ou overscroll vertical; X e pause ficam fixos no topo e o conteúdo se adapta à altura disponível;
-- as quatro alternativas continuam grandes e acionáveis por toque, sem exigir teclado;
+- o jogador pode alternar entre quatro alternativas grandes e teclado numérico sem reiniciar a questão;
+- as listas usam a física nativa da plataforma nos limites, sem bounce forçado pelo app;
 - as ações do resultado agora ficam em um rodapé sempre visível, enquanto o resumo e os detalhes permanecem roláveis;
 - telas com menos de 740 dp de altura reduzem o emblema e os espaçamentos para exibir a precisão sem sugerir sobreposição pelas ações;
 - um teste em 320 × 700 dp verifica a visibilidade e o funcionamento das ações do resultado;
@@ -74,6 +75,7 @@ O nome do arquivo identifica cada estado para facilitar comentários no Pull Req
 | Diálogo de pausa | [07-game-dialog-light.png](screenshots/07-game-dialog-light.png) |
 | Partida escura | [14-game-dark.png](screenshots/14-game-dark.png) |
 | Partida fixa em celular estreito | [27-game-narrow-light.png](screenshots/27-game-narrow-light.png) |
+| Resposta por teclado | [28-game-keyboard-light.png](screenshots/28-game-keyboard-light.png) |
 
 ### Resultado
 

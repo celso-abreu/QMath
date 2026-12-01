@@ -11,7 +11,7 @@ Arena de desafios matemáticos com uma interface inspirada nas **Apple Human Int
 - **Ranking local:** pódio e classificação calculados com desafios concluídos, filtro por arena e estados vazios orientados à ação. Não simula competidores ou um serviço online.
 - **Carregamento por skeleton:** estrutura equivalente ao Início enquanto o progresso salvo é lido, com movimento desativado quando o sistema solicita redução de animações.
 - **Microinterações:** transições suaves, resposta tátil e estados animados, respeitando a configuração de redução de movimento.
-- **UI responsiva:** layouts que se adaptam ao tamanho da janela e alvos de toque confortáveis. A partida é fixa, sem overscroll vertical, com X/pause no topo e quatro alternativas grandes por toque.
+- **UI responsiva:** layouts que se adaptam ao tamanho da janela e alvos de toque confortáveis. A partida é fixa, sem overscroll vertical, com X/pause no topo e escolha entre alternativas grandes ou teclado numérico.
 - **Acessibilidade:** labels semânticos, feedback que não depende apenas de cor e suporte a escala de texto.
 - **Performance:** fundo estático isolado com `RepaintBoundary`, desfoque apenas em superfícies-chave e cronômetro com atualização restrita à sua própria árvore de widgets.
 
@@ -20,7 +20,8 @@ Arena de desafios matemáticos com uma interface inspirada nas **Apple Human Int
 - 11 arenas: Brutal, adição, subtração, multiplicação, divisão, porcentagem, potenciação, raízes, frações, expressões e equações.
 - Modo cronometrado com 15 segundos por questão; Brutal tem uma vida e os outros modos duas.
 - Treino livre sem cronômetro e com vidas infinitas nas arenas comuns.
-- Quatro alternativas, feedback imediato, níveis a cada cinco acertos e pontuação por velocidade/sequência.
+- Resposta por quatro alternativas ou teclado numérico, inclusive decimais com vírgula ou ponto, usando a mesma correção e pontuação.
+- Feedback imediato, níveis a cada cinco acertos e pontuação por velocidade/sequência.
 - Pausa automática nos modos comuns ao sair do app; o Brutal continua sem pausa.
 - Resumo com pontuação e precisão, ranking local, recordes, histórico e conquistas.
 

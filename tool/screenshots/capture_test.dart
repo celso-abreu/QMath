@@ -77,6 +77,16 @@ Future<void> main() async {
       await tester.pump(const Duration(milliseconds: 80));
       await _capture(tester, '05-game-light', settle: false);
 
+      await tester.tap(find.text('Teclado'));
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.enterText(
+        find.byType(TextField),
+        formatAnswer(question.answer, forceDecimal: question.hasDecimal),
+      );
+      await _capture(tester, '28-game-keyboard-light', settle: false);
+      await tester.tap(find.text('Alternativas'));
+      await tester.pump(const Duration(milliseconds: 100));
+
       final answer = find.text(
         formatAnswer(question.answer, forceDecimal: question.hasDecimal),
       );

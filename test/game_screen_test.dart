@@ -136,6 +136,90 @@ Future<void> main() async {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('teclado responde, mantém preferência e volta às alternativas', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 2;
+    tester.view.physicalSize = const Size(640, 1400);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+
+    final engine = QuestionEngine(random: math.Random(7));
+    final question = engine.create(GameMode.multiplication, correct: 0);
+    await tester.pumpWidget(
+      _app(
+        GameScreen(
+          mode: GameMode.multiplication,
+          isPractice: true,
+          questionEngine: QuestionEngine(random: math.Random(7)),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(TextField), findsNothing);
+
+    await tester.tap(find.text('Teclado'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.byType(TextField), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    final typedAnswer = formatAnswer(question.answer);
+    await tester.enterText(find.byType(TextField), typedAnswer);
+    await tester.tap(find.text('Alternativas'));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.byType(TextField), findsNothing);
+    await tester.tap(find.text('Teclado'));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller?.text,
+      typedAnswer,
+    );
+
+    await tester.tap(find.text('Responder'));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('Resposta certa'), findsOneWidget);
+
+    await tester.pump(const Duration(milliseconds: 1200));
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(find.text('Questão 02'), findsOneWidget);
+    expect(find.byType(TextField), findsOneWidget);
+    expect(tester.widget<TextField>(find.byType(TextField)).controller?.text, isEmpty);
+
+    await tester.tap(find.text('Alternativas'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TextField), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('entrada inválida no teclado não consome resposta nem avança', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(
+        GameScreen(
+          mode: GameMode.multiplication,
+          isPractice: true,
+          questionEngine: QuestionEngine(random: math.Random(7)),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Teclado'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    await tester.enterText(find.byType(TextField), '1,,2');
+    await tester.tap(find.text('Responder'));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('Digite um número válido.'), findsOneWidget);
+
+    await tester.pump(const Duration(milliseconds: 2000));
+    expect(find.text('Questão 01'), findsOneWidget);
+    expect(find.textContaining('Correta:'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('retoma após sair do app durante o feedback', (tester) async {
     final engine = QuestionEngine(random: math.Random(7));
     final question = engine.create(GameMode.multiplication, correct: 0);

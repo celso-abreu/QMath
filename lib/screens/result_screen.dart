@@ -45,9 +45,6 @@ class ResultScreen extends StatelessWidget {
                 children: [
                   Expanded(
                     child: SingleChildScrollView(
-                      physics: const BouncingScrollPhysics(
-                        parent: AlwaysScrollableScrollPhysics(),
-                      ),
                       padding: const EdgeInsets.fromLTRB(20, 10, 20, 30),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,

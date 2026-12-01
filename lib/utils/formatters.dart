@@ -6,6 +6,14 @@ String formatAnswer(num value, {bool forceDecimal = false}) {
   return number.toStringAsFixed(1).replaceAll('.', ',');
 }
 
+num? parseAnswerInput(String input) {
+  final normalized = input.trim().replaceAll(',', '.');
+  if (normalized.isEmpty) return null;
+  final value = num.tryParse(normalized);
+  if (value == null || !value.isFinite) return null;
+  return value;
+}
+
 String formatNumber(int value) => value.toString().replaceAllMapped(
   RegExp(r'\B(?=(\d{3})+(?!\d))'),
   (_) => '.',

@@ -33,9 +33,6 @@ class ProfileScreen extends StatelessWidget {
               child: LayoutBuilder(
                 builder: (context, constraints) => SingleChildScrollView(
                   key: const PageStorageKey('profile-scroll'),
-                  physics: const BouncingScrollPhysics(
-                    parent: AlwaysScrollableScrollPhysics(),
-                  ),
                   padding: EdgeInsets.fromLTRB(
                     constraints.maxWidth >= 700 ? 28 : 20,
                     18,

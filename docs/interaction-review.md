@@ -26,7 +26,8 @@ Esta revisão trata o app como um fluxo contínuo, e não como telas independent
 | Ler correção ou timeout | 900 ms era pouco para ler a resposta | Permanece por 1,8 s, com avanço manual |
 | Gestos verticais na partida | `AlwaysScrollableScrollPhysics` permitia bounce mesmo sem necessidade de rolagem, com resposta irregular conforme a altura | Tela fixa, sem `Scrollable`; toolbar fora da área adaptável e conteúdo reduzido somente quando a altura exige |
 | Posição de X e pause | Os controles acompanhavam o overscroll | X permanece à esquerda e pause à direita, fixos no topo |
-| Responder às questões | Rolagem e toque podiam competir | Quatro alternativas grandes por toque, sem gesto vertical; teclado não é exigido |
+| Bordas das listas | Bounce iOS e `AlwaysScrollableScrollPhysics` eram forçados no Android | Física nativa da plataforma, sem deslocamento residual nos limites superior e inferior |
+| Responder às questões | Só havia alternativas | Seletor Alternativas/Teclado na partida; campo numérico aceita vírgula ou ponto e usa a mesma correção, pontuação e vidas |
 | Avançar questões | Pergunta e alternativas mudavam abruptamente | Transição curta e sincronizada; desativada com redução de movimento |
 | Pausar durante feedback | O botão parecia disponível, mas a ação era ignorada | Estado visual desabilitado enquanto a resposta está bloqueada |
 | Sair do app durante feedback | O timer de avanço podia criar questão e cronômetro em segundo plano | Desafios comuns pausam feedback e cronômetro; retomada usa uma única rotina |
@@ -59,6 +60,8 @@ O movimento comunica causa e estado. Não foram adicionados loops decorativos, p
 - Abertura do modal, seleção de Treino livre e início somente após o fechamento.
 - Partida sem `Scrollable`, com X/pause imóveis após arrastar para cima e para baixo.
 - Alternativas visíveis em 320 × 700 dp, inclusive com texto a 140%.
+- Teclado em 320 dp, entrada inválida sem consumir resposta, acerto, avanço com preferência mantida e retorno às alternativas.
+- Limites superior e inferior das listas sem posição residual após o gesto.
 - Correção legível em viewport de 320 × 700 dp e avanço manual.
 - Saída e retorno do app durante o feedback, sem questão bloqueada.
 - Cálculo de conquistas inéditas e ausência de anúncios repetidos.
