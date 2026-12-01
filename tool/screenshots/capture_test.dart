@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -177,7 +178,9 @@ Future<void> _loadReviewFont(String family, String path) async {
       'Missing $family review font. Run tool/screenshots/prepare_fonts.sh first.',
     );
   }
-  final loader = FontLoader(family)..addFont(file.readAsBytes());
+  final bytes = file.readAsBytesSync();
+  final loader = FontLoader(family)
+    ..addFont(Future<ByteData>.value(ByteData.sublistView(bytes)));
   await loader.load();
 }
 
