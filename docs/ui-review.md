@@ -1,6 +1,6 @@
 # Revisão visual do QMath
 
-São **20 capturas reais da interface Flutter**, renderizadas por golden tests em um viewport Android de referência com **390 × 844 dp, densidade 2×**. O projeto também registra uma tela estreita de 320 × 700 dp e um tablet de 1024 × 768 dp. Não são mockups; são imagens dos próprios widgets do app, sem substituir uma futura revisão em aparelho físico.
+São **21 capturas reais da interface Flutter**, renderizadas por golden tests em um viewport Android de referência com **390 × 844 dp, densidade 2×**. O projeto também registra uma tela estreita de 320 × 700 dp e um tablet de 1024 × 768 dp. Não são mockups; são imagens dos próprios widgets do app, sem substituir uma futura revisão em aparelho físico.
 
 Os dados de progresso são fictícios e servem apenas para avaliar os componentes preenchidos. Nenhum dado do jogador é utilizado.
 
@@ -31,6 +31,7 @@ O nome do arquivo identifica cada estado para facilitar comentários no Pull Req
 - o resultado removeu o card externo e o cartão interno de pontuação; a hierarquia agora vem de escala, peso e espaçamento;
 - a seleção de treino virou um controle segmentado único, e o HUD da partida perdeu o painel decorativo;
 - Modo Brutal, jornada, navegação e elementos interativos mantêm superfícies porque elas comunicam destaque, agrupamento ou ação;
+- o glass foi reforçado com desfoque real, maior transparência, brilho superficial e gradientes translúcidos nos destaques, sem comprometer o contraste;
 - a navegação inferior ficou compacta e centralizada, com ícones sobre os dois rótulos essenciais;
 - o botão de perfil do topo e o atalho “Ver progresso” foram removidos: Progresso agora é acessado somente pela barra inferior;
 - a Início ficou focada nos desafios, sem repetir as estatísticas da tela Progresso;
@@ -49,6 +50,7 @@ O nome do arquivo identifica cada estado para facilitar comentários no Pull Req
 | --- | --- |
 | Início claro | [01-home-light.png](screenshots/01-home-light.png) |
 | Arenas claras | [02-home-arenas-light.png](screenshots/02-home-arenas-light.png) |
+| Glass da navegação sobre conteúdo rolado | [21-home-glass-light.png](screenshots/21-home-glass-light.png) |
 | Seleção de modo | [03-mode-sheet-light.png](screenshots/03-mode-sheet-light.png) |
 | Treino livre selecionado | [04-mode-sheet-practice-light.png](screenshots/04-mode-sheet-practice-light.png) |
 | Início escuro | [13-home-dark.png](screenshots/13-home-dark.png) |

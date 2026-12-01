@@ -23,8 +23,17 @@ class AppTabBar extends StatelessWidget {
       child: GlassContainer(
         width: 252,
         borderRadius: 28,
-        blur: 24,
-        opacity: context.isDarkTheme ? 0.86 : 0.88,
+        blur: 28,
+        opacity: context.isDarkTheme ? 0.62 : 0.68,
+        shadows: [
+          BoxShadow(
+            color: context.isDarkTheme
+                ? Colors.black.withAlpha(90)
+                : Colors.black.withAlpha(24),
+            blurRadius: 32,
+            offset: const Offset(0, 12),
+          ),
+        ],
         padding: const EdgeInsets.all(5),
         child: SizedBox(
           height: 54,
@@ -95,7 +104,7 @@ class _TabItem extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
               decoration: BoxDecoration(
                 color: selected
-                    ? AppTheme.primary.withAlpha(context.isDarkTheme ? 38 : 24)
+                    ? AppTheme.primary.withAlpha(context.isDarkTheme ? 52 : 32)
                     : Colors.transparent,
                 borderRadius: BorderRadius.circular(22),
               ),

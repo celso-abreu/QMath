@@ -35,6 +35,13 @@ Future<void> main() async {
       await tester.pumpAndSettle();
       await _capture(tester, '02-home-arenas-light');
 
+      await tester.drag(
+        find.byKey(const PageStorageKey('home-scroll')),
+        const Offset(0, 100),
+      );
+      await tester.pumpAndSettle();
+      await _capture(tester, '21-home-glass-light');
+
       await tester.ensureVisible(find.text('Adição'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Adição'));

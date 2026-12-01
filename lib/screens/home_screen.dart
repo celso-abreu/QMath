@@ -129,8 +129,8 @@ class HomeScreen extends StatelessWidget {
                 margin: const EdgeInsets.all(12),
                 padding: const EdgeInsets.fromLTRB(22, 12, 22, 22),
                 borderRadius: 32,
-                blur: 28,
-                opacity: context.isDarkTheme ? 0.92 : 0.94,
+                blur: 32,
+                opacity: context.isDarkTheme ? 0.76 : 0.80,
                 child: ConstrainedBox(
                   constraints: BoxConstraints(
                     maxHeight: MediaQuery.sizeOf(context).height * 0.84,
@@ -237,7 +237,7 @@ class _HeroChallenge extends StatelessWidget {
     gradient: const LinearGradient(
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
-      colors: [Color(0xFF17243B), Color(0xFF123D68), Color(0xFF493A80)],
+      colors: [Color(0xC717243B), Color(0xD1123D68), Color(0xCC493A80)],
     ),
     borderColor: Colors.white.withAlpha(36),
     shadows: const [

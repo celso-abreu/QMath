@@ -145,8 +145,8 @@ class AppIconButton extends StatelessWidget {
       width: size,
       height: size,
       borderRadius: size * 0.34,
-      blur: 12,
-      opacity: context.isDarkTheme ? 0.58 : 0.64,
+      blur: 16,
+      opacity: context.isDarkTheme ? 0.48 : 0.56,
       semanticLabel: tooltip,
       onTap: () {
         HapticFeedback.selectionClick();

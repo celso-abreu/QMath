@@ -64,18 +64,32 @@ class GlassContainer extends StatelessWidget {
           color:
               borderColor ??
               (context.isDarkTheme
-                  ? Colors.white.withAlpha(28)
-                  : Colors.white.withAlpha(185)),
+                  ? Colors.white.withAlpha(42)
+                  : Colors.white.withAlpha(220)),
           width: borderWidth,
         ),
       ),
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          onTap: onTap,
-          onLongPress: onLongPress,
-          borderRadius: radius,
-          child: Padding(padding: padding ?? EdgeInsets.zero, child: child),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: blur > 0
+              ? LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Colors.white.withAlpha(context.isDarkTheme ? 12 : 22),
+                    Colors.white.withAlpha(context.isDarkTheme ? 2 : 5),
+                  ],
+                )
+              : null,
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: onTap,
+            onLongPress: onLongPress,
+            borderRadius: radius,
+            child: Padding(padding: padding ?? EdgeInsets.zero, child: child),
+          ),
         ),
       ),
     );

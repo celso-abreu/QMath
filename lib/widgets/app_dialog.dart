@@ -26,8 +26,8 @@ Future<T?> showAppDialog<T>({
     child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 420),
       child: GlassContainer(
-        blur: 26,
-        opacity: dialogContext.isDarkTheme ? 0.94 : 0.95,
+        blur: 30,
+        opacity: dialogContext.isDarkTheme ? 0.82 : 0.86,
         borderRadius: 28,
         padding: const EdgeInsets.all(24),
         child: Column(
