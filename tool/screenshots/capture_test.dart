@@ -267,6 +267,16 @@ Future<void> main() async {
 
       await tester.pumpWidget(_app(const HomeLoadingSkeleton()));
       await _capture(tester, '25-loading-skeleton-light');
+      await _disposeTree(tester);
+
+      await tester.pumpWidget(
+        _app(RankingScreen(
+          progress: _longRankingProgress,
+          onPlay: () {},
+          referenceDate: DateTime(2026, 11, 30),
+        )),
+      );
+      await _capture(tester, '33-ranking-classification-light');
     });
 
     testWidgets('email authentication and connected account', (tester) async {
@@ -518,3 +528,8 @@ final _signedInRepository = FakeAuthRepository(
   initialAccount: const AuthAccount(email: 'jogador@qmath.app'),
 );
 final _signedInAuth = AuthService(_signedInRepository);
+
+final _longRankingProgress = PlayerProgress(history: [
+  ..._progress.history,
+  GameRecord(modeKey: 'div', score: 6890, correct: 16, level: 5, streak: 9, finishedAt: DateTime(2026, 11, 22, 17)),
+]);

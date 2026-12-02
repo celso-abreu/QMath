@@ -54,7 +54,7 @@ void main() {
 
     expect(find.text('Ranking'), findsOneWidget);
     expect(find.text('Seu top 3'), findsOneWidget);
-    expect(find.text('Classificação'), findsOneWidget);
+    expect(find.text('Classificação'), findsNothing);
     expect(tester.getTopLeft(find.text('Ranking')).dy, lessThan(80));
     expect(tester.takeException(), isNull);
 
@@ -83,6 +83,19 @@ void main() {
 
     await tester.tap(find.text('Escolher desafio'));
     expect(playRequested, isTrue);
+  });
+
+  testWidgets('ranking com mais de três mostra classificação completa', (tester) async {
+    _setSurface(tester);
+    final progress = PlayerProgress(history: [
+      ..._progress.history,
+      _record('div', 6890, correct: 16, day: 22),
+    ]);
+    await tester.pumpWidget(_app(RankingScreen(progress: progress, onPlay: () {})));
+    await tester.pumpAndSettle();
+    expect(find.text('Classificação'), findsOneWidget);
+    expect(find.text('4º · Divisão'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('ranking preenchido não apresenta overflow em 320 dp com texto a 200%', (
