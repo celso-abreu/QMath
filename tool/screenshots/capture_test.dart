@@ -53,12 +53,9 @@ Future<void> main() async {
       )));
       await _capture(tester, '01-home-light');
 
-      await _reveal(tester, find.text('Avançadas'));
-      await tester.tap(find.text('Avançadas'));
-      await tester.pumpAndSettle();
       await _reveal(tester, find.text('Equações'));
       await tester.pumpAndSettle();
-      await _capture(tester, '02-home-arenas-light');
+      await _capture(tester, '02-home-modes-light');
 
       await tester.drag(
         find.byKey(const PageStorageKey('home-scroll')),
@@ -67,9 +64,6 @@ Future<void> main() async {
       await tester.pumpAndSettle();
       await _capture(tester, '21-home-glass-light');
 
-      await _reveal(tester, find.text('Essenciais'));
-      await tester.tap(find.text('Essenciais'));
-      await tester.pumpAndSettle();
       await _reveal(tester, find.text('Adição'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Adição'));
@@ -210,13 +204,7 @@ Future<void> main() async {
       ), dark: true),
       );
       await _capture(tester, '13-home-dark');
-      await _reveal(tester, find.text('Avançadas'));
-      await tester.tap(find.text('Avançadas'));
-      await tester.pumpAndSettle();
-      await _capture(tester, '37-home-advanced-dark');
-      await _reveal(tester, find.text('Essenciais'));
-      await tester.tap(find.text('Essenciais'));
-      await tester.pumpAndSettle();
+      await _capture(tester, '37-home-modes-dark');
 
       await tester.pumpWidget(
         _app(
@@ -344,13 +332,7 @@ Future<void> main() async {
       ));
       await tester.pumpAndSettle();
       await _capture(tester, '38-home-zoom-light');
-      await _reveal(tester, find.text('Avançadas'));
-      await tester.tap(find.text('Avançadas'));
-      await tester.pumpAndSettle();
-      await _capture(tester, '39-home-advanced-zoom-light');
-      await _reveal(tester, find.text('Essenciais'));
-      await tester.tap(find.text('Essenciais'));
-      await tester.pumpAndSettle();
+      await _capture(tester, '39-home-modes-zoom-light');
       await _reveal(tester, find.text('Adição'));
       await tester.tap(find.text('Adição'));
       await tester.pumpAndSettle();

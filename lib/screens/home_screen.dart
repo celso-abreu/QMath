@@ -11,8 +11,6 @@ import '../widgets/app_background.dart';
 import '../widgets/app_controls.dart';
 import '../widgets/app_pressable.dart';
 
-enum _ArenaGroup { essentials, advanced }
-
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
@@ -30,15 +28,11 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  _ArenaGroup _group = _ArenaGroup.essentials;
-
-  static const _essentialModes = [
+  static const _modes = [
     GameMode.addition,
     GameMode.subtraction,
     GameMode.multiplication,
     GameMode.division,
-  ];
-  static const _advancedModes = [
     GameMode.percentage,
     GameMode.powers,
     GameMode.roots,
@@ -56,112 +50,84 @@ class _HomeScreenState extends State<HomeScreen> {
         child: ScrollConfiguration(
           behavior: _HomeScrollBehavior(),
           child: LayoutBuilder(
-            builder: (context, constraints) {
-              final width = constraints.maxWidth;
-              final horizontalPadding = width >= 900
-                  ? 32.0
-                  : width < 340
-                  ? 16.0
-                  : 20.0;
-              final textScale = MediaQuery.textScalerOf(
-                context,
-              ).scale(1.0);
-              final useTwoColumns = width >= 780 && textScale <= 1.3;
-
-              return Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 1080),
-                  child: CustomScrollView(
-                    key: const PageStorageKey('home-scroll'),
-                    physics: const ClampingScrollPhysics(),
-                    slivers: [
-                      SliverPersistentHeader(
-                        pinned: true,
-                        delegate: _HomeHeaderDelegate(
-                          textScale: textScale,
-                          horizontalPadding: horizontalPadding,
-                          onOpenProgress: widget.onOpenProgress,
-                        ),
-                      ),
-                      SliverPadding(
-                        padding: EdgeInsets.fromLTRB(
-                          horizontalPadding,
-                          8,
-                          horizontalPadding,
-                          142,
-                        ),
-                        sliver: SliverToBoxAdapter(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              _HeroChallenge(
-                                best:
-                                    widget.progress.bestCorrect[GameMode
-                                        .brutal
-                                        .key] ??
-                                    0,
-                                onPlay: () => _showModeSheet(
-                                  context,
-                                  GameMode.brutal,
-                                ),
-                              ),
-                              if (widget.progress.sessions > 0) ...[
-                                const SizedBox(height: 18),
-                                _ProgressSummary(
-                                  progress: widget.progress,
-                                  onTap: widget.onOpenProgress,
-                                ),
-                              ],
-                              const SizedBox(height: 28),
-                              const AppSectionHeader(
-                                title: 'Arenas',
-                                subtitle:
-                                    'Escolha uma operação para começar.',
-                              ),
-                              const SizedBox(height: 16),
-                              if (useTwoColumns)
-                                _WideArenaGroups(
-                                  bestCorrect: widget.progress.bestCorrect,
-                                  onSelect: _openArena,
-                                )
-                              else ...[
-                                _ArenaSegmentedControl(
-                                  value: _group,
-                                  onChanged: _selectGroup,
-                                ),
-                                const SizedBox(height: 12),
-                                AnimatedSwitcher(
-                                  duration: context.motion(
-                                    const Duration(milliseconds: 180),
-                                  ),
-                                  child: KeyedSubtree(
-                                    key: ValueKey(_group),
-                                    child: _ArenaList(
-                                      bestCorrect: widget.progress.bestCorrect,
-                                      modes: _group == _ArenaGroup.essentials
-                                          ? _essentialModes
-                                          : _advancedModes,
-                                      onSelect: _openArena,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                              const SizedBox(height: 14),
-                              Text(
-                                'Desafios salvam recordes. Treino livre não entra no ranking.',
-                                style: Theme.of(context).textTheme.bodySmall
-                                    ?.copyWith(
-                                      color: context.textSecondary,
-                                      height: 1.45,
-                                    ),
-                              ),
-                            ],
+              builder: (context, constraints) {
+                final width = constraints.maxWidth;
+                final horizontalPadding = width >= 900
+                    ? 32.0
+                    : width < 340
+                    ? 16.0
+                    : 20.0;
+                final textScale = MediaQuery.textScalerOf(
+                  context,
+                ).scale(1.0);
+                return Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 760),
+                    child: CustomScrollView(
+                      key: const PageStorageKey('home-scroll'),
+                      physics: const ClampingScrollPhysics(),
+                      slivers: [
+                        SliverPersistentHeader(
+                          pinned: true,
+                          delegate: _HomeHeaderDelegate(
+                            textScale: textScale,
+                            horizontalPadding: horizontalPadding,
+                            onOpenProgress: widget.onOpenProgress,
                           ),
                         ),
-                      ),
-                    ],
+                        SliverPadding(
+                          padding: EdgeInsets.fromLTRB(
+                            horizontalPadding,
+                            8,
+                            horizontalPadding,
+                            142,
+                          ),
+                          sliver: SliverToBoxAdapter(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                _HeroChallenge(
+                                  best:
+                                      widget.progress.bestCorrect[GameMode
+                                          .brutal
+                                          .key] ??
+                                      0,
+                                  onPlay: () => _showModeSheet(
+                                    context,
+                                    GameMode.brutal,
+                                  ),
+                                ),
+                                if (widget.progress.sessions > 0) ...[
+                                  const SizedBox(height: 18),
+                                  _ProgressSummary(
+                                    progress: widget.progress,
+                                    onTap: widget.onOpenProgress,
+                                  ),
+                                ],
+                                const SizedBox(height: 28),
+                                const AppSectionHeader(title: 'Modos'),
+                                const SizedBox(height: 14),
+                                _ArenaList(
+                                  bestCorrect: widget.progress.bestCorrect,
+                                  modes: _modes,
+                                  onSelect: _openArena,
+                                ),
+                                const SizedBox(height: 14),
+                                Text(
+                                  'Desafios salvam recordes. Treinos não entram no ranking.',
+                                  style: Theme.of(context).textTheme.bodySmall
+                                      ?.copyWith(
+                                        color: context.textSecondary,
+                                        height: 1.45,
+                                      ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
             );
           },
           ),
@@ -169,12 +135,6 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     ),
   );
-
-  void _selectGroup(_ArenaGroup group) {
-    if (_group == group) return;
-    HapticFeedback.selectionClick();
-    setState(() => _group = group);
-  }
 
   void _openArena(GameMode mode) {
     HapticFeedback.selectionClick();
@@ -366,7 +326,7 @@ class _HomeHeaderDelegate extends SliverPersistentHeaderDelegate {
   double get minExtent => 62 + ((textScale - 1).clamp(0.0, 1.0) * 26);
 
   @override
-  double get maxExtent => 118 + ((textScale - 1).clamp(0.0, 1.0) * 42);
+  double get maxExtent => 96 + ((textScale - 1).clamp(0.0, 1.0) * 42);
 
   @override
   Widget build(
@@ -405,24 +365,10 @@ class _HomeHeaderDelegate extends SliverPersistentHeaderDelegate {
                   bottom: 12,
                   child: Opacity(
                     opacity: 1 - progress,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          'QMath',
-                          style: Theme.of(context).textTheme.headlineLarge
-                              ?.copyWith(color: context.textPrimary),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          'Sua arena matemática',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(color: context.textSecondary),
-                        ),
-                      ],
+                    child: Text(
+                      'Início',
+                      style: Theme.of(context).textTheme.headlineLarge
+                          ?.copyWith(color: context.textPrimary),
                     ),
                   ),
                 ),
@@ -436,7 +382,7 @@ class _HomeHeaderDelegate extends SliverPersistentHeaderDelegate {
                     opacity: progress,
                     child: Center(
                       child: Text(
-                        'QMath',
+                        'Início',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.titleMedium
@@ -560,8 +506,8 @@ class _HeroChallenge extends StatelessWidget {
                         Expanded(
                           child: Text(
                             best > 0
-                                ? '$best acertos · recorde'
-                                : 'Seu primeiro desafio',
+                                ? 'Recorde: $best acertos'
+                                : 'Sem recorde',
                             style: TextStyle(
                               color: Colors.white.withAlpha(220),
                               fontSize: 12,
@@ -701,155 +647,6 @@ class _SummaryMetric extends StatelessWidget {
           context,
         ).textTheme.bodySmall?.copyWith(color: context.textSecondary),
       ),
-    ],
-  );
-}
-
-class _ArenaSegmentedControl extends StatelessWidget {
-  const _ArenaSegmentedControl({required this.value, required this.onChanged});
-
-  final _ArenaGroup value;
-  final ValueChanged<_ArenaGroup> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final essentials = _ArenaSegment(
-      label: 'Essenciais',
-      selected: value == _ArenaGroup.essentials,
-      onTap: () => onChanged(_ArenaGroup.essentials),
-    );
-    final advanced = _ArenaSegment(
-      label: 'Avançadas',
-      selected: value == _ArenaGroup.advanced,
-      onTap: () => onChanged(_ArenaGroup.advanced),
-    );
-    final stackSegments =
-        MediaQuery.textScalerOf(context).scale(1.0) > 1.3;
-    return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: stackSegments
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                essentials,
-                const SizedBox(height: 4),
-                advanced,
-              ],
-            )
-          : Row(children: [Expanded(child: essentials), Expanded(child: advanced)]),
-    );
-  }
-}
-
-class _ArenaSegment extends StatelessWidget {
-  const _ArenaSegment({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    selected: selected,
-    label: label,
-    child: InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(10),
-      child: AnimatedContainer(
-        duration: context.motion(const Duration(milliseconds: 160)),
-        constraints: const BoxConstraints(minHeight: 44),
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 9),
-        decoration: BoxDecoration(
-          color: selected ? context.cardSurface : Colors.transparent,
-          borderRadius: BorderRadius.circular(10),
-          boxShadow: selected
-              ? const [
-                  BoxShadow(
-                    color: Color(0x14000000),
-                    blurRadius: 5,
-                    offset: Offset(0, 2),
-                  ),
-                ]
-              : null,
-        ),
-        child: Text(
-          label,
-          textAlign: TextAlign.center,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            color: selected ? context.textPrimary : context.textSecondary,
-            fontSize: 14,
-            fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-          ),
-        ),
-      ),
-    ),
-  );
-}
-
-class _WideArenaGroups extends StatelessWidget {
-  const _WideArenaGroups({required this.bestCorrect, required this.onSelect});
-
-  final Map<String, int> bestCorrect;
-  final ValueChanged<GameMode> onSelect;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Expanded(
-        child: _ArenaGroupColumn(
-          bestCorrect: bestCorrect,
-          title: 'Essenciais',
-          modes: _HomeScreenState._essentialModes,
-          onSelect: onSelect,
-        ),
-      ),
-      const SizedBox(width: 20),
-      Expanded(
-        child: _ArenaGroupColumn(
-          bestCorrect: bestCorrect,
-          title: 'Avançadas',
-          modes: _HomeScreenState._advancedModes,
-          onSelect: onSelect,
-        ),
-      ),
-    ],
-  );
-}
-
-class _ArenaGroupColumn extends StatelessWidget {
-  const _ArenaGroupColumn({
-    required this.bestCorrect,
-    required this.title,
-    required this.modes,
-    required this.onSelect,
-  });
-
-  final Map<String, int> bestCorrect;
-  final String title;
-  final List<GameMode> modes;
-  final ValueChanged<GameMode> onSelect;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Padding(
-        padding: const EdgeInsets.only(left: 4, bottom: 10),
-        child: Text(title, style: Theme.of(context).textTheme.titleSmall),
-      ),
-      _ArenaList(modes: modes, bestCorrect: bestCorrect, onSelect: onSelect),
     ],
   );
 }

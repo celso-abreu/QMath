@@ -36,8 +36,8 @@ O nome do arquivo identifica cada estado para facilitar comentários no Pull Req
 - a navegação usa `liquid_glass_widgets` 1.23.0, com refração, lente de seleção, física de toque e backdrop compartilhado; o `GlassScaffold` gerencia a composição da camada funcional e seus efeitos de borda;
 - Modo Brutal e jornada permanecem na camada de conteúdo, com gradientes sólidos; o material óptico fica reservado aos controles, seguindo a [referência da Apple](https://developer.apple.com/br/documentation/technologyoverviews/adopting-liquid-glass);
 - os shaders são pré-carregados na inicialização; Impeller usa a qualidade premium e Skia/Web usa o fallback standard da biblioteca, portanto as capturas golden não demonstram toda a refração de um dispositivo compatível;
-- a Início ganhou grande título QMath com transição para título compacto na rolagem, atalho de Progresso e resumo real de Partidas, Acertos e Sequência;
-- as dez arenas comuns foram organizadas em Essenciais e Avançadas: segmented control no telefone e dois grupos lado a lado no tablet;
+- a Início usa o título de seção “Início”, sem repetir o nome do produto, com transição para título compacto na rolagem, atalho de Progresso e resumo real de Partidas, Acertos e Sequência;
+- os dez modos comuns aparecem em uma única lista, sem separação por dificuldade; o tablet mantém a mesma estrutura com largura de leitura controlada;
 - a sheet de modo ficou opaca e rolável, com fechar no lado inicial, seletor textual e CTA principal preservado;
 - o estudo das decisões e referências Apple está em [Tela inicial — estudo e redesenho inspirado no iOS](home-ios-review.md);
 - a navegação inferior ficou compacta e responsiva, com Início, Ranking e Progresso;
@@ -68,12 +68,12 @@ O nome do arquivo identifica cada estado para facilitar comentários no Pull Req
 | Tela | Arquivo |
 | --- | --- |
 | Início claro | [01-home-light.png](screenshots/01-home-light.png) |
-| Arenas claras | [02-home-arenas-light.png](screenshots/02-home-arenas-light.png) |
+| Modos em tema claro | [02-home-modes-light.png](screenshots/02-home-modes-light.png) |
 | Glass da navegação sobre conteúdo rolado | [21-home-glass-light.png](screenshots/21-home-glass-light.png) |
 | Seleção de modo | [03-mode-sheet-light.png](screenshots/03-mode-sheet-light.png) |
 | Treino livre selecionado | [04-mode-sheet-practice-light.png](screenshots/04-mode-sheet-practice-light.png) |
 | Início escuro | [13-home-dark.png](screenshots/13-home-dark.png) |
-| Arenas avançadas em tema escuro | [37-home-advanced-dark.png](screenshots/37-home-advanced-dark.png) |
+| Modos em tema escuro | [37-home-modes-dark.png](screenshots/37-home-modes-dark.png) |
 | Estado inicial sem partidas | [40-home-empty-light.png](screenshots/40-home-empty-light.png) |
 
 ### Partida e diálogos
@@ -134,7 +134,7 @@ As capturas de autenticação usam um backend falso e o endereço fictício `jog
 | Celular estreito em tema escuro | [17-home-narrow-dark.png](screenshots/17-home-narrow-dark.png) |
 | Tablet em tema claro | [18-home-tablet-light.png](screenshots/18-home-tablet-light.png) |
 | Início com texto a 200% | [38-home-zoom-light.png](screenshots/38-home-zoom-light.png) |
-| Arenas avançadas com texto a 200% | [39-home-advanced-zoom-light.png](screenshots/39-home-advanced-zoom-light.png) |
+| Modos com texto a 200% | [39-home-modes-zoom-light.png](screenshots/39-home-modes-zoom-light.png) |
 | Sheet rolável com texto a 200% | [41-mode-sheet-zoom-light.png](screenshots/41-mode-sheet-zoom-light.png) |
 
 ## Atualizar as capturas

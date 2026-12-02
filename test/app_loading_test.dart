@@ -34,7 +34,7 @@ Future<void> main() async {
 
     expect(find.byType(HomeLoadingSkeleton), findsNothing);
     expect(find.byType(MainShell), findsOneWidget);
-    expect(find.text('Arenas'), findsOneWidget);
+    expect(find.text('Modos'), findsOneWidget);
   });
 
   testWidgets('skeleton respeita redução de movimento', (tester) async {

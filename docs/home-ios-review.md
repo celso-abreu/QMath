@@ -26,42 +26,38 @@ A tela era funcional e mantinha boa identidade, mas apresentava três limitaçõ
 
 ## Decisões de implementação
 
-- Título grande **QMath** que colapsa para um título compacto durante a rolagem, com atalho de navegação para Progresso.
+- Título de seção **Início**, sem repetir o nome do produto, que colapsa para um título compacto durante a rolagem. O atalho para Progresso permanece no lado oposto.
 - Desafio Brutal em superfície sólida de conteúdo; glass permanece no botão e na navegação persistente.
 - Resumo com **Partidas, Acertos e Sequência**, derivados de `PlayerProgress`, sem métricas fictícias.
-- Arenas Essenciais e Avançadas: segmento no telefone; duas colunas quando houver largura e texto sem zoom elevado.
+- Todos os modos em uma única lista, sem separação entre essenciais e avançados. A seção usa o rótulo objetivo **Modos**. Em telas largas, a mesma lista é limitada a 760 dp para preservar a leitura.
 - Linhas agrupadas opacas, símbolo + título + recorde + disclosure chevron. Todos os dez modos continuam acessíveis.
 - Sheet com superfície opaca, fechamento inicial, seletor textual e CTA principal preservado.
 - Rolagem única com `ClampingScrollPhysics` explícita, gestos nativos e contenção nas bordas, sem deslocamento residual. Navegação por abas, regras de partida e armazenamento local permanecem inalterados.
-- Com texto acima de 130%, os grupos de arenas deixam de usar duas colunas; o seletor e o resumo refluem verticalmente, sem quebrar palavras ou reduzir alvos de toque.
+- Com texto acima de 130%, o resumo reflui verticalmente e o hero reorganiza recorde e CTA sem truncamento ou redução dos alvos de toque.
 - O conteúdo do hero define explicitamente a largura total do cartão; recorde e CTA ficam em linhas próprias para não competir por espaço.
 
 ## Cobertura de comportamento
 
 - Abertura e fechamento explícito da sheet; escolha de Treino livre e início adiado até o término da transição.
 - CTA principal abrindo e iniciando Brutal como desafio, não como treino.
-- Alternância entre Essenciais e Avançadas, com acesso efetivo a Equações e aos demais modos avançados.
+- Lista única com todos os dez modos comuns, incluindo Equações, sem seletor de categoria.
 - Resumo alimentado por `sessions`, `totalCorrect`, `bestStreak` e recordes reais; ausência de cartão vazio para um perfil sem partidas.
 - Atalho do cabeçalho integrado à aba Progresso e retorno ao Início pelo `MainShell`.
-- Dois grupos simultâneos em telas largas e divulgação progressiva no telefone.
+- A mesma estrutura e os mesmos modos em telefone e tablet; nenhum rótulo Essenciais/Avançadas.
 - Sheet, título, hero e listas em 320 dp com texto a 200%.
 - Limites de rolagem verificados por gestos; estado de rolagem preservado ao trocar de aba.
 
 ## Verificação automatizada da implementação
 
-No commit `2eb326e` da implementação:
-
-- [Flutter CI — push `46817486967`](https://github.com/celso-abreu/QMath/actions/runs/46817486967): análise estática e toda a suíte passaram.
-- [Flutter CI — pull request `46817492380`](https://github.com/celso-abreu/QMath/actions/runs/46817492380): mesma validação no contexto do PR, aprovada.
-- [QMath UI Screenshots — `46817486986`](https://github.com/celso-abreu/QMath/actions/runs/46817486986): oito testes de captura passaram; as imagens foram publicadas no commit `37f2e67`.
+A revisão atual é validada por análise estática, toda a suíte de testes e oito rotinas de captura no GitHub Actions. Os testes também verificam explicitamente a ausência do nome do produto no cabeçalho e dos rótulos Essenciais/Avançadas.
 
 ## Evidências visuais
 
 - `docs/screenshots/01-home-light.png` e `13-home-dark.png`: hierarquia inicial e variantes cromáticas.
-- `02-home-arenas-light.png` e `37-home-advanced-dark.png`: título compacto, grupo avançado e disclosure.
+- `02-home-modes-light.png` e `37-home-modes-dark.png`: título compacto, lista única e disclosure.
 - `17-home-narrow-dark.png`: composição em 320 dp.
-- `18-home-tablet-light.png`: dois grupos lado a lado.
-- `38-home-zoom-light.png` e `39-home-advanced-zoom-light.png`: texto a 200% e seletor refluido.
+- `18-home-tablet-light.png`: lista única com largura de leitura controlada.
+- `38-home-zoom-light.png` e `39-home-modes-zoom-light.png`: texto a 200% e lista rolável sem grupos.
 - `41-mode-sheet-zoom-light.png`: sheet rolável com texto a 200%.
 - `40-home-empty-light.png`: estado inicial sem métricas fictícias.
 

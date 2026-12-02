@@ -44,17 +44,17 @@ extension GameModeInfo on GameMode {
   };
 
   String get subtitle => switch (this) {
-    GameMode.brutal => 'Uma vida. Até onde você chega?',
-    GameMode.addition => 'Some pontos e vitórias.',
-    GameMode.subtraction => 'Menos tempo. Mais foco.',
-    GameMode.multiplication => 'Multiplique seu potencial.',
-    GameMode.division => 'Precisão em cada resposta.',
-    GameMode.percentage => 'Números da vida real.',
-    GameMode.powers => 'Potência máxima.',
-    GameMode.roots => 'Encontre a solução.',
-    GameMode.fractions => 'Divida e conquiste.',
-    GameMode.expressions => 'Ordem é tudo.',
-    GameMode.equations => 'Descubra o valor de x.',
+    GameMode.brutal => 'Todas as operações. Uma vida.',
+    GameMode.addition => 'Cálculos de adição.',
+    GameMode.subtraction => 'Cálculos de subtração.',
+    GameMode.multiplication => 'Cálculos de multiplicação.',
+    GameMode.division => 'Cálculos de divisão.',
+    GameMode.percentage => 'Cálculos de porcentagem.',
+    GameMode.powers => 'Cálculos de potenciação.',
+    GameMode.roots => 'Cálculos de raízes.',
+    GameMode.fractions => 'Operações com frações.',
+    GameMode.expressions => 'Expressões com várias operações.',
+    GameMode.equations => 'Equações com uma incógnita.',
   };
 
   String get symbol => switch (this) {

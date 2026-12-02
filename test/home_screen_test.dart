@@ -28,11 +28,12 @@ Future<void> main() async {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('QMath'), findsOneWidget);
-    expect(find.text('Sua arena matemática'), findsOneWidget);
+    expect(find.text('Início'), findsOneWidget);
+    expect(find.text('QMath'), findsNothing);
+    expect(find.text('Sua arena matemática'), findsNothing);
     expect(find.text('Modo Brutal'), findsOneWidget);
     expect(find.text('Seu progresso'), findsNothing);
-    expect(find.text('Equações'), findsNothing);
+    expect(find.text('Equações'), findsOneWidget);
 
     await _reveal(tester, find.text('Adição'));
     await tester.pumpAndSettle();
@@ -91,7 +92,7 @@ Future<void> main() async {
     expect(startedPractice, isFalse);
   });
 
-  testWidgets('divulgação progressiva mantém todas as arenas acessíveis', (
+  testWidgets('lista única mantém todos os modos acessíveis com zoom', (
     tester,
   ) async {
     _setSurface(tester, width: 320, height: 700);
@@ -107,21 +108,18 @@ Future<void> main() async {
     );
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    expect(find.text('+'), findsOneWidget);
+    expect(find.text('Essenciais'), findsNothing);
+    expect(find.text('Avançadas'), findsNothing);
 
-    await _reveal(tester, find.text('Avançadas'));
-    await tester.tap(find.text('Avançadas'));
-    await tester.pumpAndSettle();
-    expect(find.text('Adição'), findsNothing);
-    expect(find.text('Equações'), findsOneWidget);
-    expect(find.text('x²'), findsOneWidget);
-    expect(find.text('√'), findsOneWidget);
+    for (final mode in GameMode.values.skip(1)) {
+      expect(find.text(mode.title), findsOneWidget);
+    }
     await _reveal(tester, find.text('Equações'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('layout largo mostra os dois grupos sem controle segmentado', (
+  testWidgets('layout largo mantém uma única lista sem grupos', (
     tester,
   ) async {
     _setSurface(tester, width: 1024, height: 768);
@@ -135,8 +133,9 @@ Future<void> main() async {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Essenciais'), findsOneWidget);
-    expect(find.text('Avançadas'), findsOneWidget);
+    expect(find.text('Essenciais'), findsNothing);
+    expect(find.text('Avançadas'), findsNothing);
+    expect(find.text('Adição'), findsOneWidget);
     expect(find.text('Equações'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -173,7 +172,7 @@ Future<void> main() async {
     final scrollable = tester.state<ScrollableState>(find.byType(Scrollable));
     scrollable.position.jumpTo(scrollable.position.maxScrollExtent);
     await tester.pumpAndSettle();
-    expect(find.text('QMath'), findsOneWidget);
+    expect(find.text('Início'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
