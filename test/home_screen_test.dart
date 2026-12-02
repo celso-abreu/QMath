@@ -227,9 +227,14 @@ Future<void> _reveal(WidgetTester tester, Finder finder) async {
       await tester.pumpAndSettle();
       return;
     }
-    await tester.drag(
-      find.byType(Scrollable).last,
-      Offset(0, rect.top >= height ? -320 : 320),
+    final scrollable = Scrollable.of(finder.evaluate().single);
+    final position = scrollable.position;
+    final delta = rect.top < 0 ? rect.top - 48 : rect.bottom - height + 48;
+    position.jumpTo(
+      (position.pixels + delta).clamp(
+        position.minScrollExtent,
+        position.maxScrollExtent,
+      ),
     );
     await tester.pumpAndSettle();
   }
