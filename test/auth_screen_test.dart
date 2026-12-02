@@ -170,6 +170,7 @@ Future<void> _sendLink(WidgetTester tester) async {
     find.byKey(const Key('auth-email-field')),
     'jogador@qmath.app',
   );
+  await tester.ensureVisible(find.text('Enviar link de acesso'));
   await tester.tap(find.text('Enviar link de acesso'));
   await tester.pumpAndSettle();
 }

@@ -68,6 +68,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Nenhum resultado nesta arena'), findsOneWidget);
+    await tester.ensureVisible(find.text('Ver todas as arenas'));
     await tester.tap(find.text('Ver todas as arenas'));
     await tester.pumpAndSettle();
     expect(find.text('Seu top 3'), findsOneWidget);

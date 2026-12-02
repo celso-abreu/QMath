@@ -95,7 +95,7 @@ class _RankingScreenState extends State<RankingScreen> {
                         const SizedBox(height: 24),
                         _WeeklyGoalCard(goal: weeklyGoal, onPlay: widget.onPlay),
                       ],
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 20),
                       _ArenaFilter(
                         value: _filter,
                         onChanged: (mode) {
@@ -103,7 +103,7 @@ class _RankingScreenState extends State<RankingScreen> {
                           setState(() => _filter = mode);
                         },
                       ),
-                      const SizedBox(height: 28),
+                      const SizedBox(height: 24),
                       if (entries.isEmpty)
                         _EmptyRanking(
                           filtered: _filter != null,
@@ -115,7 +115,7 @@ class _RankingScreenState extends State<RankingScreen> {
                           title: 'Seu top 3',
                           subtitle: 'Sua melhor partida e os próximos resultados.',
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 14),
                         _TopThree(entries: entries.take(3).toList()),
                         if (entries.length > 3) ...[
                           const SizedBox(height: 30),
@@ -173,7 +173,7 @@ class _WeeklyGoalCard extends StatelessWidget {
           colors: [Color(0xFF142C4B), Color(0xFF075FAF), Color(0xFF58428C)],
         ),
         borderColor: Colors.white.withAlpha(34),
-        padding: const EdgeInsets.all(22),
+        padding: const EdgeInsets.all(20),
         shadows: const [
           BoxShadow(
             color: Color(0x26075FAF),
@@ -214,7 +214,7 @@ class _WeeklyGoalCard extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 16),
                 Text(
                   title,
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
@@ -230,7 +230,7 @@ class _WeeklyGoalCard extends StatelessWidget {
                     height: 1.4,
                   ),
                 ),
-                const SizedBox(height: 18),
+                const SizedBox(height: 14),
                 ClipRRect(
                   borderRadius: BorderRadius.circular(20),
                   child: LinearProgressIndicator(
@@ -253,12 +253,16 @@ class _WeeklyGoalCard extends StatelessWidget {
                     height: 1.45,
                   ),
                 ),
-                const SizedBox(height: 18),
-                AppButton(
-                  label: goal.isComplete ? 'Jogar novamente' : 'Jogar agora',
-                  icon: Icons.play_arrow_rounded,
-                  variant: AppButtonVariant.glass,
-                  onPressed: onPlay,
+                const SizedBox(height: 12),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: AppButton(
+                    label: goal.isComplete ? 'Jogar novamente' : 'Jogar agora',
+                    icon: Icons.play_arrow_rounded,
+                    variant: AppButtonVariant.glass,
+                    expand: false,
+                    onPressed: onPlay,
+                  ),
                 ),
               ],
             ),
@@ -509,12 +513,14 @@ class _ChampionMetric extends StatelessWidget {
   final String label;
 
   @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) => Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 6,
+      children: [
       Icon(icon, size: 18, color: Colors.white.withAlpha(220)),
-      const SizedBox(width: 6),
-      Flexible(
+      ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: constraints.maxWidth),
         child: Text(
           label,
           style: const TextStyle(
@@ -524,7 +530,8 @@ class _ChampionMetric extends StatelessWidget {
           ),
         ),
       ),
-    ],
+      ],
+    ),
   );
 }
 

@@ -255,6 +255,9 @@ Future<void> main() async {
       await tester.tap(find.text('Ranking').first);
       await tester.pumpAndSettle();
       await _capture(tester, '23-ranking-dark');
+      await tester.ensureVisible(find.text('18.420'));
+      await tester.pumpAndSettle();
+      await _capture(tester, '35-ranking-champion-dark');
       await _disposeTree(tester);
 
       await tester.pumpWidget(
@@ -277,6 +280,9 @@ Future<void> main() async {
         )),
       );
       await _capture(tester, '33-ranking-classification-light');
+      await tester.ensureVisible(find.text('Classificação'));
+      await tester.pumpAndSettle();
+      await _capture(tester, '34-ranking-rows-light');
     });
 
     testWidgets('email authentication and connected account', (tester) async {

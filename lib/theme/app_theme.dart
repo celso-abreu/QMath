@@ -229,7 +229,7 @@ extension QMathThemeContext on BuildContext {
   /// Adjusts accent text to WCAG AA against the current surface while
   /// preserving its hue. Decorative icons can keep the original accent.
   Color readableAccent(Color color) {
-    final background = isDarkTheme ? AppTheme.darkSurface : AppTheme.canvas;
+    final background = isDarkTheme ? AppTheme.darkCanvas : AppTheme.canvas;
     var adjusted = color;
     for (var attempt = 0; attempt < 12; attempt += 1) {
       if (colorContrastRatio(adjusted, background) >= 4.5) return adjusted;
