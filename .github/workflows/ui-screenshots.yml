@@ -1,0 +1,122 @@
+name: QMath UI Screenshots
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Commit updated captures to docs/screenshots
+        required: true
+        default: false
+        type: boolean
+  push:
+    paths:
+      - 'lib/**'
+      - 'tool/screenshots/**'
+      - 'tool/create_contact_sheet.py'
+      - '.github/workflows/ui-screenshots.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: qmath-ui-screenshots-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Prepare real review fonts
+        run: ./tool/screenshots/prepare_fonts.sh
+
+      - name: Capture Flutter screens
+        id: capture
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          flutter test --update-goldens tool/screenshots/capture_test.dart 2>&1 | tee screenshot-test.log
+
+      - name: Publish capture diagnostics
+        if: steps.capture.outcome == 'failure'
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          raw = Path('screenshot-test.log').read_text(errors='replace')
+          failure_start = raw.find('❌')
+          if failure_start >= 0:
+              raw = raw[failure_start:]
+          lines = raw.splitlines()
+          keywords = (
+              'RenderFlex', 'overflowed', 'EXCEPTION', 'TestFailure',
+              'Expected:', 'Actual:', 'email authentication',
+          )
+          matches = [i for i, line in enumerate(lines) if any(k in line for k in keywords)]
+          selected = set()
+          for index in matches[:12]:
+              selected.update(range(max(0, index - 12), min(len(lines), index + 8)))
+          detail = '\n'.join(lines[i][:600] for i in sorted(selected))
+          text = (detail + '\n--- LOG TAIL ---\n' + raw[-4000:])[:18000]
+          text = text.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+          print(f'::error::{text or "Screenshot capture failed."}')
+          PY
+
+      - name: Print compact capture diagnostics
+        if: steps.capture.outcome == 'failure'
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          raw = Path('screenshot-test.log').read_text(errors='replace')
+          print(raw[-18000:])
+          PY
+
+      - name: Upload capture failure log
+        if: steps.capture.outcome == 'failure'
+        uses: actions/upload-artifact@v7
+        with:
+          name: qmath-capture-failure-${{ github.sha }}
+          path: screenshot-test.log
+          if-no-files-found: error
+          retention-days: 3
+
+      - name: Validate capture
+        if: steps.capture.outcome == 'failure'
+        run: exit 1
+
+      - name: Prepare review images
+        run: |
+          mkdir -p docs/screenshots
+          cp tool/screenshots/goldens/*.png docs/screenshots/
+          python3 -m pip install --quiet Pillow
+          python3 tool/create_contact_sheet.py
+
+      - name: Upload screenshots artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: qmath-ui-screenshots-${{ github.sha }}
+          path: docs/screenshots/*.png
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish screenshots to branch
+        if: (github.event_name == 'push' && github.ref != 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.publish)
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/screenshots
+          if ! git diff --cached --quiet; then
+            git commit -m 'Update QMath visual review screenshots'
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi

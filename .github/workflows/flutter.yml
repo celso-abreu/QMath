@@ -1,0 +1,132 @@
+name: Flutter CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  analyze-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze
+        id: analyze
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          dart analyze --format=machine 2>&1 | tee analyzer.log
+
+      - name: Publish analyzer diagnostics
+        if: steps.analyze.outcome == 'failure'
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          levels = {'INFO': 'notice', 'WARNING': 'warning', 'ERROR': 'error'}
+          count = 0
+          for raw in Path('analyzer.log').read_text().splitlines():
+              parts = raw.split('|', 7)
+              if len(parts) != 8 or parts[0] not in levels:
+                  continue
+              severity, _, code, filename, line, column, _, message = parts
+              try:
+                  filename = str(Path(filename).relative_to(Path.cwd()))
+              except ValueError:
+                  pass
+              message = message.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+              print(
+                  f'::{levels[severity]} file={filename},line={line},'
+                  f'col={column},title={code}::{message}'
+              )
+              count += 1
+          if count == 0:
+              print('::error::Flutter analysis failed without machine-readable diagnostics.')
+          PY
+
+      - name: Validate analysis
+        if: steps.analyze.outcome == 'failure'
+        run: exit 1
+
+      - name: Test
+        id: test
+        continue-on-error: true
+        run: flutter test --reporter json > test-results.jsonl
+
+      - name: Publish test diagnostics
+        if: steps.test.outcome == 'failure'
+        run: |
+          python3 - <<'PY'
+          import json
+          from collections import defaultdict
+          from pathlib import Path
+
+          suites = {}
+          tests = {}
+          errors = defaultdict(list)
+          logs = defaultdict(list)
+          failed = []
+          for raw in Path('test-results.jsonl').read_text().splitlines():
+              try:
+                  event = json.loads(raw)
+              except json.JSONDecodeError:
+                  continue
+              kind = event.get('type')
+              if kind == 'suite':
+                  suite = event['suite']
+                  suites[suite['id']] = suite['path']
+              elif kind == 'testStart':
+                  test = event['test']
+                  tests[test['id']] = test
+              elif kind == 'error':
+                  errors[event.get('testID')].append(event.get('error', ''))
+              elif kind == 'print':
+                  logs[event.get('testID')].append(event.get('message', ''))
+              elif kind == 'testDone' and event.get('result') != 'success':
+                  failed.append(event.get('testID'))
+
+          def escape(value):
+              return value.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+
+          for test_id in failed:
+              test = tests.get(test_id, {})
+              path = suites.get(test.get('suiteID'), 'test')
+              name = test.get('name', 'Flutter test')
+              detail = '\n'.join(errors.get(test_id, []))
+              output = '\n'.join(logs.get(test_id, []))
+              message = f'{detail}\n{output}'.strip() or 'Test failed without diagnostics.'
+              print(f'::error file={path},title={escape(name)}::{escape(message[-12000:])}')
+          if not failed:
+              print('::error::Flutter tests failed without machine-readable diagnostics.')
+          PY
+
+      - name: Print compact test diagnostics
+        if: steps.test.outcome == 'failure'
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          for raw in Path('test-results.jsonl').read_text().splitlines():
+              event = json.loads(raw)
+              if event.get('type') == 'error':
+                  print(event.get('error', '')[-7000:])
+          PY
+
+      - name: Validate tests
+        if: steps.test.outcome == 'failure'
+        run: exit 1
