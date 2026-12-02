@@ -1,6 +1,6 @@
 # Revisão visual do QMath
 
-São **32 capturas reais da interface Flutter**, renderizadas por golden tests em um viewport Android de referência com **390 × 844 dp, densidade 2×**. O projeto também registra uma tela estreita de 320 × 700 dp e um tablet de 1024 × 768 dp. Não são mockups; são imagens dos próprios widgets do app, sem substituir uma futura revisão em aparelho físico.
+São **41 capturas reais da interface Flutter**, além da folha de contato, renderizadas por golden tests em um viewport Android de referência com **390 × 844 dp, densidade 2×**. O projeto também registra uma tela estreita de 320 × 700 dp, texto a 200% e um tablet de 1024 × 768 dp. Não são mockups; são imagens dos próprios widgets do app, sem substituir uma futura revisão em aparelho físico.
 
 Os dados de progresso são fictícios e servem apenas para avaliar os componentes preenchidos. Nenhum dado do jogador é utilizado. As mudanças de comportamento e movimento estão descritas em [Revisão de interações, UX e movimento](interaction-review.md).
 
@@ -36,7 +36,10 @@ O nome do arquivo identifica cada estado para facilitar comentários no Pull Req
 - a navegação usa `liquid_glass_widgets` 1.23.0, com refração, lente de seleção, física de toque e backdrop compartilhado; o `GlassScaffold` gerencia a composição da camada funcional e seus efeitos de borda;
 - Modo Brutal e jornada permanecem na camada de conteúdo, com gradientes sólidos; o material óptico fica reservado aos controles, seguindo a [referência da Apple](https://developer.apple.com/br/documentation/technologyoverviews/adopting-liquid-glass);
 - os shaders são pré-carregados na inicialização; Impeller usa a qualidade premium e Skia/Web usa o fallback standard da biblioteca, portanto as capturas golden não demonstram toda a refração de um dispositivo compatível;
-- o bloco de marca, a tagline e o título redundante foram removidos do topo do Início;
+- a Início ganhou grande título QMath com transição para título compacto na rolagem, atalho de Progresso e resumo real de Partidas, Acertos e Sequência;
+- as dez arenas comuns foram organizadas em Essenciais e Avançadas: segmented control no telefone e dois grupos lado a lado no tablet;
+- a sheet de modo ficou opaca e rolável, com fechar no lado inicial, seletor textual e CTA principal preservado;
+- o estudo das decisões e referências Apple está em [Tela inicial — estudo e redesenho inspirado no iOS](home-ios-review.md);
 - a navegação inferior ficou compacta e responsiva, com Início, Ranking e Progresso;
 - o ranking local apresenta pódio, classificação, filtro por arena e estados vazios sem inventar competidores;
 - o carregamento inicial usa skeleton com a geometria do conteúdo e respeita redução de movimento;
@@ -46,8 +49,8 @@ O nome do arquivo identifica cada estado para facilitar comentários no Pull Req
 - Modo Brutal e jornada identificam desafio/meta com pills legíveis sobre seus gradientes;
 - Ranking ganhou selo local, filtro identificado, bases no pódio e acertos por colocação; continua usando apenas resultados salvos no aparelho;
 - Resultado concentra emblema e pontuação em um destaque suave, usa emblema dourado para novo recorde e agrupa precisão e conquistas com mais clareza;
-- o botão de perfil do topo e o atalho “Ver progresso” foram removidos: Progresso agora é acessado somente pela barra inferior;
-- a Início ficou focada nos desafios, sem repetir as estatísticas da tela Progresso;
+- o botão de perfil do topo abre a aba Progresso sem criar um destino paralelo; a barra inferior continua sendo a navegação principal;
+- a Início oferece apenas um resumo escaneável do progresso; recordes detalhados, histórico e conquistas continuam na aba Progresso;
 - chamadas, instruções, seleção de modo, partida e resultados tiveram textos redundantes removidos ou encurtados;
 - os rótulos da navegação inferior passaram a se adaptar ao espaço disponível, com reticências em vez de overflow durante mudanças de largura;
 - a partida não possui mais rolagem ou overscroll vertical; X e pause ficam fixos no topo e o conteúdo se adapta à altura disponível;
@@ -70,6 +73,8 @@ O nome do arquivo identifica cada estado para facilitar comentários no Pull Req
 | Seleção de modo | [03-mode-sheet-light.png](screenshots/03-mode-sheet-light.png) |
 | Treino livre selecionado | [04-mode-sheet-practice-light.png](screenshots/04-mode-sheet-practice-light.png) |
 | Início escuro | [13-home-dark.png](screenshots/13-home-dark.png) |
+| Arenas avançadas em tema escuro | [37-home-advanced-dark.png](screenshots/37-home-advanced-dark.png) |
+| Estado inicial sem partidas | [40-home-empty-light.png](screenshots/40-home-empty-light.png) |
 
 ### Partida e diálogos
 
@@ -128,6 +133,9 @@ As capturas de autenticação usam um backend falso e o endereço fictício `jog
 | --- | --- |
 | Celular estreito em tema escuro | [17-home-narrow-dark.png](screenshots/17-home-narrow-dark.png) |
 | Tablet em tema claro | [18-home-tablet-light.png](screenshots/18-home-tablet-light.png) |
+| Início com texto a 200% | [38-home-zoom-light.png](screenshots/38-home-zoom-light.png) |
+| Arenas avançadas com texto a 200% | [39-home-advanced-zoom-light.png](screenshots/39-home-advanced-zoom-light.png) |
+| Sheet rolável com texto a 200% | [41-mode-sheet-zoom-light.png](screenshots/41-mode-sheet-zoom-light.png) |
 
 ## Atualizar as capturas
 
