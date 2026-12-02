@@ -462,7 +462,7 @@ class _ChampionCard extends StatelessWidget {
                   children: [
                     Text(
                       formatNumber(record.score),
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: Colors.white,
                         fontSize: MediaQuery.textScalerOf(context).scale(1.0) > 1.3
                             ? 30
