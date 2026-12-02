@@ -72,6 +72,7 @@ class _RankingScreenState extends State<RankingScreen> {
                               children: [
                                 Text(
                                   'Ranking',
+                                  key: const Key('ranking-title'),
                                   style: Theme.of(context).textTheme.headlineLarge,
                                 ),
                                 const SizedBox(height: 6),
@@ -186,7 +187,7 @@ class _WeeklyGoalCard extends StatelessWidget {
             Positioned(
               right: -18,
               top: -44,
-              child: const Icon(
+              child: Icon(
                 Icons.emoji_events_rounded,
                 size: 152,
                 color: Colors.white.withAlpha(14),
@@ -238,8 +239,7 @@ class _WeeklyGoalCard extends StatelessWidget {
                     color: Colors.white,
                     backgroundColor: Colors.white.withAlpha(45),
                     semanticsLabel: 'Progresso da meta semanal',
-                    semanticsValue:
-                        '${(goal.progress * 100).round()} por cento',
+                    semanticsValue: '${(goal.progress * 100).round()}',
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -392,7 +392,7 @@ class _ChampionCard extends StatelessWidget {
               top: -20,
               child: MediaQuery(
                 data: MediaQuery.of(context).copyWith(textScaler: TextScaler.noScaling),
-                child: const Icon(
+                child: Icon(
                 Icons.workspace_premium_rounded,
                 size: 122,
                 color: Colors.white.withAlpha(14),
@@ -514,12 +514,14 @@ class _ChampionMetric extends StatelessWidget {
     children: [
       Icon(icon, size: 18, color: Colors.white.withAlpha(220)),
       const SizedBox(width: 6),
-      Text(
-        label,
-        style: const TextStyle(
-          color: Colors.white,
-          fontSize: 13,
-          fontWeight: FontWeight.w600,
+      Flexible(
+        child: Text(
+          label,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ),
     ],
@@ -614,7 +616,7 @@ class _EmptyRanking extends StatelessWidget {
         ),
         const SizedBox(height: 18),
         Text(
-          filtered ? 'Nenhum resultado nesta arena' : 'A primeira posição é sua',
+          filtered ? 'Nenhum resultado nesta arena' : 'Seu ranking começa aqui',
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.titleLarge,
         ),

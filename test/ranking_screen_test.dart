@@ -49,12 +49,16 @@ void main() {
     tester,
   ) async {
     _setSurface(tester);
-    await tester.pumpWidget(_app(RankingScreen(progress: _progress, onPlay: () {})));
+    await tester.pumpWidget(_app(RankingScreen(
+      progress: _fourEntryProgress,
+      onPlay: () {},
+      referenceDate: DateTime(2026, 11, 30),
+    )));
     await tester.pumpAndSettle();
 
     expect(find.text('Ranking'), findsOneWidget);
     expect(find.text('Seu top 3'), findsOneWidget);
-    expect(find.text('Classificação'), findsNothing);
+    expect(find.text('Classificação'), findsOneWidget);
     expect(tester.getTopLeft(find.text('Ranking')).dy, lessThan(80));
     expect(tester.takeException(), isNull);
 
@@ -105,7 +109,7 @@ void main() {
     await tester.pumpWidget(
       _app(
         RankingScreen(
-          progress: _progress,
+          progress: _fourEntryProgress,
           onPlay: () {},
           referenceDate: DateTime(2026, 11, 30),
         ),
@@ -115,10 +119,6 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(tester.takeException(), isNull);
-    expect(find.text('Seu top 3'), findsOneWidget);
-    await tester.ensureVisible(find.text('Classificação'));
-    await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(find.text('Seu top 3'), findsOneWidget);
     await tester.ensureVisible(find.text('Classificação'));
@@ -140,6 +140,11 @@ GameRecord _record(
   streak: correct,
   finishedAt: DateTime(2026, 11, day),
 );
+
+final _fourEntryProgress = PlayerProgress(history: [
+  ..._progress.history,
+  _record('div', 6890, correct: 16, day: 22),
+]);
 
 final _progress = PlayerProgress(
   history: [

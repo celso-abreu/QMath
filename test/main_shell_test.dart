@@ -30,7 +30,7 @@ Future<void> main() async {
     expect(find.byTooltip('Abrir meu progresso'), findsNothing);
     expect(find.text('Ver progresso'), findsNothing);
 
-    await tester.tap(find.text('Ranking').last);
+    await tester.tap(find.text('Ranking').first);
     await tester.pumpAndSettle();
     expect(find.text('Seu ranking começa aqui'), findsOneWidget);
     await tester.tap(find.text('Escolher desafio'));

@@ -59,19 +59,6 @@ jobs:
               print('::error::Flutter analysis failed without machine-readable diagnostics.')
           PY
 
-      - name: Publish compact diagnostics to branch
-        if: failure() && github.event_name == 'push' && github.ref != 'refs/heads/main'
-        run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          mkdir -p docs/diagnostics
-          cp analyzer.log docs/diagnostics/last-failure.log
-          git add docs/diagnostics/last-failure.log
-          if ! git diff --cached --quiet; then
-            git commit -m 'Record CI failure diagnostics'
-            git push origin "HEAD:${GITHUB_REF_NAME}"
-          fi
-
       - name: Validate analysis
         if: steps.analyze.outcome == 'failure'
         run: exit 1

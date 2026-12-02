@@ -131,12 +131,17 @@ class _AuthScreenState extends State<AuthScreen> {
                       child: Align(
                         alignment: Alignment.centerLeft,
                         child: Row(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
                             const AppLogo(size: 38, showWordmark: false),
                             const SizedBox(width: 10),
-                            Text(
+                            Flexible(
+                              child: Text(
                               'QMath',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: Theme.of(context).textTheme.titleLarge,
+                              ),
                             ),
                           ],
                         ),
@@ -290,7 +295,15 @@ class _AuthScreenState extends State<AuthScreen> {
         ),
         const SizedBox(height: 12),
         Text(
-          'Confirme pelo e-mail. Enviamos o link para',
+          'Confirme pelo e-mail',
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+            color: context.textSecondary,
+          ),
+        ),
+        const SizedBox(height: 5),
+        Text(
+          'Enviamos o link para',
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.bodyLarge?.copyWith(
             color: context.textSecondary,

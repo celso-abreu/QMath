@@ -79,6 +79,7 @@ Future<void> main() async {
 
     expect(find.text('Reenviar em 60s'), findsOneWidget);
     await tester.pump(const Duration(seconds: 61));
+    await tester.ensureVisible(find.text('Reenviar link'));
     await tester.tap(find.text('Reenviar link'));
     await tester.pumpAndSettle();
     expect(repository.sentEmails, hasLength(2));

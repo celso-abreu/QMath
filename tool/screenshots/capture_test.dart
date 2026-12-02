@@ -240,7 +240,7 @@ Future<void> main() async {
         authService: _reviewAuth,
       )),
       );
-      await tester.tap(find.text('Ranking').last);
+      await tester.tap(find.text('Ranking').first);
       await tester.pumpAndSettle();
       await _capture(tester, '22-ranking-light');
       await _disposeTree(tester);
@@ -252,7 +252,7 @@ Future<void> main() async {
         authService: _reviewAuth,
       ), dark: true),
       );
-      await tester.tap(find.text('Ranking').last);
+      await tester.tap(find.text('Ranking').first);
       await tester.pumpAndSettle();
       await _capture(tester, '23-ranking-dark');
       await _disposeTree(tester);
@@ -317,7 +317,7 @@ Future<void> main() async {
       ), dark: true),
       );
       await _capture(tester, '17-home-narrow-dark');
-      await tester.tap(find.text('Ranking').last);
+      await tester.tap(find.text('Ranking').first);
       await tester.pumpAndSettle();
       await _capture(tester, '26-ranking-narrow-dark');
       await _disposeTree(tester);
