@@ -108,7 +108,7 @@ class AppButton extends StatelessWidget {
               Flexible(
                 child: Text(
                   label,
-                  maxLines: MediaQuery.textScalerOf(context).scale(1) > 1.3 ? 2 : 1,
+                  maxLines: MediaQuery.textScalerOf(context).scale(1.0) > 1.3 ? 2 : 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: foreground,

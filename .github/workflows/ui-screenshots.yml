@@ -91,6 +91,19 @@ jobs:
           if-no-files-found: error
           retention-days: 3
 
+      - name: Publish compact diagnostics to branch
+        if: failure() && github.event_name == 'push' && github.ref != 'refs/heads/main'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          mkdir -p docs/diagnostics
+          cp screenshot-test.log docs/diagnostics/last-failure.log
+          git add docs/diagnostics/last-failure.log
+          if ! git diff --cached --quiet; then
+            git commit -m 'Record CI failure diagnostics'
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+
       - name: Validate capture
         if: steps.capture.outcome == 'failure'
         run: exit 1

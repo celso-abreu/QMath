@@ -182,7 +182,7 @@ class _WeeklyGoalCard extends StatelessWidget {
         ],
         child: Stack(
           children: [
-            if (MediaQuery.textScalerOf(context).scale(1) <= 1.3)
+            if (MediaQuery.textScalerOf(context).scale(1.0) <= 1.3)
             Positioned(
               right: -18,
               top: -44,
@@ -386,7 +386,7 @@ class _ChampionCard extends StatelessWidget {
         shadows: const [],
         child: Stack(
           children: [
-            if (MediaQuery.textScalerOf(context).scale(1) <= 1.3)
+            if (MediaQuery.textScalerOf(context).scale(1.0) <= 1.3)
             Positioned(
               right: -8,
               top: -20,
