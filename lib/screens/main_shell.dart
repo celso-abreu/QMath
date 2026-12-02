@@ -39,7 +39,11 @@ class _MainShellState extends State<MainShell> {
   @override
   Widget build(BuildContext context) {
     final pages = [
-      HomeScreen(progress: widget.progress, onStart: widget.onStart),
+      HomeScreen(
+        progress: widget.progress,
+        onStart: widget.onStart,
+        onOpenProgress: () => _selectTab(2),
+      ),
       RankingScreen(
         progress: widget.progress,
         onPlay: () => _selectTab(0),

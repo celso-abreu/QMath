@@ -52,6 +52,9 @@ Future<void> main() async {
       )));
       await _capture(tester, '01-home-light');
 
+      await tester.ensureVisible(find.text('Avançadas'));
+      await tester.tap(find.text('Avançadas'));
+      await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Equações'));
       await tester.pumpAndSettle();
       await _capture(tester, '02-home-arenas-light');
@@ -63,6 +66,9 @@ Future<void> main() async {
       await tester.pumpAndSettle();
       await _capture(tester, '21-home-glass-light');
 
+      await tester.ensureVisible(find.text('Essenciais'));
+      await tester.tap(find.text('Essenciais'));
+      await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Adição'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Adição'));
@@ -203,6 +209,13 @@ Future<void> main() async {
       ), dark: true),
       );
       await _capture(tester, '13-home-dark');
+      await tester.ensureVisible(find.text('Avançadas'));
+      await tester.tap(find.text('Avançadas'));
+      await tester.pumpAndSettle();
+      await _capture(tester, '37-home-advanced-dark');
+      await tester.ensureVisible(find.text('Essenciais'));
+      await tester.tap(find.text('Essenciais'));
+      await tester.pumpAndSettle();
 
       await tester.pumpWidget(
         _app(
@@ -323,6 +336,22 @@ Future<void> main() async {
       ), dark: true),
       );
       await _capture(tester, '17-home-narrow-dark');
+      await tester.pumpWidget(_app(
+        HomeScreen(progress: _progress, onStart: _noop),
+        textScale: 2,
+      ));
+      await tester.pumpAndSettle();
+      await _capture(tester, '38-home-zoom-light');
+      await tester.ensureVisible(find.text('Avançadas'));
+      await tester.tap(find.text('Avançadas'));
+      await tester.pumpAndSettle();
+      await _capture(tester, '39-home-advanced-zoom-light');
+      await _disposeTree(tester);
+      await tester.pumpWidget(_app(MainShell(
+        progress: _progress,
+        onStart: _noop,
+        authService: _reviewAuth,
+      ), dark: true));
       await tester.tap(find.text('Ranking').first);
       await tester.pumpAndSettle();
       await _capture(tester, '26-ranking-narrow-dark');
@@ -359,6 +388,13 @@ Future<void> main() async {
         authService: _reviewAuth,
       )));
       await _capture(tester, '18-home-tablet-light');
+      await _disposeTree(tester);
+      _setSurface(tester);
+      await tester.pumpWidget(_app(HomeScreen(
+        progress: const PlayerProgress(),
+        onStart: _noop,
+      )));
+      await _capture(tester, '40-home-empty-light');
     });
   });
 }
