@@ -28,7 +28,14 @@ Future<void> main() async {
 
     expect(find.text('Arenas'), findsOneWidget);
     expect(find.byTooltip('Abrir meu progresso'), findsNothing);
-    expect(find.text('Ver progresso'), findsNothing);
+    expect(find.byTooltip('Ver progresso'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Ver progresso'));
+    await tester.pumpAndSettle();
+    expect(find.text('Seu progresso'), findsOneWidget);
+    expect(find.text('Recordes por arena'), findsOneWidget);
+    await tester.tap(find.text('Início').last);
+    await tester.pumpAndSettle();
 
     await tester.tap(find.text('Ranking').first);
     await tester.pumpAndSettle();

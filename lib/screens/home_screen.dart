@@ -733,6 +733,7 @@ class _ArenaSegmentedControl extends StatelessWidget {
       ),
       child: stackSegments
           ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 essentials,
                 const SizedBox(height: 4),

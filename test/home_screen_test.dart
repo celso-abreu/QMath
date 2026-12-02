@@ -65,6 +65,32 @@ Future<void> main() async {
     expect(startedPractice, isTrue);
   });
 
+  testWidgets('CTA principal inicia um desafio Brutal', (tester) async {
+    GameMode? startedMode;
+    bool? startedPractice;
+    _setSurface(tester);
+    await tester.pumpWidget(
+      _app(
+        HomeScreen(
+          progress: const PlayerProgress(),
+          onStart: (mode, practice) {
+            startedMode = mode;
+            startedPractice = practice;
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Jogar agora'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Jogar Brutal'));
+    await tester.pump(const Duration(milliseconds: 250));
+    await tester.pumpAndSettle();
+
+    expect(startedMode, GameMode.brutal);
+    expect(startedPractice, isFalse);
+  });
+
   testWidgets('divulgação progressiva mantém todas as arenas acessíveis', (
     tester,
   ) async {
