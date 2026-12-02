@@ -56,9 +56,9 @@ void main() {
     )));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('ranking-title')), findsOneWidget);
-    expect(find.text('Seu top 3'), findsOneWidget);
-    expect(find.text('Classificação'), findsOneWidget);
+    expect(find.byKey(const Key('ranking-title')), findsOneWidget, reason: 'título inicial');
+    expect(find.text('Seu top 3'), findsOneWidget, reason: 'top 3');
+    expect(find.text('Classificação'), findsOneWidget, reason: 'classificação');
     expect(tester.getTopLeft(find.byKey(const Key('ranking-title'))).dy, lessThan(80));
     expect(tester.takeException(), isNull);
 
@@ -67,11 +67,11 @@ void main() {
     await tester.tap(find.text('Equações').last);
     await tester.pumpAndSettle();
 
-    expect(find.text('Nenhum resultado nesta arena'), findsOneWidget);
+    expect(find.text('Nenhum resultado nesta arena'), findsOneWidget, reason: 'estado filtrado');
     await tester.ensureVisible(find.text('Ver todas as arenas'));
     await tester.tap(find.text('Ver todas as arenas'));
     await tester.pumpAndSettle();
-    expect(find.text('Seu top 3'), findsOneWidget);
+    expect(find.text('Seu top 3'), findsOneWidget, reason: 'top 3');
   });
 
   testWidgets('ranking vazio leva o jogador às arenas', (tester) async {
@@ -98,8 +98,8 @@ void main() {
     ]);
     await tester.pumpWidget(_app(RankingScreen(progress: progress, onPlay: () {})));
     await tester.pumpAndSettle();
-    expect(find.text('Classificação'), findsOneWidget);
-    expect(find.text('4º · Divisão'), findsOneWidget);
+    expect(find.text('Classificação'), findsOneWidget, reason: 'classificação');
+    expect(find.text('4º · Divisão'), findsOneWidget, reason: 'quarta posição');
     expect(tester.takeException(), isNull);
   });
 
@@ -123,7 +123,7 @@ void main() {
     final exception = tester.takeException();
     if (exception != null) debugDumpApp();
     expect(exception, isNull);
-    expect(find.text('Seu top 3'), findsOneWidget);
+    expect(find.text('Seu top 3'), findsOneWidget, reason: 'top 3');
     await tester.ensureVisible(find.text('Classificação'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
