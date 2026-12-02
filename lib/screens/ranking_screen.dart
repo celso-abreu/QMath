@@ -59,10 +59,14 @@ class _RankingScreenState extends State<RankingScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                      Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 12,
+                        runSpacing: 10,
                         children: [
-                          Expanded(
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 470),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -79,14 +83,10 @@ class _RankingScreenState extends State<RankingScreen> {
                               ],
                             ),
                           ),
-                          const SizedBox(width: 12),
-                          const Padding(
-                            padding: EdgeInsets.only(top: 5),
-                            child: AppPill(
-                              label: 'LOCAL',
-                              icon: Icons.lock_outline_rounded,
-                              color: AppTheme.green,
-                            ),
+                          const AppPill(
+                            label: 'LOCAL',
+                            icon: Icons.lock_outline_rounded,
+                            color: AppTheme.green,
                           ),
                         ],
                       ),
@@ -182,10 +182,11 @@ class _WeeklyGoalCard extends StatelessWidget {
         ],
         child: Stack(
           children: [
+            if (MediaQuery.textScalerOf(context).scale(1) <= 1.3)
             Positioned(
               right: -18,
               top: -44,
-              child: Icon(
+              child: const Icon(
                 Icons.emoji_events_rounded,
                 size: 152,
                 color: Colors.white.withAlpha(14),
@@ -385,13 +386,17 @@ class _ChampionCard extends StatelessWidget {
         shadows: const [],
         child: Stack(
           children: [
+            if (MediaQuery.textScalerOf(context).scale(1) <= 1.3)
             Positioned(
               right: -8,
               top: -20,
-              child: Icon(
+              child: MediaQuery(
+                data: MediaQuery.of(context).copyWith(textScaler: TextScaler.noScaling),
+                child: const Icon(
                 Icons.workspace_premium_rounded,
                 size: 122,
                 color: Colors.white.withAlpha(14),
+              ),
               ),
             ),
             Column(

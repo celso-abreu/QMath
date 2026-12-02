@@ -115,6 +115,18 @@ jobs:
               print('::error::Flutter tests failed without machine-readable diagnostics.')
           PY
 
+      - name: Print compact test diagnostics
+        if: steps.test.outcome == 'failure'
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          for raw in Path('test-results.jsonl').read_text().splitlines():
+              event = json.loads(raw)
+              if event.get('type') == 'error':
+                  print(event.get('error', '')[-7000:])
+          PY
+
       - name: Validate tests
         if: steps.test.outcome == 'failure'
         run: exit 1

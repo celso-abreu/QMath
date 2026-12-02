@@ -73,6 +73,15 @@ jobs:
           print(f'::error::{text or "Screenshot capture failed."}')
           PY
 
+      - name: Print compact capture diagnostics
+        if: steps.capture.outcome == 'failure'
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          raw = Path('screenshot-test.log').read_text(errors='replace')
+          print(raw[-18000:])
+          PY
+
       - name: Upload capture failure log
         if: steps.capture.outcome == 'failure'
         uses: actions/upload-artifact@v7
