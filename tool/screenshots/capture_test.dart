@@ -10,6 +10,7 @@ import 'package:qmath/models/game_mode.dart';
 import 'package:qmath/models/game_result.dart';
 import 'package:qmath/screens/auth_screen.dart';
 import 'package:qmath/screens/game_screen.dart';
+import 'package:qmath/screens/home_screen.dart';
 import 'package:qmath/screens/main_shell.dart';
 import 'package:qmath/screens/result_screen.dart';
 import 'package:qmath/screens/ranking_screen.dart';

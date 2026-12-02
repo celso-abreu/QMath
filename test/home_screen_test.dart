@@ -237,7 +237,7 @@ Widget _app(Widget home, {bool dark = false, double textScale = 1}) =>
           data: MediaQuery.of(
             context,
           ).copyWith(textScaler: TextScaler.linear(textScale)),
-          child: child,
+          child: child ?? const SizedBox.shrink(),
         ),
         home: home,
       ),

@@ -628,7 +628,7 @@ class _ProgressSummary extends StatelessWidget {
               ),
             ),
           ),
-          Divider(height: 1, indent: 16, endIndent: 16),
+          const Divider(height: 1, indent: 16, endIndent: 16),
           Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: 16,
@@ -848,7 +848,7 @@ class _ArenaList extends StatelessWidget {
         children: [
           for (var index = 0; index < modes.length; index++) ...[
             if (index > 0)
-              Divider(height: 1, indent: 68, endIndent: 16),
+              const Divider(height: 1, indent: 68, endIndent: 16),
             _ArenaRow(
               mode: modes[index],
               best: bestCorrect[modes[index].key] ?? 0,
