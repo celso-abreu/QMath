@@ -164,7 +164,10 @@ class AppIconButton extends StatelessWidget {
     final glass = isDark
         ? LiquidGlassSettings.ios27Dark
         : LiquidGlassSettings.ios27Light;
-    return Tooltip(
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+      child: Center(
+        child: Tooltip(
       message: tooltip,
       child: GlassButton(
         icon: Icon(icon),
@@ -203,6 +206,8 @@ class AppIconButton extends StatelessWidget {
         stretch: 0.12,
         glowColor: Colors.transparent,
         glowRadius: 0,
+      ),
+        ),
       ),
     );
   }

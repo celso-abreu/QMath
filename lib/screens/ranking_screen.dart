@@ -92,10 +92,10 @@ class _RankingScreenState extends State<RankingScreen> {
                         ],
                       ),
                       if (widget.progress.history.isNotEmpty) ...[
-                        const SizedBox(height: 24),
+                        const SizedBox(height: 18),
                         _WeeklyGoalCard(goal: weeklyGoal, onPlay: widget.onPlay),
                       ],
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 16),
                       _ArenaFilter(
                         value: _filter,
                         onChanged: (mode) {
@@ -103,7 +103,7 @@ class _RankingScreenState extends State<RankingScreen> {
                           setState(() => _filter = mode);
                         },
                       ),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 20),
                       if (entries.isEmpty)
                         _EmptyRanking(
                           filtered: _filter != null,
@@ -173,7 +173,7 @@ class _WeeklyGoalCard extends StatelessWidget {
           colors: [Color(0xFF142C4B), Color(0xFF075FAF), Color(0xFF58428C)],
         ),
         borderColor: Colors.white.withAlpha(34),
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(18),
         shadows: const [
           BoxShadow(
             color: Color(0x26075FAF),
@@ -214,7 +214,7 @@ class _WeeklyGoalCard extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
                 Text(
                   title,
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
@@ -230,7 +230,7 @@ class _WeeklyGoalCard extends StatelessWidget {
                     height: 1.4,
                   ),
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 10),
                 ClipRRect(
                   borderRadius: BorderRadius.circular(20),
                   child: LinearProgressIndicator(
@@ -242,7 +242,7 @@ class _WeeklyGoalCard extends StatelessWidget {
                     semanticsValue: '${(goal.progress * 100).round()}',
                   ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 7),
                 Text(
                   goal.isComplete
                       ? 'Você completou 3 desafios. Continue para elevar seu recorde.'
@@ -253,7 +253,7 @@ class _WeeklyGoalCard extends StatelessWidget {
                     height: 1.45,
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 8),
                 Align(
                   alignment: Alignment.centerLeft,
                   child: AppButton(
@@ -283,7 +283,7 @@ class _ArenaFilter extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     label: 'Filtrar ranking por arena',
     child: Container(
-      constraints: const BoxConstraints(minHeight: 56),
+      constraints: const BoxConstraints(minHeight: 52),
       decoration: BoxDecoration(
         color: context.cardSurface.withAlpha(context.isDarkTheme ? 120 : 190),
         borderRadius: BorderRadius.circular(17),
