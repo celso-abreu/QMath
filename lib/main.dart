@@ -41,7 +41,7 @@ Future<AuthService?> _initializeAuth() async {
   try {
     await Supabase.initialize(
       url: SupabaseConfig.url,
-      anonKey: SupabaseConfig.publishableKey,
+      publishableKey: SupabaseConfig.publishableKey,
     );
     return AuthService(SupabaseAuthRepository(Supabase.instance.client));
   } on Exception catch (error) {

@@ -326,6 +326,14 @@ Future<void> main() async {
       await tester.tap(find.text('Ranking').first);
       await tester.pumpAndSettle();
       await _capture(tester, '26-ranking-narrow-dark');
+      await tester.pumpWidget(_app(RankingScreen(
+        progress: _longRankingProgress,
+        onPlay: () {},
+        referenceDate: DateTime(2026, 11, 30),
+      ), dark: true, textScale: 2));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Classificação'));
+      await _capture(tester, '36-ranking-zoom-dark');
       await _disposeTree(tester);
 
       await tester.pumpWidget(
@@ -387,7 +395,7 @@ void _setSurface(
   addTearDown(tester.view.resetPadding);
 }
 
-Widget _app(Widget home, {bool dark = false}) => LiquidGlassWidgets.wrap(
+Widget _app(Widget home, {bool dark = false, double textScale = 1}) => LiquidGlassWidgets.wrap(
   brightnessResolver: Theme.maybeBrightnessOf,
   child: MaterialApp(
     debugShowCheckedModeBanner: false,
@@ -397,7 +405,10 @@ Widget _app(Widget home, {bool dark = false}) => LiquidGlassWidgets.wrap(
     themeMode: dark ? ThemeMode.dark : ThemeMode.light,
     home: home,
     builder: (context, child) => MediaQuery(
-      data: MediaQuery.of(context).copyWith(disableAnimations: true),
+      data: MediaQuery.of(context).copyWith(
+        disableAnimations: true,
+        textScaler: TextScaler.linear(textScale),
+      ),
       child: RepaintBoundary(key: _captureKey, child: child),
     ),
   ),
