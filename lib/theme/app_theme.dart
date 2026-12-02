@@ -231,7 +231,7 @@ extension QMathThemeContext on BuildContext {
   Color readableAccent(Color color) {
     final background = isDarkTheme ? AppTheme.darkCanvas : AppTheme.canvas;
     var adjusted = color;
-    for (var attempt = 0; attempt < 12; attempt += 1) {
+    for (var attempt = 0; attempt <= 20; attempt += 1) {
       if (colorContrastRatio(adjusted, background) >= 4.5) return adjusted;
       final hsl = HSLColor.fromColor(adjusted);
       final lightness = (hsl.lightness + (isDarkTheme ? 0.055 : -0.055))
@@ -239,7 +239,7 @@ extension QMathThemeContext on BuildContext {
           .toDouble();
       adjusted = hsl.withLightness(lightness).toColor();
     }
-    return isDarkTheme ? Colors.white : AppTheme.ink;
+    return isDarkTheme ? AppTheme.darkInk : AppTheme.ink;
   }
 }
 

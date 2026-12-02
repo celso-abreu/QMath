@@ -39,4 +39,19 @@ Evidências visuais iniciais: `29-auth-email-light.png`, `30-auth-confirmation-l
 
 ## Iterações e resultado
 
-A ser preenchido somente após implementação, inspeção das capturas e validação. Nenhuma melhoria de 70% é declarada nesta linha de base.
+### Iteração 1 — estrutura e provas
+
+- Login recebeu marca QMath, acesso opcional explícito, valor/privacidade honestos, campo com ajuda contextual, estado de envio, handoff em três passos e recuperação preservada.
+- Ranking recebeu meta semanal calculada de segunda a domingo, campeão com pontuação/nível/acertos/sequência, linhas subsequentes e filtro/estado vazio preservados.
+- O pódio fixo de três colunas foi substituído por campeão + linhas para eliminar truncamento de nomes longos e melhorar a ordem de leitura.
+- Botões primários passaram a usar azuis com contraste ≥ 4,5:1; pills adaptam o acento à superfície; testes de contraste, zoom e meta semanal foram adicionados.
+- A captura `33-ranking-classification-light.png` foi adicionada para não esconder o estado com mais de três resultados.
+
+### Crítica e correções — ainda sem aprovação final
+
+- Runs `46785402273`, `46785786274` e `46786708421` reprovaram testes. As anotações dos check runs revelaram valor semântico inválido na barra, overflow nas métricas a 200%, seletores ambíguos e toques fora da viewport. Foram corrigidos sem remover os testes de zoom.
+- Run `46786104200` reprovou análise estática por ícones indevidamente constantes; corrigido antes da captura válida `46786708420`.
+- A inspeção de `22`, `26`, `29`, `30`, `32` e `33` mostrou boa evolução do login e do campeão, mas excesso vertical antes do desempenho e pills escuros no glass escuro. A iteração seguinte compactou a ação semanal, tornou métricas quebráveis e ajustou a referência de contraste.
+- Capturas `34-ranking-rows-light.png` e `35-ranking-champion-dark.png` foram incluídas para avaliar conteúdo além da primeira dobra e sob a navegação persistente.
+
+**Status:** validação final em andamento. Nenhuma evolução de 70% é declarada até os testes passarem e as capturas finais serem inspecionadas.

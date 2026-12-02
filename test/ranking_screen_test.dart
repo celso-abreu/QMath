@@ -120,7 +120,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(tester.takeException(), isNull);
+    final exception = tester.takeException();
+    if (exception != null) debugDumpApp();
+    expect(exception, isNull);
     expect(find.text('Seu top 3'), findsOneWidget);
     await tester.ensureVisible(find.text('Classificação'));
     await tester.pumpAndSettle();

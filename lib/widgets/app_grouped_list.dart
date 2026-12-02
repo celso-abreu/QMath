@@ -113,7 +113,27 @@ class AppListRow extends StatelessWidget {
             constraints: const BoxConstraints(minHeight: 76),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              child: Row(
+              child: MediaQuery.textScalerOf(context).scale(1.0) > 1.3
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            leading ?? AppIconBadge(icon: icon, color: iconColor ?? AppTheme.primary, muted: muted),
+                            const SizedBox(width: 12),
+                            Expanded(child: Text(title, style: TextStyle(color: contentColor, fontSize: 15, fontWeight: FontWeight.w600))),
+                          ],
+                        ),
+                        if (subtitle != null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 8, left: 56),
+                            child: Text(subtitle!, style: TextStyle(color: context.textSecondary, fontSize: 12, height: 1.35)),
+                          ),
+                        if (trailing != null)
+                          Padding(padding: const EdgeInsets.only(top: 8, left: 56), child: trailing!),
+                      ],
+                    )
+                  : Row(
                 children: [
                   leading ??
                       AppIconBadge(
