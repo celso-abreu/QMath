@@ -51,9 +51,9 @@ class _RankingScreenState extends State<RankingScreen> {
                 builder: (context, constraints) => SingleChildScrollView(
                   key: const PageStorageKey('ranking-scroll'),
                   padding: EdgeInsets.fromLTRB(
-                    constraints.maxWidth >= 700 ? 28 : 20,
+                    constraints.maxWidth >= 700 ? 28 : constraints.maxWidth < 340 ? 16 : 20,
                     18,
-                    constraints.maxWidth >= 700 ? 28 : 20,
+                    constraints.maxWidth >= 700 ? 28 : constraints.maxWidth < 340 ? 16 : 20,
                     142,
                   ),
                   child: Column(

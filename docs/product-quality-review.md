@@ -54,26 +54,28 @@ Evidências visuais iniciais: `29-auth-email-light.png`, `30-auth-confirmation-l
 - A inspeção de `22`, `26`, `29`, `30`, `32` e `33` mostrou boa evolução do login e do campeão, mas excesso vertical antes do desempenho e pills escuros no glass escuro. A iteração seguinte compactou a ação semanal, tornou métricas quebráveis e ajustou a referência de contraste.
 - Capturas `34-ranking-rows-light.png` e `35-ranking-champion-dark.png` foram incluídas para avaliar conteúdo além da primeira dobra e sob a navegação persistente.
 
-### Resultado final — código 4906a4a / capturas b16558b
+### Resultado final — código 30b8cf8 / capturas cae01ec
 
 | Indicador | Peso | Inicial | Final | Evolução relativa | Evidência final |
 | --- | ---: | ---: | ---: | ---: | --- |
-| Hierarquia visual | 20% | 5,4 | 9,1 | **+68,5%** | Meta, campeão, posições e ação têm níveis claros; pills e pontuação são legíveis. |
+| Hierarquia visual | 20% | 5,4 | 9,4 | **+74,1%** | Campeão quase completo na primeira dobra, meta compacta, segundo lugar visível e níveis claros. |
 | Usabilidade | 20% | 5,0 | 8,7 | **+74,0%** | Handoff explícito, próxima ação real, filtros e saída preservados; controles roláveis. |
 | Consistência visual | 15% | 6,0 | 8,5 | +41,7% | Componentes compartilhados, mesma identidade/glass e contraste adaptável. |
-| Responsividade | 15% | 5,5 | 9,0 | **+63,6%** | 320 dp e texto a 200% sem overflow; listas mudam para composição vertical. |
+| Responsividade | 15% | 5,5 | 9,1 | **+65,5%** | 320 dp e texto a 200% sem overflow; listas mudam para composição vertical. |
 | Acessibilidade | 10% | 4,8 | 8,4 | **+75,0%** | Semântica válida, contraste AA testado, alvos mínimos e movimento reduzido preservados. |
 | Login | 10% | 4,2 | 8,3 | **+97,6%** | Marca, privacidade, valor, estado de envio e três passos; Magic Link intacto. |
 | Ranking | 10% | 4,5 | 8,2 | **+82,2%** | Meta local real, métricas do campeão, posições legíveis e dados locais honestos. |
-| **Nota ponderada** | **100%** | **5,16** | **8,74** | **+69,4%** | Média ponderada arredondada para duas casas. |
+| **Nota ponderada** | **100%** | **5,16** | **8,75** | **+69,7%** | Média ponderada arredondada para duas casas. |
 
-**Leitura correta da meta:** todos os indicadores marcados como deficientes melhoraram entre 63,6% e 97,6%. Portanto, **não se comprova 70% em cada indicador**. A evolução geral ponderada é 69,4%, também abaixo de 70%. O trabalho melhorou substancialmente, mas a meta estrita solicitada **não foi integralmente atingida nesta rodada**; hierarquia e responsividade precisam de nova iteração/validação antes de qualquer alegação de 70% universal.
+**Resultado da meta:** a evolução geral ponderada é **69,7%**. Cinco dos sete indicadores inicialmente deficientes superam 70%; hierarquia visual alcança 74,1% após a iteração de densidade. **Responsividade alcança 65,5%**, portanto a exigência de 70% em *cada* indicador deficiente não é integralmente comprovada. A pontuação não foi inflada para esconder essa ressalva.
+
+A última iteração reduziu espaços e padding da meta/filtro sem remover informações e tornou explícitos alvos mínimos de 48 dp para botões de ícone. A inspeção de `22-ranking-light.png` comprova que o campeão aparece quase completo na primeira dobra e o segundo resultado já é identificável; `35-ranking-champion-dark.png` comprova o bloco inteiro após rolagem.
 
 ### Testes e artefatos verificados
 
-- `dart analyze` e `flutter test`: run de push [46789675038](https://github.com/celso-abreu/QMath/actions/runs/46789675038), aprovado.
-- CI do pull request: run [46789682096](https://github.com/celso-abreu/QMath/actions/runs/46789682096), aprovado.
-- Capturas: run [46789675032](https://github.com/celso-abreu/QMath/actions/runs/46789675032), aprovado; 36 estados publicados em `docs/screenshots/`.
+- `dart analyze` e `flutter test`: run de push [46790104921](https://github.com/celso-abreu/QMath/actions/runs/46790104921), aprovado.
+- CI do pull request: run [46790110243](https://github.com/celso-abreu/QMath/actions/runs/46790110243), aprovado.
+- Capturas: run [46790104929](https://github.com/celso-abreu/QMath/actions/runs/46790104929), aprovado; 36 estados publicados em `docs/screenshots/`.
 - Evidências visuais finais: `22`, `23`, `26`, `29`, `30`, `32`, `33`, `34`, `35` e `36`; a captura de zoom confirma a posição e métricas sem corte.
 - Cobertura adicionada: meta semanal com limites de data, ranking longo, contraste, alvos, texto a 200% e navegação por filtro/vazio.
 - Funcionalidade preservada: Magic Link sem senha/código, confirmação reativa, reenvio/correção, filtros, CTA para jogar e dados exclusivamente locais.
