@@ -414,7 +414,9 @@ class AppPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final foreground = onDark ? Colors.white : context.readableAccent(color);
+    final foreground = onDark || context.isDarkTheme
+        ? Colors.white
+        : context.readableAccent(color);
     return Container(
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
     decoration: BoxDecoration(

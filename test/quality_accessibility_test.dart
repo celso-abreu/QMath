@@ -12,6 +12,11 @@ void main() {
     expect(colorContrastRatio(const Color(0xFF53ACFF), AppTheme.darkCanvas), greaterThanOrEqualTo(4.5));
   });
 
+  test('acentos escuros têm alternativa legível', () {
+    expect(colorContrastRatio(AppTheme.greenBright, AppTheme.darkCanvas), greaterThanOrEqualTo(4.5));
+    expect(colorContrastRatio(Colors.white, AppTheme.darkCanvas), greaterThanOrEqualTo(4.5));
+  });
+
   testWidgets('botão primário mantém alvo mínimo e texto completo com zoom', (tester) async {
     tester.view.devicePixelRatio = 2;
     tester.view.physicalSize = const Size(640, 1000);

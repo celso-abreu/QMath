@@ -424,7 +424,11 @@ class _PrivacyNote extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      const Icon(Icons.shield_outlined, size: 23, color: AppTheme.green),
+      Icon(
+        Icons.shield_outlined,
+        size: 23,
+        color: context.isDarkTheme ? AppTheme.greenBright : AppTheme.green,
+      ),
       const SizedBox(width: 11),
       Expanded(
         child: Column(
