@@ -712,31 +712,36 @@ class _ArenaSegmentedControl extends StatelessWidget {
   final ValueChanged<_ArenaGroup> onChanged;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(4),
-    decoration: BoxDecoration(
-      color: Theme.of(context).colorScheme.surfaceContainerHighest,
-      borderRadius: BorderRadius.circular(14),
-    ),
-    child: Row(
-      children: [
-        Expanded(
-          child: _ArenaSegment(
-            label: 'Essenciais',
-            selected: value == _ArenaGroup.essentials,
-            onTap: () => onChanged(_ArenaGroup.essentials),
-          ),
-        ),
-        Expanded(
-          child: _ArenaSegment(
-            label: 'Avançadas',
-            selected: value == _ArenaGroup.advanced,
-            onTap: () => onChanged(_ArenaGroup.advanced),
-          ),
-        ),
-      ],
-    ),
-  );
+  Widget build(BuildContext context) {
+    final essentials = _ArenaSegment(
+      label: 'Essenciais',
+      selected: value == _ArenaGroup.essentials,
+      onTap: () => onChanged(_ArenaGroup.essentials),
+    );
+    final advanced = _ArenaSegment(
+      label: 'Avançadas',
+      selected: value == _ArenaGroup.advanced,
+      onTap: () => onChanged(_ArenaGroup.advanced),
+    );
+    final stackSegments =
+        MediaQuery.textScalerOf(context).scale(1.0) > 1.3;
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: stackSegments
+          ? Column(
+              children: [
+                essentials,
+                const SizedBox(height: 4),
+                advanced,
+              ],
+            )
+          : Row(children: [Expanded(child: essentials), Expanded(child: advanced)]),
+    );
+  }
 }
 
 class _ArenaSegment extends StatelessWidget {
@@ -778,7 +783,8 @@ class _ArenaSegment extends StatelessWidget {
         child: Text(
           label,
           textAlign: TextAlign.center,
-          maxLines: 2,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: TextStyle(
             color: selected ? context.textPrimary : context.textSecondary,
             fontSize: 14,

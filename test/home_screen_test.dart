@@ -34,7 +34,7 @@ Future<void> main() async {
     expect(find.text('Seu progresso'), findsNothing);
     expect(find.text('Equações'), findsNothing);
 
-    await tester.ensureVisible(find.text('Adição'));
+    await _reveal(tester, find.text('Adição'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Adição'));
     await tester.pumpAndSettle();
@@ -51,10 +51,10 @@ Future<void> main() async {
 
     await tester.tap(find.text('Adição'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Treino livre'));
+    await _reveal(tester, find.text('Treino livre'));
     await tester.tap(find.text('Treino livre'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Começar treino'));
+    await _reveal(tester, find.text('Começar treino'));
     await tester.tap(find.text('Começar treino'));
     await tester.pump();
     expect(startedMode, isNull);
@@ -83,14 +83,14 @@ Future<void> main() async {
     expect(tester.takeException(), isNull);
     expect(find.text('+'), findsOneWidget);
 
-    await tester.ensureVisible(find.text('Avançadas'));
+    await _reveal(tester, find.text('Avançadas'));
     await tester.tap(find.text('Avançadas'));
     await tester.pumpAndSettle();
     expect(find.text('Adição'), findsNothing);
     expect(find.text('Equações'), findsOneWidget);
     expect(find.text('x²'), findsOneWidget);
     expect(find.text('√'), findsOneWidget);
-    await tester.ensureVisible(find.text('Equações'));
+    await _reveal(tester, find.text('Equações'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });
@@ -163,14 +163,14 @@ Future<void> main() async {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Adição'));
+    await _reveal(tester, find.text('Adição'));
     await tester.tap(find.text('Adição'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    await tester.ensureVisible(find.text('Treino livre'));
+    await _reveal(tester, find.text('Treino livre'));
     await tester.tap(find.text('Treino livre'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Começar treino'));
+    await _reveal(tester, find.text('Começar treino'));
     expect(tester.takeException(), isNull);
     await tester.ensureVisible(find.byTooltip('Fechar'));
     await tester.tap(find.byTooltip('Fechar'));
@@ -216,6 +216,24 @@ Future<void> main() async {
     expect(scrollable.position.pixels, 0);
     expect(tester.takeException(), isNull);
   });
+}
+
+Future<void> _reveal(WidgetTester tester, Finder finder) async {
+  final height =
+      tester.view.physicalSize.height / tester.view.devicePixelRatio;
+  for (var attempt = 0; attempt < 14; attempt++) {
+    final rect = tester.getRect(finder);
+    if (rect.top >= 0 && rect.bottom <= height) {
+      await tester.pumpAndSettle();
+      return;
+    }
+    await tester.drag(
+      find.byType(Scrollable).last,
+      Offset(0, rect.top >= height ? -320 : 320),
+    );
+    await tester.pumpAndSettle();
+  }
+  fail('O alvo ${finder.description} não ficou visível após rolar a tela.');
 }
 
 void _setSurface(

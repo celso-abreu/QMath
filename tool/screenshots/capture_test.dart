@@ -53,10 +53,10 @@ Future<void> main() async {
       )));
       await _capture(tester, '01-home-light');
 
-      await tester.ensureVisible(find.text('Avançadas'));
+      await _reveal(tester, find.text('Avançadas'));
       await tester.tap(find.text('Avançadas'));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Equações'));
+      await _reveal(tester, find.text('Equações'));
       await tester.pumpAndSettle();
       await _capture(tester, '02-home-arenas-light');
 
@@ -67,16 +67,16 @@ Future<void> main() async {
       await tester.pumpAndSettle();
       await _capture(tester, '21-home-glass-light');
 
-      await tester.ensureVisible(find.text('Essenciais'));
+      await _reveal(tester, find.text('Essenciais'));
       await tester.tap(find.text('Essenciais'));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Adição'));
+      await _reveal(tester, find.text('Adição'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Adição'));
       await tester.pumpAndSettle();
       await _capture(tester, '03-mode-sheet-light');
 
-      await tester.ensureVisible(find.text('Treino livre'));
+      await _reveal(tester, find.text('Treino livre'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Treino livre'));
       await tester.pumpAndSettle();
@@ -210,11 +210,11 @@ Future<void> main() async {
       ), dark: true),
       );
       await _capture(tester, '13-home-dark');
-      await tester.ensureVisible(find.text('Avançadas'));
+      await _reveal(tester, find.text('Avançadas'));
       await tester.tap(find.text('Avançadas'));
       await tester.pumpAndSettle();
       await _capture(tester, '37-home-advanced-dark');
-      await tester.ensureVisible(find.text('Essenciais'));
+      await _reveal(tester, find.text('Essenciais'));
       await tester.tap(find.text('Essenciais'));
       await tester.pumpAndSettle();
 
@@ -344,14 +344,14 @@ Future<void> main() async {
       ));
       await tester.pumpAndSettle();
       await _capture(tester, '38-home-zoom-light');
-      await tester.ensureVisible(find.text('Avançadas'));
+      await _reveal(tester, find.text('Avançadas'));
       await tester.tap(find.text('Avançadas'));
       await tester.pumpAndSettle();
       await _capture(tester, '39-home-advanced-zoom-light');
-      await tester.ensureVisible(find.text('Essenciais'));
+      await _reveal(tester, find.text('Essenciais'));
       await tester.tap(find.text('Essenciais'));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Adição'));
+      await _reveal(tester, find.text('Adição'));
       await tester.tap(find.text('Adição'));
       await tester.pumpAndSettle();
       await _capture(tester, '41-mode-sheet-zoom-light');
@@ -406,6 +406,23 @@ Future<void> main() async {
       await _capture(tester, '40-home-empty-light');
     });
   });
+}
+
+Future<void> _reveal(WidgetTester tester, Finder finder) async {
+  final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
+  for (var attempt = 0; attempt < 14; attempt++) {
+    final rect = tester.getRect(finder);
+    if (rect.top >= 0 && rect.bottom <= screen.height) {
+      await tester.pumpAndSettle();
+      return;
+    }
+    await tester.drag(
+      find.byType(Scrollable).last,
+      Offset(0, rect.top >= screen.height ? -320 : 320),
+    );
+    await tester.pumpAndSettle();
+  }
+  fail('O alvo ${finder.description} não ficou visível após rolar a tela.');
 }
 
 void _noop(GameMode mode, bool practice) {}
