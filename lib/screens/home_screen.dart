@@ -53,113 +53,118 @@ class _HomeScreenState extends State<HomeScreen> {
     body: AppBackground(
       child: SafeArea(
         bottom: false,
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final width = constraints.maxWidth;
-            final horizontalPadding = width >= 900
-                ? 32.0
-                : width < 340
-                ? 16.0
-                : 20.0;
-            final textScale = MediaQuery.textScalerOf(
-              context,
-            ).scale(1.0);
-            final useTwoColumns = width >= 780 && textScale <= 1.3;
+        child: ScrollConfiguration(
+          behavior: _HomeScrollBehavior(),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final width = constraints.maxWidth;
+              final horizontalPadding = width >= 900
+                  ? 32.0
+                  : width < 340
+                  ? 16.0
+                  : 20.0;
+              final textScale = MediaQuery.textScalerOf(
+                context,
+              ).scale(1.0);
+              final useTwoColumns = width >= 780 && textScale <= 1.3;
 
-            return Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 1080),
-                child: CustomScrollView(
-                  key: const PageStorageKey('home-scroll'),
-                  slivers: [
-                    SliverPersistentHeader(
-                      pinned: true,
-                      delegate: _HomeHeaderDelegate(
-                        horizontalPadding: horizontalPadding,
-                        onOpenProgress: widget.onOpenProgress,
-                      ),
-                    ),
-                    SliverPadding(
-                      padding: EdgeInsets.fromLTRB(
-                        horizontalPadding,
-                        8,
-                        horizontalPadding,
-                        142,
-                      ),
-                      sliver: SliverToBoxAdapter(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            _HeroChallenge(
-                              best:
-                                  widget.progress.bestCorrect[GameMode
-                                      .brutal
-                                      .key] ??
-                                  0,
-                              onPlay: () => _showModeSheet(
-                                context,
-                                GameMode.brutal,
-                              ),
-                            ),
-                            if (widget.progress.sessions > 0) ...[
-                              const SizedBox(height: 18),
-                              _ProgressSummary(
-                                progress: widget.progress,
-                                onTap: widget.onOpenProgress,
-                              ),
-                            ],
-                            const SizedBox(height: 28),
-                            const AppSectionHeader(
-                              title: 'Arenas',
-                              subtitle:
-                                  'Escolha uma operação para começar.',
-                            ),
-                            const SizedBox(height: 16),
-                            if (useTwoColumns)
-                              _WideArenaGroups(
-                                bestCorrect: widget.progress.bestCorrect,
-                                onSelect: _openArena,
-                              )
-                            else ...[
-                              _ArenaSegmentedControl(
-                                value: _group,
-                                onChanged: _selectGroup,
-                              ),
-                              const SizedBox(height: 12),
-                              AnimatedSwitcher(
-                                duration: context.motion(
-                                  const Duration(milliseconds: 180),
-                                ),
-                                child: KeyedSubtree(
-                                  key: ValueKey(_group),
-                                  child: _ArenaList(
-                                    bestCorrect: widget.progress.bestCorrect,
-                                    modes: _group == _ArenaGroup.essentials
-                                        ? _essentialModes
-                                        : _advancedModes,
-                                    onSelect: _openArena,
-                                  ),
-                                ),
-                              ),
-                            ],
-                            const SizedBox(height: 14),
-                            Text(
-                              'Desafios salvam recordes. Treino livre não entra no ranking.',
-                              style: Theme.of(context).textTheme.bodySmall
-                                  ?.copyWith(
-                                    color: context.textSecondary,
-                                    height: 1.45,
-                                  ),
-                            ),
-                          ],
+              return Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1080),
+                  child: CustomScrollView(
+                    key: const PageStorageKey('home-scroll'),
+                    physics: const ClampingScrollPhysics(),
+                    slivers: [
+                      SliverPersistentHeader(
+                        pinned: true,
+                        delegate: _HomeHeaderDelegate(
+                          textScale: textScale,
+                          horizontalPadding: horizontalPadding,
+                          onOpenProgress: widget.onOpenProgress,
                         ),
                       ),
-                    ),
-                  ],
+                      SliverPadding(
+                        padding: EdgeInsets.fromLTRB(
+                          horizontalPadding,
+                          8,
+                          horizontalPadding,
+                          142,
+                        ),
+                        sliver: SliverToBoxAdapter(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              _HeroChallenge(
+                                best:
+                                    widget.progress.bestCorrect[GameMode
+                                        .brutal
+                                        .key] ??
+                                    0,
+                                onPlay: () => _showModeSheet(
+                                  context,
+                                  GameMode.brutal,
+                                ),
+                              ),
+                              if (widget.progress.sessions > 0) ...[
+                                const SizedBox(height: 18),
+                                _ProgressSummary(
+                                  progress: widget.progress,
+                                  onTap: widget.onOpenProgress,
+                                ),
+                              ],
+                              const SizedBox(height: 28),
+                              const AppSectionHeader(
+                                title: 'Arenas',
+                                subtitle:
+                                    'Escolha uma operação para começar.',
+                              ),
+                              const SizedBox(height: 16),
+                              if (useTwoColumns)
+                                _WideArenaGroups(
+                                  bestCorrect: widget.progress.bestCorrect,
+                                  onSelect: _openArena,
+                                )
+                              else ...[
+                                _ArenaSegmentedControl(
+                                  value: _group,
+                                  onChanged: _selectGroup,
+                                ),
+                                const SizedBox(height: 12),
+                                AnimatedSwitcher(
+                                  duration: context.motion(
+                                    const Duration(milliseconds: 180),
+                                  ),
+                                  child: KeyedSubtree(
+                                    key: ValueKey(_group),
+                                    child: _ArenaList(
+                                      bestCorrect: widget.progress.bestCorrect,
+                                      modes: _group == _ArenaGroup.essentials
+                                          ? _essentialModes
+                                          : _advancedModes,
+                                      onSelect: _openArena,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                              const SizedBox(height: 14),
+                              Text(
+                                'Desafios salvam recordes. Treino livre não entra no ranking.',
+                                style: Theme.of(context).textTheme.bodySmall
+                                    ?.copyWith(
+                                      color: context.textSecondary,
+                                      height: 1.45,
+                                    ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
             );
           },
+          ),
         ),
       ),
     ),
@@ -337,20 +342,31 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
+class _HomeScrollBehavior extends MaterialScrollBehavior {
+  @override
+  Widget buildScrollbar(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) => child;
+}
+
 class _HomeHeaderDelegate extends SliverPersistentHeaderDelegate {
   const _HomeHeaderDelegate({
+    required this.textScale,
     required this.horizontalPadding,
     required this.onOpenProgress,
   });
 
+  final double textScale;
   final double horizontalPadding;
   final VoidCallback? onOpenProgress;
 
   @override
-  double get minExtent => 62;
+  double get minExtent => 62 + ((textScale - 1).clamp(0.0, 1.0) * 26);
 
   @override
-  double get maxExtent => 118;
+  double get maxExtent => 118 + ((textScale - 1).clamp(0.0, 1.0) * 42);
 
   @override
   Widget build(
@@ -395,7 +411,8 @@ class _HomeHeaderDelegate extends SliverPersistentHeaderDelegate {
                       children: [
                         Text(
                           'QMath',
-                          style: Theme.of(context).textTheme.headlineLarge,
+                          style: Theme.of(context).textTheme.headlineLarge
+                              ?.copyWith(color: context.textPrimary),
                         ),
                         const SizedBox(height: 2),
                         Text(
@@ -422,7 +439,8 @@ class _HomeHeaderDelegate extends SliverPersistentHeaderDelegate {
                         'QMath',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.titleMedium,
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(color: context.textPrimary),
                       ),
                     ),
                   ),
@@ -446,6 +464,7 @@ class _HomeHeaderDelegate extends SliverPersistentHeaderDelegate {
 
   @override
   bool shouldRebuild(covariant _HomeHeaderDelegate oldDelegate) =>
+      oldDelegate.textScale != textScale ||
       oldDelegate.horizontalPadding != horizontalPadding ||
       oldDelegate.onOpenProgress != onOpenProgress;
 }
@@ -457,81 +476,80 @@ class _HeroChallenge extends StatelessWidget {
   final VoidCallback onPlay;
 
   @override
-  Widget build(BuildContext context) => Container(
-    decoration: BoxDecoration(
-      gradient: const LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [Color(0xFF075EAE), Color(0xFF0753A5), Color(0xFF493B91)],
-      ),
-      borderRadius: BorderRadius.circular(26),
-      border: Border.all(color: Colors.white.withAlpha(28)),
-      boxShadow: const [
-        BoxShadow(
-          color: Color(0x26004488),
-          blurRadius: 24,
-          offset: Offset(0, 12),
+  Widget build(BuildContext context) {
+    final largeText = MediaQuery.textScalerOf(context).scale(1.0) > 1.3;
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF075EAE), Color(0xFF0753A5), Color(0xFF493B91)],
         ),
-      ],
-    ),
-    child: ClipRRect(
-      borderRadius: BorderRadius.circular(26),
-      child: Stack(
-        children: [
-          if (MediaQuery.textScalerOf(context).scale(1.0) <= 1.3)
-            Positioned(
-              right: -8,
-              top: -38,
-              child: IgnorePointer(
-                child: MediaQuery(
-                  data: MediaQuery.of(
-                    context,
-                  ).copyWith(textScaler: TextScaler.noScaling),
-                  child: Text(
-                    '∑',
-                    style: TextStyle(
-                      color: Colors.white.withAlpha(20),
-                      fontSize: 174,
-                      height: 1,
-                      fontWeight: FontWeight.w700,
+        borderRadius: BorderRadius.circular(26),
+        border: Border.all(color: Colors.white.withAlpha(28)),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x26004488),
+            blurRadius: 24,
+            offset: Offset(0, 12),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(26),
+        child: Stack(
+          children: [
+            if (!largeText)
+              Positioned(
+                right: -8,
+                top: -38,
+                child: IgnorePointer(
+                  child: MediaQuery(
+                    data: MediaQuery.of(
+                      context,
+                    ).copyWith(textScaler: TextScaler.noScaling),
+                    child: Text(
+                      '∑',
+                      style: TextStyle(
+                        color: Colors.white.withAlpha(20),
+                        fontSize: 174,
+                        height: 1,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-          Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const AppPill(
-                  label: 'DESAFIO PRINCIPAL',
-                  icon: Icons.bolt_rounded,
-                  color: AppTheme.cyan,
-                  onDark: true,
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  'Modo Brutal',
-                  style: Theme.of(context).textTheme.headlineMedium
-                      ?.copyWith(color: Colors.white),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  '1 vida · 15 s por resposta',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Colors.white.withAlpha(220),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: 14,
-                  runSpacing: 12,
+            SizedBox(
+              width: double.infinity,
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    const AppPill(
+                      label: 'DESAFIO PRINCIPAL',
+                      icon: Icons.bolt_rounded,
+                      color: AppTheme.cyan,
+                      onDark: true,
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Modo Brutal',
+                      style: Theme.of(context).textTheme.headlineMedium
+                          ?.copyWith(color: Colors.white),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      '1 vida · 15 s por resposta',
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Colors.white.withAlpha(220),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
                     Row(
-                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Icon(
                           Icons.emoji_events_outlined,
@@ -539,34 +557,40 @@ class _HeroChallenge extends StatelessWidget {
                           color: Colors.white.withAlpha(220),
                         ),
                         const SizedBox(width: 7),
-                        Text(
-                          best > 0
-                              ? '$best acertos · recorde'
-                              : 'Seu primeiro desafio',
-                          style: TextStyle(
-                            color: Colors.white.withAlpha(220),
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
+                        Expanded(
+                          child: Text(
+                            best > 0
+                                ? '$best acertos · recorde'
+                                : 'Seu primeiro desafio',
+                            style: TextStyle(
+                              color: Colors.white.withAlpha(220),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                       ],
                     ),
-                    AppButton(
-                      label: 'Jogar agora',
-                      icon: Icons.play_arrow_rounded,
-                      variant: AppButtonVariant.glass,
-                      expand: false,
-                      onPressed: onPlay,
+                    const SizedBox(height: 14),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: AppButton(
+                        label: 'Jogar agora',
+                        icon: Icons.play_arrow_rounded,
+                        variant: AppButtonVariant.glass,
+                        expand: false,
+                        onPressed: onPlay,
+                      ),
                     ),
                   ],
                 ),
-              ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _ProgressSummary extends StatelessWidget {

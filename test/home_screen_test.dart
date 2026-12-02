@@ -13,6 +13,7 @@ Future<void> main() async {
   testWidgets('abre uma arena e permite escolher treino livre', (tester) async {
     GameMode? startedMode;
     bool? startedPractice;
+    _setSurface(tester);
 
     await tester.pumpWidget(
       _app(
@@ -85,6 +86,8 @@ Future<void> main() async {
     await tester.ensureVisible(find.text('Avançadas'));
     await tester.tap(find.text('Avançadas'));
     await tester.pumpAndSettle();
+    expect(find.text('Adição'), findsNothing);
+    expect(find.text('Equações'), findsOneWidget);
     expect(find.text('x²'), findsOneWidget);
     expect(find.text('√'), findsOneWidget);
     await tester.ensureVisible(find.text('Equações'));

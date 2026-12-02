@@ -337,6 +337,7 @@ Future<void> main() async {
       ), dark: true),
       );
       await _capture(tester, '17-home-narrow-dark');
+      await _disposeTree(tester);
       await tester.pumpWidget(_app(
         HomeScreen(progress: _progress, onStart: _noop),
         textScale: 2,
@@ -347,6 +348,13 @@ Future<void> main() async {
       await tester.tap(find.text('Avançadas'));
       await tester.pumpAndSettle();
       await _capture(tester, '39-home-advanced-zoom-light');
+      await tester.ensureVisible(find.text('Essenciais'));
+      await tester.tap(find.text('Essenciais'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Adição'));
+      await tester.tap(find.text('Adição'));
+      await tester.pumpAndSettle();
+      await _capture(tester, '41-mode-sheet-zoom-light');
       await _disposeTree(tester);
       await tester.pumpWidget(_app(MainShell(
         progress: _progress,
