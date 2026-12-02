@@ -30,7 +30,8 @@ void main() {
 
 
   test('meta semanal usa apenas desafios de segunda a domingo', () {
-    final now = DateTime(2026, 11, 30, 12); // Segunda-feira.
+    final now = DateTime(2026, 12, 7, 12); // Segunda-feira.
+    expect(now.weekday, DateTime.monday);
     final goal = WeeklyGoal.fromProgress(
       PlayerProgress(history: [
         GameRecord(modeKey: 'mix', score: 100, correct: 2, level: 1, streak: 2, finishedAt: now),
