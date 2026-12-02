@@ -23,7 +23,7 @@ Future<void> main() async {
     await tester.pump();
 
     expect(repository.sentEmails, isEmpty);
-    expect(find.text('Digite um e-mail válido para continuar.'), findsOneWidget);
+    expect(find.text('Digite um e-mail válido, como voce@exemplo.com.'), findsOneWidget);
     expect(find.text('Confirme pelo e-mail'), findsNothing);
   });
 
@@ -122,7 +122,7 @@ Future<void> main() async {
     await _pumpAuth(
       tester,
       auth,
-      textScale: 1.25,
+      textScale: 2,
       dark: true,
       reduceMotion: true,
     );

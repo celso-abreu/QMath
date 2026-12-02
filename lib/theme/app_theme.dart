@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 /// Visual tokens inspired by Apple's Human Interface Guidelines.
@@ -144,7 +146,7 @@ abstract final class AppTheme {
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           minimumSize: const Size(48, 48),
-          foregroundColor: primary,
+          foregroundColor: isDark ? const Color(0xFF53ACFF) : primaryDark,
           textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         ),
@@ -223,4 +225,40 @@ extension QMathThemeContext on BuildContext {
   Color get cardSurface => isDarkTheme ? AppTheme.darkSurface : Colors.white;
   bool get reduceMotion => MediaQuery.maybeOf(this)?.disableAnimations ?? false;
   Duration motion(Duration duration) => reduceMotion ? Duration.zero : duration;
+
+  /// Adjusts accent text to WCAG AA against the current surface while
+  /// preserving its hue. Decorative icons can keep the original accent.
+  Color readableAccent(Color color) {
+    final background = isDarkTheme ? AppTheme.darkSurface : Colors.white;
+    var adjusted = color;
+    for (var attempt = 0; attempt < 12; attempt += 1) {
+      if (colorContrastRatio(adjusted, background) >= 4.5) return adjusted;
+      final hsl = HSLColor.fromColor(adjusted);
+      final lightness = (hsl.lightness + (isDarkTheme ? 0.055 : -0.055))
+          .clamp(0.0, 1.0)
+          .toDouble();
+      adjusted = hsl.withLightness(lightness).toColor();
+    }
+    return isDarkTheme ? Colors.white : AppTheme.ink;
+  }
 }
+
+/// WCAG relative-luminance contrast ratio, from 1:1 to 21:1.
+double colorContrastRatio(Color first, Color second) {
+  final a = _relativeLuminance(first);
+  final b = _relativeLuminance(second);
+  final lighter = a > b ? a : b;
+  final darker = a > b ? b : a;
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+double _relativeLuminance(Color color) {
+  final r = _linearChannel(color.r);
+  final g = _linearChannel(color.g);
+  final b = _linearChannel(color.b);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+double _linearChannel(double value) => value <= 0.04045
+    ? value / 12.92
+    : math.pow((value + 0.055) / 1.055, 2.4).toDouble();

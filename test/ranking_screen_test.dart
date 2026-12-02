@@ -28,6 +28,23 @@ void main() {
     expect(buildRanking(progress, limit: 2), hasLength(2));
   });
 
+
+  test('meta semanal usa apenas desafios de segunda a domingo', () {
+    final now = DateTime(2026, 11, 30); // Segunda-feira.
+    final goal = WeeklyGoal.fromProgress(
+      PlayerProgress(history: [
+        GameRecord(modeKey: 'mix', score: 100, correct: 2, level: 1, streak: 2, finishedAt: now),
+        GameRecord(modeKey: 'add', score: 200, correct: 3, level: 1, streak: 3, finishedAt: now.subtract(const Duration(days: 1))),
+        GameRecord(modeKey: 'mul', score: 300, correct: 4, level: 1, streak: 4, finishedAt: now.add(const Duration(days: 6, hours: 23))),
+      ]),
+      now,
+    );
+    expect(goal.challengeCount, 1);
+    expect(goal.totalScore, 100);
+    expect(goal.remaining, 2);
+    expect(goal.isComplete, isFalse);
+  });
+
   testWidgets('ranking filtra arena e oferece retorno ao resultado geral', (
     tester,
   ) async {
@@ -68,20 +85,32 @@ void main() {
     expect(playRequested, isTrue);
   });
 
-  testWidgets('ranking preenchido não apresenta overflow em 320 dp', (
+  testWidgets('ranking preenchido não apresenta overflow em 320 dp com texto a 200%', (
     tester,
   ) async {
     _setSurface(tester, width: 320, height: 700);
     await tester.pumpWidget(
       _app(
-        RankingScreen(progress: _progress, onPlay: () {}),
+        RankingScreen(
+          progress: _progress,
+          onPlay: () {},
+          referenceDate: DateTime(2026, 11, 30),
+        ),
         dark: true,
+        textScale: 2,
       ),
     );
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
     expect(find.text('Seu top 3'), findsOneWidget);
+    await tester.ensureVisible(find.text('Classificação'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('Seu top 3'), findsOneWidget);
+    await tester.ensureVisible(find.text('Classificação'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
   });
 }
 
@@ -119,9 +148,12 @@ void _setSurface(
   addTearDown(tester.view.resetPhysicalSize);
 }
 
-Widget _app(Widget home, {bool dark = false}) => MaterialApp(
+Widget _app(Widget home, {bool dark = false, double textScale = 1}) => MediaQuery(
+  data: MediaQueryData(textScaler: TextScaler.linear(textScale)),
+  child: MaterialApp(
   theme: AppTheme.light,
   darkTheme: AppTheme.dark,
   themeMode: dark ? ThemeMode.dark : ThemeMode.light,
   home: home,
+),
 );

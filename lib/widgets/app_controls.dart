@@ -16,6 +16,7 @@ class AppButton extends StatelessWidget {
     this.variant = AppButtonVariant.primary,
     this.expand = true,
     this.semanticLabel,
+    this.isLoading = false,
   });
 
   final String label;
@@ -24,32 +25,34 @@ class AppButton extends StatelessWidget {
   final AppButtonVariant variant;
   final bool expand;
   final String? semanticLabel;
+  final bool isLoading;
 
   @override
   Widget build(BuildContext context) {
-    final enabled = onPressed != null;
+    final enabled = onPressed != null && !isLoading;
+    final visuallyEnabled = onPressed != null || isLoading;
     final isPrimary = variant == AppButtonVariant.primary;
     final isGlass = variant == AppButtonVariant.glass;
-    final foreground = !enabled
+    final foreground = !visuallyEnabled
         ? context.textSecondary
         : isPrimary || isGlass
         ? Colors.white
         : context.textPrimary;
 
     final decoration = BoxDecoration(
-      gradient: enabled && isPrimary
+      gradient: visuallyEnabled && isPrimary
           ? const LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [Color(0xFF1691FF), AppTheme.primaryDark],
+              colors: [Color(0xFF006EDC), AppTheme.primaryDark],
             )
           : null,
       color: isPrimary
-          ? enabled
-                ? AppTheme.primary
+          ? visuallyEnabled
+                ? AppTheme.primaryDark
                 : Theme.of(context).colorScheme.surfaceContainerHighest
           : isGlass
-          ? Colors.white.withAlpha(enabled ? 36 : 18)
+          ? Colors.white.withAlpha(visuallyEnabled ? 36 : 18)
           : context.cardSurface.withAlpha(context.isDarkTheme ? 150 : 220),
       borderRadius: BorderRadius.circular(18),
       border: Border.all(
@@ -59,7 +62,7 @@ class AppButton extends StatelessWidget {
             ? Colors.transparent
             : context.hairline,
       ),
-      boxShadow: enabled && isPrimary
+      boxShadow: visuallyEnabled && isPrimary
           ? const [
               BoxShadow(
                 color: Color(0x33007AFF),
@@ -86,14 +89,26 @@ class AppButton extends StatelessWidget {
             mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              if (icon != null) ...[
+              if (isLoading) ...[
+                SizedBox(
+                  width: 19,
+                  height: 19,
+                  child: context.reduceMotion
+                      ? Icon(Icons.hourglass_top_rounded, size: 19, color: foreground)
+                      : CircularProgressIndicator(
+                          strokeWidth: 2.2,
+                          color: foreground,
+                        ),
+                ),
+                const SizedBox(width: 9),
+              ] else if (icon != null) ...[
                 Icon(icon, size: 20, color: foreground),
                 const SizedBox(width: 9),
               ],
               Flexible(
                 child: Text(
                   label,
-                  maxLines: 1,
+                  maxLines: MediaQuery.textScalerOf(context).scale(1) > 1.3 ? 2 : 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: foreground,
@@ -398,7 +413,9 @@ class AppPill extends StatelessWidget {
   final bool onDark;
 
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) {
+    final foreground = onDark ? Colors.white : context.readableAccent(color);
+    return Container(
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
     decoration: BoxDecoration(
       color: onDark ? Colors.white.withAlpha(28) : color.withAlpha(20),
@@ -411,7 +428,7 @@ class AppPill extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (icon != null) ...[
-          Icon(icon, size: 13, color: onDark ? Colors.white : color),
+          Icon(icon, size: 13, color: foreground),
           const SizedBox(width: 5),
         ],
         Flexible(
@@ -420,7 +437,7 @@ class AppPill extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              color: onDark ? Colors.white : color,
+              color: foreground,
               fontSize: 11,
               fontWeight: FontWeight.w700,
               letterSpacing: 0.1,
@@ -429,7 +446,8 @@ class AppPill extends StatelessWidget {
         ),
       ],
     ),
-  );
+    );
+  }
 }
 
 class AppReveal extends StatelessWidget {

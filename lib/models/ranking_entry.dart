@@ -1,6 +1,35 @@
 import '../services/progress_store.dart';
 import 'game_mode.dart';
 
+class WeeklyGoal {
+  const WeeklyGoal({required this.challengeCount, required this.totalScore});
+
+  static const targetChallenges = 3;
+
+  final int challengeCount;
+  final int totalScore;
+
+  factory WeeklyGoal.fromProgress(PlayerProgress progress, DateTime now) {
+    final localNow = now.toLocal();
+    final today = DateTime(localNow.year, localNow.month, localNow.day);
+    final start = today.subtract(Duration(days: localNow.weekday - 1));
+    final end = start.add(const Duration(days: 7));
+    final records = progress.history.where((record) {
+      final date = record.finishedAt.toLocal();
+      return !date.isBefore(start) && date.isBefore(end);
+    });
+    return WeeklyGoal(
+      challengeCount: records.length,
+      totalScore: records.fold(0, (sum, record) => sum + record.score),
+    );
+  }
+
+  int get remaining =>
+      (targetChallenges - challengeCount).clamp(0, targetChallenges).toInt();
+  double get progress => (challengeCount / targetChallenges).clamp(0.0, 1.0).toDouble();
+  bool get isComplete => challengeCount >= targetChallenges;
+}
+
 class RankingEntry {
   const RankingEntry({
     required this.position,

@@ -7,14 +7,19 @@ import 'glass_container.dart';
 
 /// A single surface for related rows, with hairlines instead of nested cards.
 class AppGroupedList extends StatelessWidget {
-  const AppGroupedList({super.key, required this.children});
+  const AppGroupedList({
+    super.key,
+    required this.children,
+    this.singleColumn = false,
+  });
 
   final List<Widget> children;
+  final bool singleColumn;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
-      if (constraints.maxWidth < 680 || children.length < 4) {
+      if (singleColumn || constraints.maxWidth < 680 || children.length < 4) {
         return _ListGroup(children: children);
       }
 
@@ -124,7 +129,7 @@ class AppListRow extends StatelessWidget {
                       children: [
                         Text(
                           title,
-                          maxLines: 1,
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: contentColor,
@@ -136,7 +141,7 @@ class AppListRow extends StatelessWidget {
                           const SizedBox(height: 4),
                           Text(
                             subtitle!,
-                            maxLines: 2,
+                            maxLines: 4,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: context.textSecondary,
